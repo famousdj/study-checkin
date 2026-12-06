@@ -438,6 +438,26 @@
   .sw-morning{background:radial-gradient(circle at 72% 22%,#ffb34d 0 6px,#ffe3ae 7px)}
   .sw-dream{background:linear-gradient(150deg,#ffd7ec,#f78fb8)}
   #talentBtn:disabled{opacity:.5;cursor:default}
+  /* ---------- 充电页：单词小测 ---------- */
+  .quiz-score{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  .quiz-chip{display:inline-flex;align-items:center;gap:4px;background:var(--accent-soft);color:var(--accent);border:1.5px solid var(--cortis-green);border-radius:999px;padding:4px 12px;font-size:13.5px;font-weight:800;font-variant-numeric:tabular-nums}
+  .quiz-chip.streak{background:var(--card);color:var(--ink)}
+  .quiz-word{position:relative;background:var(--card);border:2px solid var(--cortis-green);border-radius:18px;padding:16px 14px 14px;text-align:center;box-shadow:var(--shadow)}
+  .quiz-word::after{content:"";position:absolute;left:50%;bottom:-7px;width:12px;height:12px;background:var(--card);border-right:2px solid var(--cortis-green);border-bottom:2px solid var(--cortis-green);transform:translateX(-50%) rotate(45deg)}
+  .quiz-word .qw-en{display:block;font-size:27px;font-weight:900;letter-spacing:.5px;line-height:1.2;word-break:break-word}
+  .quiz-word .qw-tip{display:block;font-size:12px;color:var(--muted);font-weight:700;margin-top:3px}
+  .quiz-opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+  .quiz-opt{position:relative;background:var(--card2);border:2px solid var(--line);border-radius:16px;padding:13px 10px;font-size:15.5px;font-weight:800;color:var(--ink);cursor:pointer;min-height:56px;font-family:inherit;line-height:1.4;-webkit-tap-highlight-color:transparent;transition:background .18s,border-color .18s,color .18s,transform .12s}
+  .quiz-opt:active{transform:scale(.97)}
+  .quiz-opt:disabled{cursor:default}
+  .quiz-opt:disabled:active{transform:none}
+  .quiz-opt.right{background:var(--cortis-green);border-color:var(--cortis-green);color:#fff}
+  .quiz-opt.wrong{background:#E4572E;border-color:#E4572E;color:#fff}
+  .quiz-opt.dim{opacity:.55}
+  .quiz-fb{min-height:24px;text-align:center;font-size:14.5px;font-weight:800;margin-top:12px}
+  .quiz-fb.good{color:var(--cortis-green)}
+  .quiz-fb.bad{color:#E4572E}
+  #quizNextBtn{margin-top:6px}
   /* ---------- 充电页：CORTIS 歌单 ---------- */
   .music-now{font-size:14.5px;font-weight:800;margin:2px 0 10px}
   .music-audio{width:100%;display:block}
@@ -736,6 +756,21 @@
       <button class="btn btn-primary" id="talentBtn" type="button">🎤 才艺表演</button>
       <div style="height:10px"></div>
       <button class="btn btn-ghost" id="changeEnergyBtn" type="button">换个角色</button>
+      <div class="energy-sub">📖 单词小测</div>
+      <div class="quiz-score">
+        <span class="quiz-chip" id="quizScore">答对 0 / 共答 0</span>
+        <span class="quiz-chip streak" id="quizStreak">🔥 连对 0</span>
+      </div>
+      <div class="quiz-word">
+        <span class="qw-en" id="quizWord">…</span>
+        <span class="qw-tip">这个单词是什么意思？</span>
+      </div>
+      <div class="quiz-opts">
+        <button type="button" class="quiz-opt" id="quizOptA"></button>
+        <button type="button" class="quiz-opt" id="quizOptB"></button>
+      </div>
+      <div class="quiz-fb" id="quizFb" aria-live="polite"></div>
+      <button class="btn btn-primary hidden" id="quizNextBtn" type="button">下一题 →</button>
     </div>
   </section>
 
@@ -2947,6 +2982,132 @@
   if(talentBtnEl) talentBtnEl.addEventListener("click", function(){ talentShow(); });
   renderEnergy();
   buildEnergyDecor();
+  /* ---------- 充电页：单词小测（60 词，只在本页里玩，不存档） ---------- */
+  var QUIZ_WORDS = [
+    { w: "abandon", ok: "放弃；抛弃", no: "收养；领养" },
+    { w: "ability", ok: "能力；本领", no: "机会；运气" },
+    { w: "absorb", ok: "吸收；使专心", no: "释放；排出" },
+    { w: "abstract", ok: "抽象的", no: "具体的" },
+    { w: "access", ok: "通道；接近的机会", no: "出口；离开" },
+    { w: "achieve", ok: "实现；达到", no: "错过；失去" },
+    { w: "acquire", ok: "获得；学到", no: "出售；转让" },
+    { w: "adapt", ok: "适应；改编", no: "拒绝；抵制" },
+    { w: "adventure", ok: "冒险；奇遇", no: "日常；惯例" },
+    { w: "affect", ok: "影响；感动", no: "模仿；假装" },
+    { w: "afford", ok: "买得起；承担得起", no: "浪费；挥霍" },
+    { w: "ancient", ok: "古代的；古老的", no: "现代的；新式的" },
+    { w: "announce", ok: "宣布；通知", no: "隐瞒；保密" },
+    { w: "annual", ok: "每年的；一年一度的", no: "每月的；月度的" },
+    { w: "anxious", ok: "焦虑的；渴望的", no: "放松的；淡定的" },
+    { w: "apologize", ok: "道歉；认错", no: "感谢；致谢" },
+    { w: "appreciate", ok: "感激；欣赏", no: "批评；指责" },
+    { w: "approach", ok: "方法；靠近", no: "逃避；远离" },
+    { w: "argue", ok: "争论；主张", no: "同意；附和" },
+    { w: "artificial", ok: "人造的；假的", no: "天然的；真实的" },
+    { w: "aspect", ok: "方面；样子", no: "整体；全部" },
+    { w: "assume", ok: "假定；认为", no: "证明；证实" },
+    { w: "attempt", ok: "尝试；企图", no: "放弃；回避" },
+    { w: "attitude", ok: "态度；看法", no: "身高；体型" },
+    { w: "attract", ok: "吸引；招引", no: "排斥；驱赶" },
+    { w: "available", ok: "可获得的；有空的", no: "忙碌的；缺货的" },
+    { w: "average", ok: "平均的；普通的", no: "顶尖的；出众的" },
+    { w: "avoid", ok: "避免；躲开", no: "面对；迎接" },
+    { w: "aware", ok: "意识到的；知道的", no: "忽视的；无知的" },
+    { w: "benefit", ok: "益处；好处", no: "损失；害处" },
+    { w: "blame", ok: "责备；归咎于", no: "表扬；称赞" },
+    { w: "brief", ok: "简短的；短暂的", no: "详细的；漫长的" },
+    { w: "brilliant", ok: "聪颖的；灿烂的", no: "愚笨的；黯淡的" },
+    { w: "capable", ok: "有能力的；能干的", no: "无能的；笨拙的" },
+    { w: "capture", ok: "捕获；夺取", no: "释放；放走" },
+    { w: "career", ok: "职业；生涯", no: "假期；退休" },
+    { w: "challenge", ok: "挑战；质疑", no: "帮助；支持" },
+    { w: "charge", ok: "收费；指控", no: "退款；赔偿" },
+    { w: "combine", ok: "结合；联合", no: "分离；拆散" },
+    { w: "comfort", ok: "安慰；舒适", no: "痛苦；折磨" },
+    { w: "common", ok: "常见的；普通的", no: "罕见的；稀有的" },
+    { w: "compare", ok: "比较；对照", no: "复制；模仿" },
+    { w: "compete", ok: "竞争；比赛", no: "合作；配合" },
+    { w: "complain", ok: "抱怨；投诉", no: "赞美；感谢" },
+    { w: "complex", ok: "复杂的；综合的", no: "简单的；单一的" },
+    { w: "concentrate", ok: "集中注意力；专心", no: "分心；走神" },
+    { w: "concern", ok: "关心；担忧", no: "冷漠；忽视" },
+    { w: "conclude", ok: "得出结论；结束", no: "开始；提出" },
+    { w: "confident", ok: "自信的；确信的", no: "自卑的；犹豫的" },
+    { w: "consider", ok: "考虑；认为", no: "忽略；拒绝" },
+    { w: "contain", ok: "包含；容纳", no: "排除；倒出" },
+    { w: "convenient", ok: "方便的；便利的", no: "麻烦的；费事的" },
+    { w: "create", ok: "创造；创作", no: "毁坏；拆除" },
+    { w: "curious", ok: "好奇的；求知欲强的", no: "冷漠的；无所谓的" },
+    { w: "damage", ok: "损害；损坏", no: "修理；修复" },
+    { w: "decrease", ok: "减少；降低", no: "增加；提高" },
+    { w: "delay", ok: "推迟；耽搁", no: "提前；赶早" },
+    { w: "deliver", ok: "递送；发表（演讲）", no: "取回；收回" },
+    { w: "demand", ok: "要求；需求", no: "供应；提供" },
+    { w: "depend", ok: "依靠；取决于", no: "独立；自主" }
+  ];
+  var quizCur = -1, quizRight = 0, quizTotal = 0, quizStreak = 0, quizLocked = false, quizCorrectSide = 0;
+  var quizFbTimer = null;
+  function quizRenderScore(){
+    var s = $("quizScore"), st = $("quizStreak");
+    if(s) s.textContent = "答对 " + quizRight + " / 共答 " + quizTotal;
+    if(st) st.textContent = "🔥 连对 " + quizStreak;
+  }
+  function quizNew(){
+    var wordEl = $("quizWord"), a = $("quizOptA"), b = $("quizOptB"), fb = $("quizFb"), next = $("quizNextBtn");
+    if(!wordEl || !a || !b) return;
+    var i = Math.floor(Math.random()*QUIZ_WORDS.length);
+    if(QUIZ_WORDS.length > 1){ while(i === quizCur){ i = Math.floor(Math.random()*QUIZ_WORDS.length); } }
+    quizCur = i;
+    quizLocked = false;
+    var item = QUIZ_WORDS[i];
+    wordEl.textContent = item.w;
+    quizCorrectSide = Math.random() < 0.5 ? 0 : 1;
+    var opts = [a, b];
+    opts[quizCorrectSide].textContent = item.ok;
+    opts[1 - quizCorrectSide].textContent = item.no;
+    for(var k=0;k<2;k++){ opts[k].className = "quiz-opt"; opts[k].disabled = false; }
+    if(fb){ fb.textContent = ""; fb.className = "quiz-fb"; }
+    if(next) next.classList.add("hidden");
+    quizRenderScore();
+  }
+  function quizAnswer(side){
+    if(quizLocked || quizCur < 0) return;
+    quizLocked = true;
+    var a = $("quizOptA"), b = $("quizOptB"), fb = $("quizFb"), next = $("quizNextBtn");
+    var opts = [a, b];
+    var item = QUIZ_WORDS[quizCur];
+    quizTotal++;
+    var right = side === quizCorrectSide;
+    opts[quizCorrectSide].classList.add("right");
+    if(right){
+      quizRight++;
+      quizStreak++;
+      opts[1 - quizCorrectSide].classList.add("dim");
+      if(fb){ fb.textContent = "🎉 答对啦！就是「" + item.ok + "」"; fb.className = "quiz-fb good"; }
+      if(energyChar && !energyBusy){
+        var hero = $("energyHero");
+        if(hero){ hero.classList.remove("poke"); void hero.offsetWidth; hero.classList.add("poke"); }
+        setEnergyExpr("cheer");
+        showEnergyBubble(quizStreak >= 3 ? "连对 " + quizStreak + " 题，太厉害啦！" : "答对啦，继续加油！", 1800);
+        burstSparks("star", 4);
+        if(energyPokeTimer) clearTimeout(energyPokeTimer);
+        energyPokeTimer = setTimeout(function(){ if(hero) hero.classList.remove("poke"); if(!energyBusy) setEnergyExpr(null); }, 1200);
+      }
+    } else {
+      quizStreak = 0;
+      opts[side].classList.add("wrong");
+      if(fb){ fb.textContent = "答错啦～「" + item.w + "」是「" + item.ok + "」的意思"; fb.className = "quiz-fb bad"; }
+      if(energyChar && !energyBusy) showEnergyBubble("没关系，记住它，下次就对啦！", 1800);
+    }
+    a.disabled = true; b.disabled = true;
+    if(next) next.classList.remove("hidden");
+    quizRenderScore();
+  }
+  var quizOptAEl = $("quizOptA"), quizOptBEl = $("quizOptB"), quizNextEl = $("quizNextBtn");
+  if(quizOptAEl) quizOptAEl.addEventListener("click", function(){ quizAnswer(0); });
+  if(quizOptBEl) quizOptBEl.addEventListener("click", function(){ quizAnswer(1); });
+  if(quizNextEl) quizNextEl.addEventListener("click", function(){ quizNew(); });
+  quizNew();
   /* ---------- 充电页：CORTIS 歌单 ---------- */
   var MUSIC_BASE = "https://phphamvanbhdxvwbmfag.supabase.co/storage/v1/object/public/checkin-photos/music/";
   var MUSIC_TRACKS = [
