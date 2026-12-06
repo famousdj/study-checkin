@@ -1061,8 +1061,8 @@
     return r.data ? r.data.chibi : null;
   }
   function validAvatar(v){ return AVATAR_FILES.indexOf(v)>=0 ? v : null; }
-  /* 重抠版文件名后缀：绿幕抠像版 -v3，其余重抠版 -v2（存库的仍是无后缀的形象名，不动） */
-  var AVATAR_SUFFIX = { "left-pinkhair":"-v3", "right-darkhair":"-v3", "left-silverhair":"-v3", "right-orangehair":"-v3", "silverhair-fox":"-v3", "pinkhair-umbrella":"-v3", "darkhair-book":"-v3", "brownhair-camera":"-v3", "blonde-wand":"-v3", "orange-witch":"-v3", "mint-green":"-v2", "purple-bunny":"-v2", "blue-pinkjacket":"-v2", "brown-lavender":"-v2" };
+  /* 重抠版文件名后缀：14 个统一用 -v5（去掉拼图裁切带进来的隔壁碎片，白底 4 个补齐白色贴纸描边；存库的仍是无后缀的形象名，不动） */
+  var AVATAR_SUFFIX = { "left-pinkhair":"-v5", "right-darkhair":"-v5", "left-silverhair":"-v5", "right-orangehair":"-v5", "silverhair-fox":"-v5", "pinkhair-umbrella":"-v5", "darkhair-book":"-v5", "brownhair-camera":"-v5", "blonde-wand":"-v5", "orange-witch":"-v5", "mint-green":"-v5", "purple-bunny":"-v5", "blue-pinkjacket":"-v5", "brown-lavender":"-v5" };
   function avatarUrl(f){ return AVATAR_BASE + f + (AVATAR_SUFFIX[f]||"") + ".png"; }
   // 只读 avatar 一列；读失败返回 undefined，调用方自己兜底，不拖垮同步
   async function fetchAvatar(uid){
@@ -1948,6 +1948,25 @@
     if(side==="me") return validChibi(myChibi);
     return validChibi(partnerChibi);
   }
+  // 顶部两个位置：「我的形象」的 14 个小人（avatar）和 CORTIS Q 版（chibi）共用；
+  // 哪种都没选就返回 null、继续显示虚线空位。本次刚保存的那一种优先，
+  // 刚打开页面时两种都存过则先显示 14 个小人里的那个。
+  var topLastSaved = null; // "avatar" | "chibi" | null
+  function avatarFor(side){
+    if(side==="me") return validAvatar(myAvatar);
+    return partner.id!=null ? validAvatar(partnerAvatar) : null;
+  }
+  function topFigureFor(side){
+    var av = avatarFor(side);
+    var ch = chibiFor(side);
+    if(av && ch){
+      if(side==="me" && topLastSaved==="chibi") return { kind:"chibi", id:ch };
+      return { kind:"avatar", id:av };
+    }
+    if(av) return { kind:"avatar", id:av };
+    if(ch) return { kind:"chibi", id:ch };
+    return null;
+  }
   function goToChibiPicker(){
     setTab("mine", false);
     try{ window.scrollTo(0, 0); }catch(e){}
@@ -1965,9 +1984,9 @@
     var charEl = $(side==="me" ? "myChibiChar" : "partnerChibiChar");
     var stEl = $(side==="me" ? "myChibiState" : "partnerChibiState");
     if(nameEl) nameEl.textContent = side==="me" ? (me.name || "我") : (partner.id!=null ? partner.name : "学习搭子");
-    var ch = chibiFor(side);
+    var fig = topFigureFor(side);
     var noPartner = side==="partner" && partner.id==null;
-    if(!ch){
+    if(!fig){
       // 没选形象：不显示任何角色图，只留虚线空位；表情逻辑不生效
       if(btn) btn.classList.add("hidden");
       if(ph) ph.classList.remove("hidden");
@@ -1976,16 +1995,31 @@
       if(stEl) stEl.textContent = side==="partner" && noPartner ? "还没加入" : "还没选形象";
       return;
     }
-    if(charEl) charEl.textContent = CHIBI_NAMES[ch] || ch;
     if(btn) btn.classList.remove("hidden");
     if(ph) ph.classList.add("hidden");
     var list = side==="me" ? myCheckins : partnerCheckins;
     var expr = noPartner ? "neutral" : chibiExprFor(list);
-    var url = chibiUrlFor(ch, expr);
-    var fallback = chibiBaseUrl(ch);
-    img.onerror = function(){ if(img.src !== fallback) img.src = fallback; };
-    if(img.getAttribute("src") !== url) img.src = url;
-    img.alt = (side==="me" ? "我的" : "对方的") + " Q 版形象";
+    if(fig.kind==="avatar"){
+      // 「我的形象」里选的 14 个小人：透明图全身原样显示，没有表情变体，图片不变、只借表情算下面的状态文字
+      if(charEl) charEl.textContent = AVATAR_NAMES[fig.id] || fig.id;
+      var aurl = avatarUrl(fig.id);
+      img.onerror = function(){
+        // 这张图加载不出来就退回虚线空位，不留破图
+        if(btn) btn.classList.add("hidden");
+        if(ph) ph.classList.remove("hidden");
+        if(charEl) charEl.textContent = "";
+        img.removeAttribute("src");
+      };
+      if(img.getAttribute("src") !== aurl) img.src = aurl;
+      img.alt = (side==="me" ? "我的" : "对方的") + "形象";
+    } else {
+      if(charEl) charEl.textContent = CHIBI_NAMES[fig.id] || fig.id;
+      var url = chibiUrlFor(fig.id, expr);
+      var fallback = chibiBaseUrl(fig.id);
+      img.onerror = function(){ if(img.src !== fallback) img.src = fallback; };
+      if(img.getAttribute("src") !== url) img.src = url;
+      img.alt = (side==="me" ? "我的" : "对方的") + " Q 版形象";
+    }
     if(stEl){
       stEl.textContent = noPartner ? "还没加入"
         : expr==="cheer" ? "今日已打卡 ✓"
@@ -2025,6 +2059,7 @@
       if(r.error) throw r.error;
       myChibi = validChibi(r.data && r.data.chibi) || selectedChibi;
       selectedChibi = myChibi;
+      topLastSaved = "chibi";
       chibiTouched = false;
       chibiReadFailed = false;
       if(msg) msg.textContent = "Q 版形象已保存";
@@ -2097,12 +2132,14 @@
       if(r.error) throw r.error;
       myAvatar = validAvatar(r.data && r.data.avatar) || selectedAvatar;
       selectedAvatar = myAvatar;
+      topLastSaved = "avatar";
       avatarTouched = false;
       avatarReadFailed = false;
       if(msg) msg.textContent = "形象已保存";
       toast("形象已保存");
       renderAvatarPicker();
       renderAvatarDisplays();
+      renderChibis();
       renderHistory();
     }catch(e){
       showErr("avatarErr", "形象没保存上，检查网络后再点一次保存。");
@@ -2111,8 +2148,9 @@
   // 点一下小人：弹跳 + 随机表情 + 鼓励气泡（只作用于形象本身）
   function pokeChibi(side, ev){
     if(ev){ ev.stopPropagation(); }
-    var ch = chibiFor(side);
-    if(!ch) return;
+    var fig = topFigureFor(side);
+    if(!fig) return;
+    var ch = fig.kind==="chibi" ? fig.id : null;
     var wrapEl = $(side==="me" ? "myChibiWrap" : "partnerChibiWrap");
     var img = $(side==="me" ? "myChibiImg" : "partnerChibiImg");
     var bubble = $(side==="me" ? "myChibiBubble" : "partnerChibiBubble");
@@ -2120,11 +2158,14 @@
     wrapEl.classList.remove("poke");
     void wrapEl.offsetWidth;
     wrapEl.classList.add("poke");
-    var pool = CHIBI_ANGRY[ch] ? ["cheer","fight","angry"] : ["cheer","fight"];
-    var expr = pool[Math.floor(Math.random()*pool.length)];
-    var fallback = chibiBaseUrl(ch);
-    img.onerror = function(){ if(img.src !== fallback) img.src = fallback; };
-    img.src = chibiUrlFor(ch, expr);
+    if(ch){
+      var pool = CHIBI_ANGRY[ch] ? ["cheer","fight","angry"] : ["cheer","fight"];
+      var expr = pool[Math.floor(Math.random()*pool.length)];
+      var fallback = chibiBaseUrl(ch);
+      img.onerror = function(){ if(img.src !== fallback) img.src = fallback; };
+      img.src = chibiUrlFor(ch, expr);
+    }
+    // 顶部显示的是 14 个小人时没有表情图可换：只弹跳 + 鼓励气泡，图片保持不变
     if(bubble){
       bubble.textContent = ENCOURAGES[Math.floor(Math.random()*ENCOURAGES.length)];
       bubble.classList.add("show");
