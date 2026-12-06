@@ -385,13 +385,24 @@
   .energy-bg{position:absolute;inset:-24px;z-index:0;background-size:cover;background-position:center;background-repeat:no-repeat;filter:blur(5px) brightness(.88);pointer-events:none}
   .energy-hero{position:relative;z-index:3;line-height:0;transform-style:preserve-3d}
   .energy-hero.poke{animation:chibiPoke .55s ease}
-  /* 才艺表演三套编排：只用 rotateY 立体转身（绕竖直轴），绝不平面 rotate 整圈 */
-  .energy-hero.dance-a{animation:talentA 6.5s ease-in-out}
-  .energy-hero.dance-b{animation:talentB 7s ease-in-out}
-  .energy-hero.dance-c{animation:talentC 7.5s ease-in-out}
-  @keyframes talentA{0%{transform:translateX(0) translateY(0) rotate(0deg) rotateY(0deg) scale(1)}7%{transform:translateX(0) translateY(16px) rotate(0deg) rotateY(0deg) scale(1.03,.9)}14%{transform:translateX(0) translateY(0) rotate(0deg) rotateY(0deg) scale(1)}22%{transform:translateX(-9px) translateY(0) rotate(-6deg) rotateY(0deg) scale(1)}29%{transform:translateX(9px) translateY(0) rotate(6deg) rotateY(0deg) scale(1)}36%{transform:translateX(-9px) translateY(0) rotate(-6deg) rotateY(0deg) scale(1)}43%{transform:translateX(0) translateY(0) rotate(0deg) rotateY(0deg) scale(1)}50%{transform:translateX(0) translateY(-32px) rotate(0deg) rotateY(0deg) scale(1.03)}57%{transform:translateX(0) translateY(0) rotate(0deg) rotateY(0deg) scale(1)}64%{transform:translateX(0) translateY(-32px) rotate(0deg) rotateY(0deg) scale(1.03)}71%{transform:translateX(0) translateY(0) rotate(0deg) rotateY(0deg) scale(1)}82%{transform:translateX(0) translateY(0) rotate(0deg) rotateY(360deg) scale(1)}90%{transform:translateX(0) translateY(-6px) rotate(0deg) rotateY(360deg) scale(1.1)}100%{transform:translateX(0) translateY(0) rotate(0deg) rotateY(360deg) scale(1)}}
-  @keyframes talentB{0%{transform:translateX(0) translateY(0) rotate(0deg) rotateY(0deg) scale(1)}7%{transform:translateX(0) translateY(16px) rotate(0deg) rotateY(0deg) scale(1.03,.9)}14%{transform:translateX(0) translateY(0) rotate(0deg) rotateY(0deg) scale(1)}20%{transform:translateX(5px) translateY(-3px) rotate(9deg) rotateY(0deg) scale(1)}26%{transform:translateX(-5px) translateY(0) rotate(-9deg) rotateY(0deg) scale(1)}32%{transform:translateX(5px) translateY(-3px) rotate(9deg) rotateY(0deg) scale(1)}38%{transform:translateX(-5px) translateY(0) rotate(-9deg) rotateY(0deg) scale(1)}44%{transform:translateX(0) translateY(0) rotate(0deg) rotateY(0deg) scale(1)}58%{transform:translateX(0) translateY(0) rotate(0deg) rotateY(360deg) scale(1)}66%{transform:translateX(0) translateY(-30px) rotate(0deg) rotateY(360deg) scale(1.03)}73%{transform:translateX(0) translateY(0) rotate(0deg) rotateY(360deg) scale(1)}80%{transform:translateX(0) translateY(-30px) rotate(0deg) rotateY(360deg) scale(1.03)}87%{transform:translateX(0) translateY(0) rotate(0deg) rotateY(360deg) scale(1)}93%{transform:translateX(0) translateY(-6px) rotate(0deg) rotateY(360deg) scale(1.1)}100%{transform:translateX(0) translateY(0) rotate(0deg) rotateY(360deg) scale(1)}}
-  @keyframes talentC{0%{transform:translateX(0) translateY(0) rotate(0deg) rotateY(0deg) scale(1)}6%{transform:translateX(0) translateY(16px) rotate(0deg) rotateY(0deg) scale(1.03,.9)}12%{transform:translateX(0) translateY(0) rotate(0deg) rotateY(0deg) scale(1)}19%{transform:translateX(0) translateY(-30px) rotate(0deg) rotateY(0deg) scale(1.03)}26%{transform:translateX(0) translateY(0) rotate(0deg) rotateY(0deg) scale(1)}33%{transform:translateX(0) translateY(-30px) rotate(0deg) rotateY(0deg) scale(1.03)}40%{transform:translateX(0) translateY(0) rotate(0deg) rotateY(0deg) scale(1)}47%{transform:translateX(-9px) translateY(0) rotate(-6deg) rotateY(0deg) scale(1)}54%{transform:translateX(9px) translateY(0) rotate(6deg) rotateY(0deg) scale(1)}61%{transform:translateX(0) translateY(0) rotate(0deg) rotateY(0deg) scale(1)}74%{transform:translateX(0) translateY(0) rotate(0deg) rotateY(360deg) scale(1)}84%{transform:translateX(0) translateY(-6px) rotate(0deg) rotateY(360deg) scale(1.12)}100%{transform:translateX(0) translateY(0) rotate(0deg) rotateY(360deg) scale(1)}}
+  /* 才艺表演三节目轮换：唱歌 / 跳舞 / 魔术，各有开场与收尾；转身只用 rotateY 立体转身（绕竖直轴、头始终在上），绝不平面 rotate 整圈 */
+  .energy-hero.show-sing{animation:singSway 7s ease-in-out}
+  .energy-hero.show-dance{animation:danceShow 8s ease-in-out}
+  .energy-hero.show-magic{animation:magicShow 7s ease-in-out}
+  @keyframes singSway{0%{transform:translateX(0) translateY(0) rotate(0deg) scale(1)}6%{transform:translateX(0) translateY(14px) rotate(0deg) scale(1.04,.9)}12%{transform:translateX(0) translateY(0) rotate(0deg) scale(1)}20%{transform:translateX(-7px) translateY(0) rotate(-4deg) scale(1)}28%{transform:translateX(7px) translateY(0) rotate(4deg) scale(1)}36%{transform:translateX(-7px) translateY(0) rotate(-4deg) scale(1)}44%{transform:translateX(7px) translateY(0) rotate(4deg) scale(1)}52%{transform:translateX(-7px) translateY(0) rotate(-4deg) scale(1)}60%{transform:translateX(7px) translateY(0) rotate(4deg) scale(1)}68%{transform:translateX(0) translateY(0) rotate(0deg) scale(1)}77%{transform:translateX(0) translateY(-10px) rotate(0deg) scale(1.05)}85%{transform:translateX(0) translateY(0) rotate(0deg) scale(1)}93%{transform:translateX(0) translateY(13px) rotate(0deg) scale(1.04,.91)}100%{transform:translateX(0) translateY(0) rotate(0deg) scale(1)}}
+  @keyframes danceShow{0%{transform:translateX(0) translateY(0) rotate(0deg) rotateY(0deg) scale(1)}5%{transform:translateX(0) translateY(14px) rotate(0deg) rotateY(0deg) scale(1.04,.9)}11%{transform:translateX(0) translateY(0) rotate(0deg) rotateY(0deg) scale(1)}19%{transform:translateX(-16px) translateY(0) rotate(-5deg) rotateY(0deg) scale(1)}27%{transform:translateX(16px) translateY(0) rotate(5deg) rotateY(0deg) scale(1)}35%{transform:translateX(-16px) translateY(0) rotate(-5deg) rotateY(0deg) scale(1)}43%{transform:translateX(0) translateY(0) rotate(0deg) rotateY(0deg) scale(1)}50%{transform:translateX(0) translateY(-34px) rotate(0deg) rotateY(0deg) scale(1.03)}57%{transform:translateX(0) translateY(0) rotate(0deg) rotateY(0deg) scale(1)}63%{transform:translateX(0) translateY(-34px) rotate(0deg) rotateY(0deg) scale(1.03)}70%{transform:translateX(0) translateY(0) rotate(0deg) rotateY(0deg) scale(1)}81%{transform:translateX(0) translateY(0) rotate(0deg) rotateY(360deg) scale(1)}87%{transform:translateX(0) translateY(-6px) rotate(0deg) rotateY(360deg) scale(1.09)}94%{transform:translateX(0) translateY(14px) rotate(0deg) rotateY(360deg) scale(1.04,.9)}100%{transform:translateX(0) translateY(0) rotate(0deg) rotateY(360deg) scale(1)}}
+  @keyframes magicShow{0%{transform:translateY(0) scale(1) rotateY(0deg);opacity:1}6%{transform:translateY(13px) scale(1.04,.91) rotateY(0deg);opacity:1}12%{transform:translateY(0) scale(1) rotateY(0deg);opacity:1}22%{transform:translateY(0) scale(1.07) rotateY(0deg);opacity:1}34%{transform:translateY(0) scale(.15) rotateY(180deg);opacity:0}46%{transform:translateY(0) scale(.15) rotateY(180deg);opacity:0}58%{transform:translateY(0) scale(1.06) rotateY(360deg);opacity:1}67%{transform:translateY(0) scale(1) rotateY(360deg);opacity:1}78%{transform:translateY(-12px) scale(1.09) rotateY(360deg);opacity:1}88%{transform:translateY(13px) scale(1.04,.91) rotateY(360deg);opacity:1}100%{transform:translateY(0) scale(1) rotateY(360deg);opacity:1}}
+  /* 表演道具（话筒 / 魔术帽 / 魔术棒）：按角色当前位置定位，弹出出现、收尾消失 */
+  .energy-prop{position:absolute;z-index:4;font-size:46px;line-height:1;opacity:0;transform:scale(.4) rotate(-16deg);transition:opacity .25s,transform .25s;pointer-events:none;text-shadow:0 3px 10px rgba(0,0,0,.3)}
+  .energy-prop.show{opacity:1;transform:scale(1) rotate(-8deg)}
+  /* 跳舞收尾撒花 */
+  .energy-petal{position:absolute;top:16%;pointer-events:none;animation:petalFall 1.7s ease-in forwards}
+  @keyframes petalFall{0%{opacity:0;transform:translate(0,-6px) rotate(0deg)}15%{opacity:1}100%{opacity:0;transform:translate(16px,150px) rotate(160deg)}}
+  /* 舞台角色拖动：按住拖动时不滚动页面、不拖出图片影子 */
+  .energy-hero-btn{touch-action:none}
+  .energy-hero-btn img{-webkit-user-drag:none;user-select:none;-webkit-user-select:none}
+  .energy-hero.dragging{cursor:grabbing}
+  .energy-hero.dragging .energy-hero-btn{cursor:grabbing}
   .energy-decor{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
   .energy-decor i{position:absolute;font-style:normal;line-height:1;text-shadow:0 1px 6px rgba(0,0,0,.25)}
   .energy-decor i.fall{top:-38px;animation-name:decorFall;animation-timing-function:linear;animation-iteration-count:infinite}
@@ -443,8 +454,10 @@
   /* ---------- 悬浮 CD 与歌单目录 ---------- */
   .music-backdrop{position:fixed;inset:0;z-index:56;background:rgba(20,16,12,.18);opacity:0;pointer-events:none;transition:opacity .2s}
   .music-backdrop.open{opacity:1;pointer-events:auto}
-  .music-panel{position:fixed;left:50%;bottom:calc(158px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(14px);width:min(520px,calc(100vw - 24px));background:var(--card);border:1.5px solid var(--line);border-radius:18px;box-shadow:0 16px 44px rgba(0,0,0,.3);padding:14px;z-index:57;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .2s,transform .2s,visibility .2s}
-  .music-panel.open{opacity:1;visibility:visible;pointer-events:auto;transform:translateX(-50%) translateY(0)}
+  .music-panel{position:fixed;left:50%;bottom:calc(158px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(14px);width:min(520px,calc(100vw - 24px));background:var(--card);border:1.5px solid var(--line);border-radius:18px;box-shadow:0 16px 44px rgba(0,0,0,.3);padding:14px;z-index:57;display:none;pointer-events:none}
+  .music-panel.open{display:block;pointer-events:auto;transform:translateX(-50%) translateY(0);animation:musicPanelIn .2s ease}
+  @keyframes musicPanelIn{from{opacity:0;transform:translateX(-50%) translateY(14px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+  @media (prefers-reduced-motion: reduce){.music-panel.open{animation:none}}
   .music-panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
   .music-panel-title{font-size:17px;font-weight:900}
   .music-close{flex:none;width:34px;height:34px;border-radius:50%;border:1.5px solid var(--line);background:var(--card2);color:var(--ink);font-size:14px;font-weight:800;cursor:pointer;min-height:0;font-family:inherit;-webkit-tap-highlight-color:transparent}
@@ -458,8 +471,8 @@
   .cd-badge{position:absolute;right:-2px;bottom:-2px;width:21px;height:21px;border-radius:50%;background:var(--cortis-green);color:#fff;font-size:12px;font-weight:900;display:flex;align-items:center;justify-content:center;border:2px solid var(--card)}
   @media (prefers-reduced-motion: reduce){.cd-disc.spinning{animation:none}}
   @media (prefers-reduced-motion: reduce){
-    .energy-hero.poke,.energy-hero.dance{animation:none}
-    .energy-note{animation:none;opacity:0}
+    .energy-hero.poke,.energy-hero.show-sing,.energy-hero.show-dance,.energy-hero.show-magic{animation:none}
+    .energy-note,.energy-petal{animation:none;opacity:0}
   }
   /* ---------- 底部导航 ---------- */
   .bottom-nav{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(560px,100%);z-index:55;background:var(--card);border-top:1.5px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:7px 10px calc(7px + env(safe-area-inset-bottom));box-shadow:0 -4px 18px rgba(28,25,23,.07)}
@@ -713,6 +726,7 @@
         <div class="energy-bubble" id="energyBubble" role="status"></div>
         <div class="energy-quote" id="energyQuote" role="status"></div>
         <div class="energy-notes" id="energyNotes" aria-hidden="true"></div>
+        <div class="energy-prop" id="energyProp" aria-hidden="true"></div>
         <div class="energy-hero" id="energyHero">
           <button type="button" class="energy-hero-btn" id="energyHeroBtn" aria-label="点一下你的能量源泉"><img id="energyHeroImg" alt="能量源泉角色大图" /></button>
         </div>
@@ -2255,31 +2269,337 @@
     img.onerror = function(){ if(img.src !== base) img.src = base; };
     img.src = expr ? chibiUrlFor(energyChar, expr) : base;
   }
-  function showEnergyBubble(){
+  function showEnergyBubble(text, holdMs){
     var bubble = $("energyBubble");
     if(!bubble) return;
-    bubble.textContent = ENCOURAGES[Math.floor(Math.random()*ENCOURAGES.length)];
+    bubble.textContent = text || ENCOURAGES[Math.floor(Math.random()*ENCOURAGES.length)];
     bubble.classList.add("show");
     if(energyBubbleTimer) clearTimeout(energyBubbleTimer);
-    energyBubbleTimer = setTimeout(function(){ bubble.classList.remove("show"); }, 2000);
+    energyBubbleTimer = setTimeout(function(){ bubble.classList.remove("show"); }, holdMs || 2000);
   }
   /* 名人名言库：点角色时在旁边蹦出语言气泡，随机一句（不与上一句重复），约 4 秒后自动消失 */
   var QUOTES = [
-    { t: "学而不思则罔，思而不学则殆。", a: "孔子" },
-    { t: "书山有路勤为径，学海无涯苦作舟。", a: "韩愈" },
-    { t: "业精于勤，荒于嬉；行成于思，毁于随。", a: "韩愈" },
-    { t: "天才是百分之一的灵感，加上百分之九十九的汗水。", a: "爱迪生" },
-    { t: "时间就像海绵里的水，只要愿挤，总还是有的。", a: "鲁迅" },
-    { t: "不积跬步，无以至千里；不积小流，无以成江海。", a: "荀子" },
-    { t: "宝剑锋从磨砺出，梅花香自苦寒来。", a: "佚名" },
-    { t: "少壮不努力，老大徒伤悲。", a: "《长歌行》" },
-    { t: "路漫漫其修远兮，吾将上下而求索。", a: "屈原" },
-    { t: "纸上得来终觉浅，绝知此事要躬行。", a: "陆游" },
-    { t: "成功不是将来才有的，而是从决定去做的那一刻起，持续累积而成。", a: "佚名" },
-    { t: "世上无难事，只怕有心人。", a: "佚名" },
-    { t: "绳锯木断，水滴石穿。", a: "罗大经" },
-    { t: "千里之行，始于足下。", a: "老子" },
-    { t: "读万卷书，行万里路。", a: "刘彝" }
+// ---------- 中国（49 句）----------
+{text: "学而不思则罔，思而不学则殆。", author: "孔子", country: "中国"},
+{text: "三人行，必有我师焉。", author: "孔子", country: "中国"},
+{text: "温故而知新，可以为师矣。", author: "孔子", country: "中国"},
+{text: "知之者不如好之者，好之者不如乐之者。", author: "孔子", country: "中国"},
+{text: "敏而好学，不耻下问。", author: "孔子", country: "中国"},
+{text: "生于忧患而死于安乐也。", author: "孟子", country: "中国"},
+{text: "不积跬步，无以至千里；不积小流，无以成江海。", author: "荀子", country: "中国"},
+{text: "锲而舍之，朽木不折；锲而不舍，金石可镂。", author: "荀子", country: "中国"},
+{text: "书山有路勤为径，学海无涯苦作舟。", author: "韩愈", country: "中国"},
+{text: "业精于勤，荒于嬉；行成于思，毁于随。", author: "韩愈", country: "中国"},
+{text: "路漫漫其修远兮，吾将上下而求索。", author: "屈原", country: "中国"},
+{text: "纸上得来终觉浅，绝知此事要躬行。", author: "陆游", country: "中国"},
+{text: "少年易老学难成，一寸光阴不可轻。", author: "陆游", country: "中国"},
+{text: "问渠那得清如许，为有源头活水来。", author: "朱熹", country: "中国"},
+{text: "读书有三到，谓心到、眼到、口到。", author: "朱熹", country: "中国"},
+{text: "知是行之始，行是知之成。", author: "王阳明", country: "中国"},
+{text: "志不立，天下无可成之事。", author: "王阳明", country: "中国"},
+{text: "天下古今之庸人，皆以一惰字致败。", author: "曾国藩", country: "中国"},
+{text: "少年智则国智，少年富则国富。", author: "梁启超", country: "中国"},
+{text: "患难困苦，是磨炼人格之最高学校。", author: "梁启超", country: "中国"},
+{text: "时间就像海绵里的水，只要愿挤，总还是有的。", author: "鲁迅", country: "中国"},
+{text: "哪里有天才，我是把别人喝咖啡的工夫都用在了工作上。", author: "鲁迅", country: "中国"},
+{text: "古之立大事者，不惟有超世之才，亦必有坚忍不拔之志。", author: "苏轼", country: "中国"},
+{text: "博观而约取，厚积而薄发。", author: "苏轼", country: "中国"},
+{text: "志当存高远。", author: "诸葛亮", country: "中国"},
+{text: "非淡泊无以明志，非宁静无以致远。", author: "诸葛亮", country: "中国"},
+{text: "长风破浪会有时，直挂云帆济沧海。", author: "李白", country: "中国"},
+{text: "天生我材必有用，千金散尽还复来。", author: "李白", country: "中国"},
+{text: "读书破万卷，下笔如有神。", author: "杜甫", country: "中国"},
+{text: "会当凌绝顶，一览众山小。", author: "杜甫", country: "中国"},
+{text: "不畏浮云遮望眼，只缘身在最高层。", author: "王安石", country: "中国"},
+{text: "人生自古谁无死，留取丹心照汗青。", author: "文天祥", country: "中国"},
+{text: "莫等闲，白了少年头，空悲切。", author: "岳飞", country: "中国"},
+{text: "三更灯火五更鸡，正是男儿读书时。", author: "颜真卿", country: "中国"},
+{text: "世上无难事，只要肯登攀。", author: "毛泽东", country: "中国"},
+{text: "科学技术是第一生产力。", author: "邓小平", country: "中国"},
+{text: "为中华之崛起而读书。", author: "周恩来", country: "中国"},
+{text: "千里之行，始于足下。", author: "老子", country: "中国"},
+{text: "合抱之木，生于毫末；九层之台，起于累土。", author: "老子", country: "中国"},
+{text: "吾生也有涯，而知也无涯。", author: "庄子", country: "中国"},
+{text: "读万卷书，行万里路。", author: "刘彝", country: "中国"},
+{text: "书犹药也，善读之可以医愚。", author: "刘向", country: "中国"},
+{text: "立身以立学为先，立学以读书为本。", author: "欧阳修", country: "中国"},
+{text: "人就像种子，要做一粒好种子。", author: "袁隆平", country: "中国"},
+{text: "不要失去信心，只要坚持不懈，就终会有成果的。", author: "钱学森", country: "中国"},
+{text: "愿你生命中有够多的云翳，来造成一个美丽的黄昏。", author: "冰心", country: "中国"},
+{text: "生命的意义在于付出，在于给予，而不是在于接受，也不是在于争取。", author: "巴金", country: "中国"},
+{text: "时间就是生命，时间就是速度，时间就是力量。", author: "郭沫若", country: "中国"},
+{text: "聪明在于勤奋，天才在于积累。", author: "华罗庚", country: "中国"},
+
+// ---------- 美国（39 句）----------
+{text: "天才是百分之一的灵感，加上百分之九十九的汗水。", author: "爱迪生", country: "美国"},
+{text: "我没有失败，我只是发现了一万种行不通的方法。", author: "爱迪生", country: "美国"},
+{text: "失败也是我需要的，它和成功对我一样有价值。", author: "爱迪生", country: "美国"},
+{text: "我走得很慢，但我从不后退。", author: "林肯", country: "美国"},
+{text: "喷泉的高度不会超过它的源头，一个人的成就不会超过他的信念。", author: "林肯", country: "美国"},
+{text: "投资知识，收益最佳。", author: "富兰克林", country: "美国"},
+{text: "时间就是金钱。", author: "富兰克林", country: "美国"},
+{text: "勤奋是好运之母。", author: "富兰克林", country: "美国"},
+{text: "读书是易事，思索是难事，但两者缺一，便全无用处。", author: "富兰克林", country: "美国"},
+{text: "懒惰像生锈一样，比操劳更能消耗身体。", author: "富兰克林", country: "美国"},
+{text: "面向阳光，阴影就落在身后。", author: "海伦·凯勒", country: "美国"},
+{text: "生活要么是一场大冒险，要么什么也不是。", author: "海伦·凯勒", country: "美国"},
+{text: "把活着的每一天看作生命的最后一天。", author: "海伦·凯勒", country: "美国"},
+{text: "自信是成功的第一秘诀。", author: "爱默生", country: "美国"},
+{text: "健康是人生的第一财富。", author: "爱默生", country: "美国"},
+{text: "人生最美丽的补偿之一，就是人们真诚地帮助别人之后，同时也帮助了自己。", author: "爱默生", country: "美国"},
+{text: "一个人若能自信地向着梦想前进，就一定会获得意想不到的成功。", author: "梭罗", country: "美国"},
+{text: "勇气是抵御恐惧、掌控恐惧，而不是没有恐惧。", author: "马克·吐温", country: "美国"},
+{text: "二十年后，你会为没做过的事后悔，胜过为做过的事。", author: "马克·吐温", country: "美国"},
+{text: "我越努力，就越幸运。", author: "杰斐逊", country: "美国"},
+{text: "成功不是你登上顶峰的高度，而是你跌到低谷的反弹力。", author: "巴顿", country: "美国"},
+{text: "唯一值得恐惧的，就是恐惧本身。", author: "罗斯福", country: "美国"},
+{text: "不要问国家能为你做什么，要问你能为国家做什么。", author: "肯尼迪", country: "美国"},
+{text: "我们必须接受失望，因为它是有限的，但千万不可失去希望，因为它是无穷的。", author: "马丁·路德·金", country: "美国"},
+{text: "我可以接受失败，但我无法接受放弃。", author: "乔丹", country: "美国"},
+{text: "我失败了一次又一次，这就是我成功的原因。", author: "乔丹", country: "美国"},
+{text: "无论你认为自己能行还是不行，你都是对的。", author: "福特", country: "美国"},
+{text: "失败只是重新开始的机会，这一次更明智。", author: "福特", country: "美国"},
+{text: "一个人可以被毁灭，但不能被打败。", author: "海明威", country: "美国"},
+{text: "勇气是面对压力时的优雅。", author: "海明威", country: "美国"},
+{text: "即使你走在正确的道路上，如果只是坐着不动，也会被人超越。", author: "威尔·罗杰斯", country: "美国"},
+{text: "这是我个人的一小步，却是人类的一大步。", author: "阿姆斯特朗", country: "美国"},
+{text: "你做的最大冒险，就是过你梦想的生活。", author: "奥普拉", country: "美国"},
+{text: "求知若饥，虚心若愚。", author: "乔布斯", country: "美国"},
+{text: "只有那些疯狂到以为自己能够改变世界的人，才能真正改变世界。", author: "乔布斯", country: "美国"},
+{text: "你的时间有限，不要浪费在别人的生活里。", author: "乔布斯", country: "美国"},
+{text: "成功是一个差劲的老师，它会误导聪明人。", author: "比尔·盖茨", country: "美国"},
+{text: "未来属于相信梦想之美的人。", author: "罗斯福夫人", country: "美国"},
+{text: "是的，我们能。", author: "奥巴马", country: "美国"},
+
+// ---------- 英国（28 句）----------
+{text: "黑夜无论怎样悠长，白昼总会到来。", author: "莎士比亚", country: "英国"},
+{text: "凡是过去，皆为序章。", author: "莎士比亚", country: "英国"},
+{text: "放弃时间的人，时间也会放弃他。", author: "莎士比亚", country: "英国"},
+{text: "我之所以看得更远，是因为我站在巨人的肩膀上。", author: "牛顿", country: "英国"},
+{text: "我不知道世人怎样看我，但我自己以为我不过像在海滩上玩耍的孩子。", author: "牛顿", country: "英国"},
+{text: "知识就是力量。", author: "培根", country: "英国"},
+{text: "读书使人充实，讨论使人机智，笔记使人准确。", author: "培根", country: "英国"},
+{text: "合理安排时间，就等于节约时间。", author: "培根", country: "英国"},
+{text: "读书给人以乐趣，给人以光彩，给人以才干。", author: "培根", country: "英国"},
+{text: "奇迹多是在厄运中出现的。", author: "培根", country: "英国"},
+{text: "成功不是终点，失败也不是终结，只有勇气才是永恒。", author: "丘吉尔", country: "英国"},
+{text: "悲观主义者在每个机会中看到困难，乐观主义者在每个困难中看到机会。", author: "丘吉尔", country: "英国"},
+{text: "我们靠所得生存，也靠给予生活。", author: "丘吉尔", country: "英国"},
+{text: "如果你正经历地狱，那就继续走下去。", author: "丘吉尔", country: "英国"},
+{text: "完成工作的方法，是爱惜每一分钟。", author: "达尔文", country: "英国"},
+{text: "敢于浪费哪怕一个钟头时间的人，说明他还不懂得珍惜生命的全部价值。", author: "达尔文", country: "英国"},
+{text: "这是最好的时代，也是最坏的时代。", author: "狄更斯", country: "英国"},
+{text: "顽强的毅力可以征服世界上任何一座高峰。", author: "狄更斯", country: "英国"},
+{text: "记住要仰望星空，不要低头看脚下。", author: "霍金", country: "英国"},
+{text: "无论命运有多坏，人总应有所作为，有生命就有希望。", author: "霍金", country: "英国"},
+{text: "逆境是达到真理的一条通路。", author: "拜伦", country: "英国"},
+{text: "冬天来了，春天还会远吗？", author: "雪莱", country: "英国"},
+{text: "美的事物是永恒的喜悦。", author: "济慈", country: "英国"},
+{text: "凡是值得做的事，就值得做好。", author: "切斯特菲尔德", country: "英国"},
+{text: "忙碌的蜜蜂没有时间悲哀。", author: "布莱克", country: "英国"},
+{text: "成功的秘诀在于，当机会来临时，你已经准备好了。", author: "迪斯雷利", country: "英国"},
+{text: "决定我们成为什么样人的，不是我们的能力，而是我们的选择。", author: "J.K.罗琳", country: "英国"},
+{text: "失败意味着剥落掉那些不必要的东西。", author: "J.K.罗琳", country: "英国"},
+
+// ---------- 爱尔兰（5 句）----------
+{text: "我们都生活在阴沟里，但仍有人仰望星空。", author: "王尔德", country: "爱尔兰"},
+{text: "有信心的人，可以化渺小为伟大，化平庸为神奇。", author: "萧伯纳", country: "爱尔兰"},
+{text: "人生有两出悲剧：一是万念俱灰，另一是踌躇满志。", author: "萧伯纳", country: "爱尔兰"},
+{text: "生命中最大的快乐，是投身于一个你认为伟大的目标。", author: "萧伯纳", country: "爱尔兰"},
+{text: "教育不是注满一桶水，而是点燃一把火。", author: "叶芝", country: "爱尔兰"},
+
+// ---------- 法国（27 句）----------
+{text: "不想当将军的士兵不是好士兵。", author: "拿破仑", country: "法国"},
+{text: "最困难之时，就是离成功不远之日。", author: "拿破仑", country: "法国"},
+{text: "伟大和荒谬只差一步。", author: "拿破仑", country: "法国"},
+{text: "一个人应养成信赖自己的习惯，即使在最危急的时候，也要相信自己的勇敢与毅力。", author: "拿破仑", country: "法国"},
+{text: "人多不足以依赖，要生存只有靠自己。", author: "拿破仑", country: "法国"},
+{text: "机会只偏爱有准备的头脑。", author: "巴斯德", country: "法国"},
+{text: "科学没有国界，但科学家有祖国。", author: "巴斯德", country: "法国"},
+{text: "立志、工作、成功，是人类活动的三大要素。", author: "巴斯德", country: "法国"},
+{text: "人的智慧掌握着三把钥匙：一把开启数字，一把开启字母，一把开启音符。", author: "雨果", country: "法国"},
+{text: "世人缺乏的是毅力，而非气力。", author: "雨果", country: "法国"},
+{text: "书读得越多，越感到自己无知。", author: "伏尔泰", country: "法国"},
+{text: "使人疲惫的不是远方的高山，而是鞋里的一粒沙子。", author: "伏尔泰", country: "法国"},
+{text: "成功的秘诀，在于永不改变既定的目的。", author: "卢梭", country: "法国"},
+{text: "人生而自由，却无往不在枷锁之中。", author: "卢梭", country: "法国"},
+{text: "我思故我在。", author: "笛卡尔", country: "法国"},
+{text: "读一本好书，就是和许多高尚的人谈话。", author: "笛卡尔", country: "法国"},
+{text: "征服你自己，而不要征服世界。", author: "笛卡尔", country: "法国"},
+{text: "生活不可能像你想象得那么好，但也不会像你想象得那么糟。", author: "莫泊桑", country: "法国"},
+{text: "天才，就是长期坚持不懈的努力。", author: "莫泊桑", country: "法国"},
+{text: "世界上只有一种真正的英雄主义，就是认清生活真相后依然热爱生活。", author: "罗曼·罗兰", country: "法国"},
+{text: "最可怕的敌人，就是没有坚强的信念。", author: "罗曼·罗兰", country: "法国"},
+{text: "如果你想造一艘船，先不要雇人去收集木头，而要去激发他们对海洋的渴望。", author: "圣埃克苏佩里", country: "法国"},
+{text: "我们的骄傲，多半是基于我们的无知。", author: "拉罗什福科", country: "法国"},
+{text: "生活的道路一旦选定，就要勇敢地走到底。", author: "左拉", country: "法国"},
+{text: "天才是长期的耐心。", author: "布冯", country: "法国"},
+{text: "乐观是一首激昂优美的进行曲，时刻鼓舞着你向事业的大路勇猛前进。", author: "大仲马", country: "法国"},
+{text: "成功是结果，而不是目的。", author: "福楼拜", country: "法国"},
+
+// ---------- 德国（27 句）----------
+{text: "想象力比知识更重要。", author: "爱因斯坦", country: "德国"},
+{text: "学习知识要善于思考、思考、再思考。", author: "爱因斯坦", country: "德国"},
+{text: "成功 = 艰苦的劳动 + 正确的方法 + 少说空话。", author: "爱因斯坦", country: "德国"},
+{text: "我并不是很聪明，只是我和问题相处得更久。", author: "爱因斯坦", country: "德国"},
+{text: "一个人的价值，应该看他贡献了什么，而不应当看他取得了什么。", author: "爱因斯坦", country: "德国"},
+{text: "对一切来说，只有热爱才是最好的老师。", author: "爱因斯坦", country: "德国"},
+{text: "今天所做之事，勿候明天。", author: "歌德", country: "德国"},
+{text: "意志坚强的人能把世界放在手中像泥块一样任意揉捏。", author: "歌德", country: "德国"},
+{text: "决定一个人的一生，以及整个命运的，只是一瞬之间。", author: "歌德", country: "德国"},
+{text: "人生最重要的是树立一个远大的目标，并下定决心去实现它。", author: "歌德", country: "德国"},
+{text: "只有那些躺在坑里从不仰望高空的人，才不会再掉进坑里。", author: "黑格尔", country: "德国"},
+{text: "每一个不曾起舞的日子，都是对生命的辜负。", author: "尼采", country: "德国"},
+{text: "那些杀不死我的，必使我更强大。", author: "尼采", country: "德国"},
+{text: "成为你自己！", author: "尼采", country: "德国"},
+{text: "人类的生命，不能以时间长短来衡量，心中充满爱时，刹那即为永恒。", author: "尼采", country: "德国"},
+{text: "人的价值是由自己决定的。", author: "尼采", country: "德国"},
+{text: "生活就像海洋，只有意志坚强的人，才能到达彼岸。", author: "马克思", country: "德国"},
+{text: "一步实际行动比一打纲领更重要。", author: "马克思", country: "德国"},
+{text: "我要扼住命运的咽喉。", author: "贝多芬", country: "德国"},
+{text: "卓越的人的一大优点是：在不利和艰难的遭遇里百折不挠。", author: "贝多芬", country: "德国"},
+{text: "音乐应当使人类的精神爆发出火花。", author: "贝多芬", country: "德国"},
+{text: "只有恒心可以使你达到目的，只有博学可以使你明辨世事。", author: "席勒", country: "德国"},
+{text: "春天不播种，夏天就不会生长，秋天就不能收割，冬天就不能品尝。", author: "海涅", country: "德国"},
+{text: "生命不可能从谎言中开出灿烂的鲜花。", author: "海涅", country: "德国"},
+{text: "失败是坚忍的最后考验。", author: "俾斯麦", country: "德国"},
+{text: "既然我已经踏上这条道路，那么任何东西都不应妨碍我沿着这条路走下去。", author: "康德", country: "德国"},
+{text: "意志就是力量。", author: "叔本华", country: "德国"},
+
+// ---------- 俄罗斯（19 句）----------
+{text: "决心即力量，信心即成功。", author: "托尔斯泰", country: "俄罗斯"},
+{text: "一个人若没有热情，他将一事无成，而热情的基点正是责任心。", author: "托尔斯泰", country: "俄罗斯"},
+{text: "人生的价值，并不是用时间，而是用深度去衡量的。", author: "托尔斯泰", country: "俄罗斯"},
+{text: "幸福不在于外在的境遇，而在于内心的平静。", author: "托尔斯泰", country: "俄罗斯"},
+{text: "书是人类进步的阶梯。", author: "高尔基", country: "俄罗斯"},
+{text: "学习并不等于模仿某种东西，而是掌握技巧和方法。", author: "高尔基", country: "俄罗斯"},
+{text: "天才出于勤奋。", author: "高尔基", country: "俄罗斯"},
+{text: "只有满怀自信的人，才能在任何地方都怀有自信，沉浸在生活中，并实现自己的意志。", author: "高尔基", country: "俄罗斯"},
+{text: "只有在苦难中，才能认识自我。", author: "高尔基", country: "俄罗斯"},
+{text: "假如生活欺骗了你，不要悲伤，不要心急。", author: "普希金", country: "俄罗斯"},
+{text: "人的影响短暂而微弱，书的影响则广泛而深远。", author: "普希金", country: "俄罗斯"},
+{text: "对自己不满足，是任何真正有天才的人的根本特征。", author: "契诃夫", country: "俄罗斯"},
+{text: "先相信你自己，然后别人才会相信你。", author: "屠格涅夫", country: "俄罗斯"},
+{text: "天才就是这样，终身努力，便成天才。", author: "门捷列夫", country: "俄罗斯"},
+{text: "学习是劳动，是充满思想的劳动。", author: "乌申斯基", country: "俄罗斯"},
+{text: "人的生命似洪水奔流，不遇着岛屿和暗礁，难以激起美丽的浪花。", author: "奥斯特洛夫斯基", country: "俄罗斯"},
+{text: "学习，学习，再学习。", author: "列宁", country: "俄罗斯"},
+{text: "不会休息的人就不会工作。", author: "列宁", country: "俄罗斯"},
+{text: "要有坚强的意志、卓越的能力，以及坚持要达到目标的恒心。", author: "陀思妥耶夫斯基", country: "俄罗斯"},
+
+// ---------- 希腊（14 句）----------
+{text: "我唯一知道的，就是我一无所知。", author: "苏格拉底", country: "希腊"},
+{text: "未经审视的人生不值得过。", author: "苏格拉底", country: "希腊"},
+{text: "知足是天赋的财富。", author: "苏格拉底", country: "希腊"},
+{text: "开始是成功的一半。", author: "柏拉图", country: "希腊"},
+{text: "勇气是知道什么该怕，什么不该怕。", author: "柏拉图", country: "希腊"},
+{text: "知识是心灵的眼睛。", author: "柏拉图", country: "希腊"},
+{text: "吾爱吾师，吾更爱真理。", author: "亚里士多德", country: "希腊"},
+{text: "优秀是一种习惯。", author: "亚里士多德", country: "希腊"},
+{text: "教育的根是苦的，但果实是甜的。", author: "亚里士多德", country: "希腊"},
+{text: "幸福取决于我们自己。", author: "亚里士多德", country: "希腊"},
+{text: "人生最终的价值在于觉醒和思考的能力，而不只在于生存。", author: "亚里士多德", country: "希腊"},
+{text: "不管数学的任一分支是多么抽象，总有一天会应用在这实际世界上。", author: "毕达哥拉斯", country: "希腊"},
+{text: "给我一个支点，我就能撬起整个地球。", author: "阿基米德", country: "希腊"},
+{text: "唯有变化才是永恒的。", author: "赫拉克利特", country: "希腊"},
+
+// ---------- 日本（14 句）----------
+{text: "天不生人上之人，也不生人下之人。", author: "福泽谕吉", country: "日本"},
+{text: "逆境给人宝贵的磨炼机会。只有经得起环境考验的人，才能算是真正的强者。", author: "松下幸之助", country: "日本"},
+{text: "顺境时要谨慎，逆境时要忍耐。", author: "松下幸之助", country: "日本"},
+{text: "梦想一旦被付诸行动，就会变得神圣。", author: "涩泽荣一", country: "日本"},
+{text: "成功是百分之九十九的失败堆积起来的。", author: "本田宗一郎", country: "日本"},
+{text: "不要害怕失败，害怕失败就没有创造。", author: "盛田昭夫", country: "日本"},
+{text: "梦想不会逃跑，逃跑的永远是自己。", author: "宫崎骏", country: "日本"},
+{text: "坚强不是面对悲伤不流一滴泪，而是擦干眼泪后微笑着面对以后的生活。", author: "宫崎骏", country: "日本"},
+{text: "尽管眼下十分艰难，可日后这段经历说不定就会开花结果。", author: "村上春树", country: "日本"},
+{text: "每个人都有属于自己的一片森林，迷失的人迷失了，相逢的人会再相逢。", author: "村上春树", country: "日本"},
+{text: "每天重复微小的事，持续下去就是伟大的事。", author: "铃木一朗", country: "日本"},
+{text: "人生·工作的结果 = 思维方式 × 热情 × 能力。", author: "稻盛和夫", country: "日本"},
+{text: "付出不亚于任何人的努力。", author: "稻盛和夫", country: "日本"},
+{text: "人生不是一场物质的盛宴，而是一场灵魂的修炼。", author: "稻盛和夫", country: "日本"},
+
+// ---------- 意大利（10 句）----------
+{text: "学习永远不晚。", author: "达·芬奇", country: "意大利"},
+{text: "学习永不耗尽心智。", author: "达·芬奇", country: "意大利"},
+{text: "简单是终极的复杂。", author: "达·芬奇", country: "意大利"},
+{text: "铁不用会生锈，水不流会发臭，人的智慧不用就会枯萎。", author: "达·芬奇", country: "意大利"},
+{text: "走自己的路，让别人说去吧。", author: "但丁", country: "意大利"},
+{text: "最聪明的人是最不愿浪费时间的人。", author: "但丁", country: "意大利"},
+{text: "一切推理都必须从观察与实验得来。", author: "伽利略", country: "意大利"},
+{text: "生命如铁砧，越被敲打，越能发出火花。", author: "伽利略", country: "意大利"},
+{text: "天才就是永恒的耐心。", author: "米开朗基罗", country: "意大利"},
+{text: "我每天都在学习。", author: "米开朗基罗", country: "意大利"},
+
+// ---------- 印度（11 句）----------
+{text: "天空没有翅膀的痕迹，但我已飞过。", author: "泰戈尔", country: "印度"},
+{text: "如果你因失去了太阳而流泪，那么你也将失去群星了。", author: "泰戈尔", country: "印度"},
+{text: "只有经历地狱般的磨炼，才能炼出创造天堂的力量。", author: "泰戈尔", country: "印度"},
+{text: "让生命如夏花般绚烂，让死亡如秋叶般静美。", author: "泰戈尔", country: "印度"},
+{text: "成为你想在世界上看到的改变。", author: "甘地", country: "印度"},
+{text: "未来取决于你今天做了什么。", author: "甘地", country: "印度"},
+{text: "以眼还眼，只会让全世界都变成瞎子。", author: "甘地", country: "印度"},
+{text: "信心是力量的源泉。", author: "甘地", country: "印度"},
+{text: "起来，醒来，不达目的，决不罢休。", author: "维韦卡南达", country: "印度"},
+{text: "你必须有远大的抱负，才能取得伟大的成就。", author: "维韦卡南达", country: "印度"},
+{text: "我们无法做伟大的事，只能用伟大的爱做小事。", author: "特蕾莎修女", country: "印度"},
+
+// ---------- 波兰（5 句）----------
+{text: "生活对于任何一个男女都非易事，我们必须有坚韧不拔的精神。", author: "居里夫人", country: "波兰"},
+{text: "我从来不曾有过幸运，将来也永远不指望幸运。", author: "居里夫人", country: "波兰"},
+{text: "人要有毅力，否则将一事无成。", author: "居里夫人", country: "波兰"},
+{text: "我们必须有恒心，尤其要有自信心。", author: "居里夫人", country: "波兰"},
+{text: "人的天职在勇于探索真理。", author: "哥白尼", country: "波兰"},
+
+// ---------- 巴西（5 句）----------
+{text: "当你真心渴望某样东西时，整个宇宙都会联合起来帮你实现它。", author: "保罗·科埃略", country: "巴西"},
+{text: "只有一样东西能使梦想无法实现，那就是害怕失败。", author: "保罗·科埃略", country: "巴西"},
+{text: "不要浪费时间等待灵感，灵感总是青睐勤奋的人。", author: "保罗·科埃略", country: "巴西"},
+{text: "成功不是偶然，而是努力、坚持、学习与牺牲的结果。", author: "贝利", country: "巴西"},
+{text: "伟大的球员不是天生的，而是后天练出来的。", author: "贝利", country: "巴西"},
+
+// ---------- 西班牙（3 句）----------
+{text: "自己的命运要靠自己掌握。", author: "塞万提斯", country: "西班牙"},
+{text: "我花了四年时间画得像拉斐尔一样，但用了一生的时间，才能像孩子一样画画。", author: "毕加索", country: "西班牙"},
+{text: "每一个孩子都是艺术家，问题在于长大后如何保持艺术家的心。", author: "毕加索", country: "西班牙"},
+
+// ---------- 丹麦（4 句）----------
+{text: "只要你是一个天鹅蛋，就是生在养鸭场里也没有什么关系。", author: "安徒生", country: "丹麦"},
+{text: "凡是能冲上去，能散发出来的焰火，都是美丽的。", author: "安徒生", country: "丹麦"},
+{text: "旅行就是生活。", author: "安徒生", country: "丹麦"},
+{text: "人生只能向后理解，但必须向前生活。", author: "克尔凯郭尔", country: "丹麦"},
+
+// ---------- 荷兰（3 句）----------
+{text: "我梦想着绘画，然后我画出了我的梦想。", author: "凡·高", country: "荷兰"},
+{text: "伟大的事情不是由冲动完成的，而是由一系列小事汇集而成的。", author: "凡·高", country: "荷兰"},
+{text: "自由人最少想到死，他的智慧不是对死的沉思，而是对生的沉思。", author: "斯宾诺莎", country: "荷兰"},
+
+// ---------- 瑞士（3 句）----------
+{text: "你的潜意识正在操控你的人生，而你却称之为命运。", author: "荣格", country: "瑞士"},
+{text: "孤独并不是来自身边无人，而是无法与他人沟通内心最重要的感受。", author: "荣格", country: "瑞士"},
+{text: "往外张望的人在做梦，往内审视的人才是清醒的。", author: "荣格", country: "瑞士"},
+
+// ---------- 奥地利（3 句）----------
+{text: "梦是愿望的满足。", author: "弗洛伊德", country: "奥地利"},
+{text: "没有口误这回事，所有的口误都是潜意识的真实流露。", author: "弗洛伊德", country: "奥地利"},
+{text: "命运之神从不垂青消极坐等者。", author: "茨威格", country: "奥地利"},
+
+// ---------- 南非（3 句）----------
+{text: "人生最大的光荣，不在于永不失败，而在于每次失败后都能站起来。", author: "曼德拉", country: "南非"},
+{text: "教育是最强有力的武器，你可以用它来改变世界。", author: "曼德拉", country: "南非"},
+{text: "勇敢并非没有恐惧，而是战胜恐惧。", author: "曼德拉", country: "南非"},
+
+// ---------- 挪威（3 句）----------
+{text: "你的最大责任，就是把你这块材料铸造成器。", author: "易卜生", country: "挪威"},
+{text: "社会犹如一条船，每个人都要有掌舵的准备。", author: "易卜生", country: "挪威"},
+{text: "不把自己当作失败者，就永远不会失败。", author: "易卜生", country: "挪威"},
+
+// ---------- 阿根廷（1 句）----------
+{text: "我心里一直在暗暗设想，天堂应该是图书馆的模样。", author: "博尔赫斯", country: "阿根廷"},
+
+// ---------- 匈牙利（2 句）----------
+{text: "生命诚可贵，爱情价更高。若为自由故，二者皆可抛。", author: "裴多菲", country: "匈牙利"},
+{text: "希望是人生的太阳。", author: "裴多菲", country: "匈牙利"},
   ];
   var lastQuoteIdx = -1;
   function showEnergyQuote(){
@@ -2291,10 +2611,10 @@
     box.innerHTML = "";
     var t = document.createElement("span");
     t.className = "q-text";
-    t.textContent = "「" + QUOTES[i].t + "」";
+    t.textContent = "「" + QUOTES[i].text + "」";
     var a = document.createElement("span");
     a.className = "q-author";
-    a.textContent = "——" + QUOTES[i].a;
+    a.textContent = "——" + QUOTES[i].author;
     box.appendChild(t);
     box.appendChild(a);
     box.classList.remove("show");
@@ -2359,7 +2679,7 @@
     box.appendChild(s);
     setTimeout(function(){ if(s.parentNode) s.parentNode.removeChild(s); }, 2100);
   }
-  // 才艺表演：每次随机抽一套（鞠躬开场 → 摇摆/挥手/跳跃 → 立体转身 rotateY → 定格亮相），6.5–7.5 秒
+  // 才艺表演：多节目轮换——每次随机抽一个节目（唱歌 / 跳舞 / 魔术），不许与上一个节目连续重复；每个节目都有开场和收尾
   var energyTimers = [];
   function talentAt(ms, fn){ energyTimers.push(setTimeout(function(){ if(energyBusy) fn(); }, ms)); }
   function spawnEnergySpark(kind){
@@ -2369,6 +2689,7 @@
     s.className = "energy-spark";
     if(kind === "heart"){ s.textContent = "♥"; s.style.color = "#FF5C8A"; }
     else if(kind === "star"){ s.textContent = "★"; s.style.color = "#FFC93D"; }
+    else if(kind === "wave"){ s.textContent = "👋"; }
     else { s.textContent = "♪"; s.style.color = "#FFD93D"; }
     s.style.left = (10 + Math.random()*76) + "%";
     s.style.bottom = (30 + Math.random()*26) + "%";
@@ -2379,6 +2700,46 @@
   function burstSparks(kind, n){
     for(var i=0;i<n;i++){ (function(k, d){ setTimeout(function(){ spawnEnergySpark(k); }, d); })(kind, i*150); }
   }
+  function spawnEnergyPetal(){
+    var box = $("energyNotes");
+    if(!box) return;
+    var s = document.createElement("span");
+    s.className = "energy-petal";
+    s.textContent = Math.random() < 0.5 ? "🌸" : "✿";
+    if(s.textContent === "✿") s.style.color = "#FF8FB8";
+    s.style.left = (8 + Math.random()*76) + "%";
+    s.style.fontSize = (16 + Math.floor(Math.random()*12)) + "px";
+    box.appendChild(s);
+    setTimeout(function(){ if(s.parentNode) s.parentNode.removeChild(s); }, 1800);
+  }
+  function burstPetals(n){
+    for(var i=0;i<n;i++){ setTimeout(spawnEnergyPetal, i*130); }
+  }
+  // 表演道具：位置在开演前按角色当前所在处算好（角色被拖到别处也能对上）
+  function positionProp(){
+    var p = $("energyProp"), hero = $("energyHero"), stage = $("energyStage");
+    if(!p || !hero || !stage) return;
+    var hr = hero.getBoundingClientRect(), sr = stage.getBoundingClientRect();
+    p.style.left = (hr.left - sr.left + hr.width*0.64) + "px";
+    p.style.top = (hr.top - sr.top + hr.height*0.30) + "px";
+  }
+  function setProp(glyph){
+    var p = $("energyProp");
+    if(!p) return;
+    p.textContent = glyph;
+    p.classList.add("show");
+  }
+  function hideProp(){
+    var p = $("energyProp");
+    if(p) p.classList.remove("show");
+  }
+  var TALENT_LYRICS = [
+    "♪ 啦啦啦～把烦恼都唱跑啦 ♪",
+    "♪ 一闪一闪亮晶晶，今天的我超有劲 ♪",
+    "♪ 勇气充满电，梦想就在眼前 ♪",
+    "♪ 唱完这一首，我们继续加油 ♪"
+  ];
+  var lastTalentIdx = -1;
   function talentShow(){
     if(!energyChar || energyBusy) return;
     energyBusy = true;
@@ -2387,38 +2748,105 @@
     if(energyPokeTimer) clearTimeout(energyPokeTimer);
     var hero = $("energyHero");
     var spot = $("energySpot");
-    var sets = ["dance-a","dance-b","dance-c"];
-    var pick = sets[Math.floor(Math.random()*sets.length)];
-    var dur = pick === "dance-a" ? 6500 : (pick === "dance-b" ? 7000 : 7500);
-    if(hero){ hero.classList.remove("poke","dance-a","dance-b","dance-c"); void hero.offsetWidth; hero.classList.add(pick); }
-    if(spot) spot.classList.add("on");
-    showEnergyBubble();
+    var idx = Math.floor(Math.random()*3);
+    if(idx === lastTalentIdx) idx = (idx + 1 + Math.floor(Math.random()*2)) % 3;
+    lastTalentIdx = idx;
+    var prog = ["sing","dance","magic"][idx];
+    var dur = prog === "dance" ? 8000 : 7000;
+    positionProp();
+    if(hero){ hero.classList.remove("poke","dance-a","dance-b","dance-c","show-sing","show-dance","show-magic"); void hero.offsetWidth; hero.classList.add("show-" + prog); }
     setEnergyExpr("cheer");
-    if(pick === "dance-a"){
-      talentAt(1500, function(){ setEnergyExpr("fight"); });
-      talentAt(3200, function(){ setEnergyExpr("cheer"); });
-      talentAt(5350, function(){ burstSparks("heart", 4); burstSparks("star", 3); setEnergyExpr("fight"); });
-    } else if(pick === "dance-b"){
-      talentAt(1400, function(){ setEnergyExpr("fight"); });
-      talentAt(4200, function(){ setEnergyExpr("cheer"); });
-      talentAt(6250, function(){ burstSparks("heart", 4); burstSparks("star", 3); setEnergyExpr("fight"); });
+    if(prog === "sing"){
+      // 唱歌（约7秒）：开场鞠躬 → 灯光亮起、话筒出现 → 开心摇摆、音符上飘、气泡蹦歌词 → 收尾鞠躬
+      talentAt(250, function(){ if(spot) spot.classList.add("on"); setProp("🎤"); });
+      talentAt(900, function(){ showEnergyBubble(TALENT_LYRICS[Math.floor(Math.random()*TALENT_LYRICS.length)], 2600); });
+      talentAt(700, function(){ spawnEnergyNote(); energyNoteTimer = setInterval(spawnEnergyNote, 550); });
+      talentAt(4300, function(){ showEnergyBubble(ENCOURAGES[Math.floor(Math.random()*ENCOURAGES.length)], 1800); });
+      talentAt(6100, function(){ if(energyNoteTimer){ clearInterval(energyNoteTimer); energyNoteTimer = null; } });
+      talentAt(6400, function(){ hideProp(); });
+    } else if(prog === "dance"){
+      // 跳舞（约8秒）：开场鞠躬 → 左右舞步（配挥手）→ 跳两下 → 立体转身 → 比心亮相 → 鞠躬谢幕撒花
+      talentAt(250, function(){ if(spot) spot.classList.add("on"); });
+      talentAt(500, function(){ showEnergyBubble("看我的舞步！", 1600); });
+      talentAt(1500, function(){ burstSparks("wave", 2); });
+      talentAt(2300, function(){ burstSparks("wave", 2); });
+      talentAt(3000, function(){ setEnergyExpr("fight"); });
+      talentAt(5000, function(){ setEnergyExpr("cheer"); });
+      talentAt(6900, function(){ burstSparks("heart", 5); setEnergyExpr("fight"); showEnergyBubble("送你一颗心，比心！", 1500); });
+      talentAt(7400, function(){ burstPetals(7); burstSparks("star", 3); });
     } else {
-      talentAt(1600, function(){ setEnergyExpr("fight"); });
-      talentAt(3600, function(){ setEnergyExpr("cheer"); });
-      talentAt(6400, function(){ burstSparks("heart", 5); burstSparks("star", 3); setEnergyExpr("fight"); });
+      // 魔术（约7秒）：开场 → 星光里消失 → 魔术帽/魔术棒出现 → 换个表情重新出现、星星爆开 → 亮相谢幕
+      talentAt(250, function(){ if(spot) spot.classList.add("on"); });
+      talentAt(400, function(){ showEnergyBubble("见证奇迹的时刻到啦～", 1700); });
+      talentAt(1500, function(){ burstSparks("star", 4); });
+      talentAt(2150, function(){ burstSparks("star", 5); });
+      talentAt(2550, function(){ setProp("🎩"); });
+      talentAt(3350, function(){ setProp("🪄"); burstSparks("star", 3); });
+      talentAt(3950, function(){ hideProp(); });
+      talentAt(4100, function(){ setEnergyExpr("fight"); burstSparks("star", 7); burstSparks("heart", 3); });
+      talentAt(4700, function(){ showEnergyBubble("锵锵！我回来啦！", 1700); });
+      talentAt(6000, function(){ setEnergyExpr("cheer"); burstSparks("star", 3); });
     }
-    spawnEnergyNote();
-    energyNoteTimer = setInterval(spawnEnergyNote, 620);
     talentAt(dur, function(){
       if(energyNoteTimer){ clearInterval(energyNoteTimer); energyNoteTimer = null; }
       for(var i=0;i<energyTimers.length;i++) clearTimeout(energyTimers[i]);
       energyTimers = [];
-      if(hero) hero.classList.remove("dance-a","dance-b","dance-c");
+      hideProp();
+      if(hero) hero.classList.remove("show-sing","show-dance","show-magic");
       if(spot) spot.classList.remove("on");
       setEnergyExpr(null);
       energyBusy = false;
       if(btn){ btn.disabled = false; btn.textContent = "🎤 才艺表演"; }
     });
+  }
+
+  /* ---------- 充电页：舞台角色拖动（按住拖到框内任意位置、松手停住；拖动与点按分开，拖动不触发气泡和表情） ---------- */
+  var energyDrag = null;
+  var energySuppressPoke = false;
+  function placeHeroAbsolute(){
+    var hero = $("energyHero"), stage = $("energyStage");
+    if(!hero || !stage || hero.getAttribute("data-placed")) return;
+    var hr = hero.getBoundingClientRect(), sr = stage.getBoundingClientRect();
+    hero.style.position = "absolute";
+    hero.style.left = (hr.left - sr.left) + "px";
+    hero.style.top = (hr.top - sr.top) + "px";
+    hero.style.margin = "0";
+    hero.setAttribute("data-placed", "1");
+  }
+  function onHeroPointerDown(e){
+    if(energyBusy) return;
+    if(e.button != null && e.button !== 0) return;
+    var hero = $("energyHero"), stage = $("energyStage");
+    if(!hero || !stage) return;
+    placeHeroAbsolute();
+    var hr = hero.getBoundingClientRect(), sr = stage.getBoundingClientRect();
+    energyDrag = { id: e.pointerId, startX: e.clientX, startY: e.clientY, baseL: hr.left - sr.left, baseT: hr.top - sr.top, moved: false };
+    try{ e.currentTarget.setPointerCapture(e.pointerId); }catch(err){}
+  }
+  function onHeroPointerMove(e){
+    if(!energyDrag || e.pointerId !== energyDrag.id) return;
+    var dx = e.clientX - energyDrag.startX, dy = e.clientY - energyDrag.startY;
+    if(!energyDrag.moved && Math.abs(dx) + Math.abs(dy) < 7) return;
+    energyDrag.moved = true;
+    var hero = $("energyHero"), stage = $("energyStage");
+    if(!hero || !stage) return;
+    hero.classList.add("dragging");
+    var maxL = Math.max(0, stage.clientWidth - hero.offsetWidth);
+    var maxT = Math.max(0, stage.clientHeight - hero.offsetHeight);
+    hero.style.left = Math.min(Math.max(energyDrag.baseL + dx, 0), maxL) + "px";
+    hero.style.top = Math.min(Math.max(energyDrag.baseT + dy, 0), maxT) + "px";
+    if(e.cancelable) e.preventDefault();
+  }
+  function onHeroPointerUp(e){
+    if(!energyDrag || e.pointerId !== energyDrag.id) return;
+    var wasDrag = energyDrag.moved;
+    energyDrag = null;
+    var hero = $("energyHero");
+    if(hero) hero.classList.remove("dragging");
+    if(wasDrag){
+      energySuppressPoke = true;
+      setTimeout(function(){ energySuppressPoke = false; }, 350);
+    }
   }
 
   /* ---------- 分页标签 ---------- */
@@ -2504,7 +2932,17 @@
   var energyBackBtnEl = $("energyBackBtn");
   if(energyBackBtnEl) energyBackBtnEl.addEventListener("click", function(){ renderEnergy(); });
   var energyHeroBtnEl = $("energyHeroBtn");
-  if(energyHeroBtnEl) energyHeroBtnEl.addEventListener("click", function(e){ if(e) e.stopPropagation(); pokeEnergy(); });
+  if(energyHeroBtnEl){
+    energyHeroBtnEl.addEventListener("click", function(e){
+      if(energySuppressPoke){ energySuppressPoke = false; return; }
+      if(e) e.stopPropagation();
+      pokeEnergy();
+    });
+    energyHeroBtnEl.addEventListener("pointerdown", onHeroPointerDown);
+    energyHeroBtnEl.addEventListener("pointermove", onHeroPointerMove);
+    energyHeroBtnEl.addEventListener("pointerup", onHeroPointerUp);
+    energyHeroBtnEl.addEventListener("pointercancel", onHeroPointerUp);
+  }
   var talentBtnEl = $("talentBtn");
   if(talentBtnEl) talentBtnEl.addEventListener("click", function(){ talentShow(); });
   renderEnergy();
