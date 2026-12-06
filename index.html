@@ -7,6 +7,10 @@
 <link rel="icon" href="data:," />
 <title>橡皮和迪迦的学习小屋</title>
 <script>
+/* 主题色：进页面先读本机保存的选择，套到 <html data-theme> 上，避免闪一下默认色 */
+(function(){try{var t=localStorage.getItem("duo_study_theme");if(t&&t!=="mint"){document.documentElement.setAttribute("data-theme",t);}}catch(e){}})();
+</script>
+<script>
 /* supabase-js v2.47.10 UMD —— 已内嵌进页面，不再依赖任何 CDN，在任何手机浏览器/微信里打开都能加载。
    内嵌时打了一个小补丁：webpack 的 automatic publicPath 在页面里没有外链 script 时会直接抛错导致整库初始化失败，
    已把该抛错改为回退空字符串（浏览器都有原生 fetch，那个懒加载分片永远用不到）。 */
@@ -43,11 +47,12 @@
 </script>
 <style>
   :root{
-    --bg:#FAF6F0; --card:#FFFFFF; --card2:#F3EDE3; --ink:#1C1917; --muted:#78716C; --faint:#A8A29E;
-    --line:#E8DFD2; --accent:#0F766E; --accent-ink:#FFFFFF; --accent-soft:#E6F4F1;
+    --bg:#F0F7F1; --card:#FFFFFF; --card2:#E5F1E7; --ink:#1C1917; --muted:#78716C; --faint:#A8A29E;
+    --line:#D8E8DB; --accent:#0F766E; --accent-ink:#FFFFFF; --accent-soft:#E6F4F1;
     --amber:#B45309; --amber-soft:#FEF3C7; --red:#B91C1C; --red-soft:#FEE2E2;
     --green:#15803D; --green-soft:#DCFCE7; --shadow:0 2px 14px rgba(28,25,23,.06);
     --cortis-green:#0E9F6E; --cortis-blue:#2F7FD0;
+    --g1:#0F766E; --g2:#0E9F6E; --g3:#2F7FD0; --ring:rgba(14,159,110,.28);
     --radius:16px;
   }
   @media (prefers-color-scheme: dark){
@@ -57,6 +62,64 @@
       --amber:#FBBF24; --amber-soft:#3A2E10; --red:#FCA5A5; --red-soft:#3B1D1D;
       --green:#86EFAC; --green-soft:#17351F; --shadow:0 2px 14px rgba(0,0,0,.35);
       --cortis-green:#4ADE80; --cortis-blue:#7DD3FC;
+      --g1:#2DD4BF; --g2:#4ADE80; --g3:#7DD3FC; --ring:rgba(74,222,128,.32);
+    }
+  }
+  /* ---------- 主题调色盘：6 套主题色（html[data-theme] 覆盖整页底色 + 强调色变量；默认 mint = 上面的绿色） ----------
+     每套主题都换整个页面底图：--bg 是该色压到很淡的柔和底色，卡片保持浅白，字保持深色清晰 */
+  html[data-theme="sky"]{
+    --bg:#EDF5FB; --card2:#DFEDF8; --line:#CBDFEF;
+    --accent:#1B6DB5; --accent-soft:#E2F1FC; --cortis-green:#2E9BD8; --cortis-blue:#79C4F2;
+    --g1:#1B6DB5; --g2:#2E9BD8; --g3:#79C4F2; --ring:rgba(46,155,216,.30);
+  }
+  html[data-theme="sakura"]{
+    --bg:#FCF0F3; --card2:#F9E2E9; --line:#F1CFDA;
+    --accent:#C0447C; --accent-soft:#FDEAF1; --cortis-green:#E5638F; --cortis-blue:#F6A8C0;
+    --g1:#C0447C; --g2:#EE7FA5; --g3:#F6A8C0; --ring:rgba(229,99,143,.30);
+  }
+  html[data-theme="lavender"]{
+    --bg:#F2EFFB; --card2:#E6E0F7; --line:#D6CBF0;
+    --accent:#6846B4; --accent-soft:#EEE9FB; --cortis-green:#8F6BD8; --cortis-blue:#C0A9EE;
+    --g1:#6846B4; --g2:#9B7ED9; --g3:#C0A9EE; --ring:rgba(143,107,216,.30);
+  }
+  html[data-theme="sunset"]{
+    --bg:#FAF3E3; --card2:#F6EACF; --line:#EDD9B4;
+    --accent:#B45F06; --accent-soft:#FCF0DC; --cortis-green:#E8890C; --cortis-blue:#FBBF24;
+    --g1:#C2620A; --g2:#F59E0B; --g3:#FBBF24; --ring:rgba(232,137,12,.32);
+  }
+  html[data-theme="rose"]{
+    --bg:#FBEEEE; --card2:#F8DEDF; --line:#F0C6C9;
+    --accent:#BE2837; --accent-soft:#FCEBEC; --cortis-green:#E0343F; --cortis-blue:#F2787E;
+    --g1:#BE2837; --g2:#E5484D; --g3:#F2787E; --ring:rgba(224,52,63,.30);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#131A15; --card2:#243028; --line:#33443A;
+    }
+    html[data-theme="sky"]{
+      --bg:#10161D; --card:#1E2833; --card2:#24313F; --line:#31414F;
+      --accent:#7DD3FC; --accent-soft:#14304A; --cortis-green:#38BDF8; --cortis-blue:#A5D8FF;
+      --g1:#0EA5C9; --g2:#38BDF8; --g3:#7DD3FC; --ring:rgba(56,189,248,.34);
+    }
+    html[data-theme="sakura"]{
+      --bg:#1B1216; --card:#291D23; --card2:#31242B; --line:#44303B;
+      --accent:#F9A8C9; --accent-soft:#3D2233; --cortis-green:#F78FB8; --cortis-blue:#FBC2D9;
+      --g1:#DB5C8C; --g2:#F78FB8; --g3:#FBC2D9; --ring:rgba(247,143,184,.34);
+    }
+    html[data-theme="lavender"]{
+      --bg:#151320; --card:#221E33; --card2:#2A2540; --line:#3A3357;
+      --accent:#C4B0F5; --accent-soft:#2C2347; --cortis-green:#B197FC; --cortis-blue:#D0BFFF;
+      --g1:#845EF7; --g2:#B197FC; --g3:#D0BFFF; --ring:rgba(177,151,252,.34);
+    }
+    html[data-theme="sunset"]{
+      --bg:#1A1409; --card:#29200F; --card2:#312712; --line:#453619;
+      --accent:#FCD34D; --accent-soft:#38280E; --cortis-green:#FBBF24; --cortis-blue:#FDE68A;
+      --g1:#D97706; --g2:#FBBF24; --g3:#FDE68A; --ring:rgba(251,191,36,.34);
+    }
+    html[data-theme="rose"]{
+      --bg:#1B1013; --card:#291A1E; --card2:#312227; --line:#452C33;
+      --accent:#FDA4AF; --accent-soft:#3A1E24; --cortis-green:#FB7185; --cortis-blue:#FDA4AF;
+      --g1:#E11D48; --g2:#FB7185; --g3:#FDA4AF; --ring:rgba(251,113,133,.34);
     }
   }
   *{box-sizing:border-box}
@@ -80,12 +143,24 @@
   .sync-line{font-size:12px;color:var(--muted);margin-top:8px;display:flex;align-items:center;gap:6px}
   .dot{width:8px;height:8px;border-radius:50%;background:var(--faint);flex:none}
   .dot.ok{background:#22C55E}.dot.err{background:#EF4444}.dot.busy{background:#F59E0B}
+  /* 主题调色盘：一排椭圆色块，点选切换全站主色；选择只存本机 */
+  .theme-palette{display:flex;align-items:center;gap:9px;margin-top:10px;flex-wrap:wrap}
+  .theme-palette .tp-label{font-size:12.5px;font-weight:800;color:var(--muted);flex:none}
+  .tp-swatch{width:34px;height:44px;min-height:44px;border-radius:50%;border:none;padding:0;cursor:pointer;flex:none;-webkit-tap-highlight-color:transparent;transition:transform .12s}
+  .tp-swatch:active{transform:scale(.92)}
+  .tp-swatch.sel{box-shadow:0 0 0 2px var(--bg),0 0 0 4.5px var(--sw-ring)}
+  .tp-mint{background:linear-gradient(160deg,#3ECF8E,#0E9F6E);--sw-ring:#0E9F6E}
+  .tp-sky{background:linear-gradient(160deg,#6FC3F2,#2E9BD8);--sw-ring:#2E9BD8}
+  .tp-sakura{background:linear-gradient(160deg,#F6A8C0,#EE7FA5);--sw-ring:#E5638F}
+  .tp-lavender{background:linear-gradient(160deg,#C0A9EE,#9B7ED9);--sw-ring:#8F6BD8}
+  .tp-sunset{background:linear-gradient(160deg,#FBBF24,#F59E0B);--sw-ring:#E8890C}
+  .tp-rose{background:linear-gradient(160deg,#F2787E,#E5484D);--sw-ring:#E0343F}
   /* cards */
   .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px 16px;margin-top:14px;box-shadow:var(--shadow)}
   .card h2{font-size:17px;margin:0 0 6px;font-weight:800}
   .card h3{font-size:15px;margin:0 0 8px;font-weight:800}
   .hint{font-size:13px;color:var(--muted);margin:0 0 12px}
-  .step-tag{display:inline-block;font-size:12px;font-weight:800;color:var(--accent);background:var(--accent-soft);border:1px solid rgba(47,127,208,.35);border-radius:999px;padding:3px 10px;margin-bottom:10px}
+  .step-tag{display:inline-block;font-size:12px;font-weight:800;color:var(--accent);background:var(--accent-soft);border:1px solid var(--ring);border-radius:999px;padding:3px 10px;margin-bottom:10px}
   label.flabel{display:block;font-size:14px;font-weight:700;margin:14px 0 6px}
   label.flabel:first-of-type{margin-top:4px}
   .field-note{font-size:12px;color:var(--muted);font-weight:400;margin-top:2px}
@@ -98,11 +173,11 @@
   .btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:none;border-radius:12px;padding:0 16px;font-size:16px;font-weight:800;cursor:pointer;min-height:50px}
   .btn:active{transform:scale(.985)}
   .btn:disabled{opacity:.55;cursor:not-allowed}
-  .btn-primary{background:linear-gradient(135deg,#0F766E 0%,#0E9F6E 55%,#2F7FD0 135%);color:#fff}
+  .btn-primary{background:linear-gradient(135deg,var(--g1) 0%,var(--g2) 55%,var(--g3) 135%);color:#fff}
   .btn-ghost{background:var(--card);color:var(--ink);border:1.5px solid var(--line)}
   .btn-amber{background:var(--amber);color:#fff}
   @media (prefers-color-scheme: dark){.btn-amber{color:#1C1917}}
-  @media (prefers-color-scheme: dark){.btn-primary{background:linear-gradient(135deg,#2DD4BF 0%,#4ADE80 55%,#7DD3FC 135%);color:#0B2420}}
+  @media (prefers-color-scheme: dark){.btn-primary{color:#0B2420}}
   .btn-sm{min-height:44px;font-size:14px;border-radius:10px}
   .btn-row{display:flex;gap:10px}.btn-row>.btn{flex:1}
   .divider{display:flex;align-items:center;gap:10px;color:var(--faint);font-size:12px;margin:16px 0}
@@ -152,7 +227,7 @@
   .entry .e-note{font-size:13.5px;color:var(--muted);margin-top:3px;word-break:break-word}
   .empty-note{font-size:14px;color:var(--muted);text-align:center;padding:14px 0 6px}
   /* share card */
-  #shareCard{border-radius:20px;padding:22px 20px 18px;color:#fff;background:linear-gradient(135deg,#0F766E 0%,#0E9F6E 55%,#2F7FD0 140%);position:relative;overflow:hidden}
+  #shareCard{border-radius:20px;padding:22px 20px 18px;color:#fff;background:linear-gradient(135deg,var(--g1) 0%,var(--g2) 55%,var(--g3) 140%);position:relative;overflow:hidden}
   #shareCard .sc-kicker{font-size:12px;letter-spacing:3px;opacity:.85;font-weight:700}
   #shareCard .sc-name{font-size:24px;font-weight:900;margin-top:6px}
   #shareCard .sc-date{font-size:13px;opacity:.85;margin-top:2px}
@@ -233,7 +308,8 @@
   .cheer-banner .btn{width:auto;flex:none;padding:0 16px}
   .encourage-line{font-size:14.5px;color:var(--accent);font-weight:700;margin-top:8px;line-height:1.55}
   /* 成就徽章 */
-  .badge-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}
+  .badge-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px;max-height:398px;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;scrollbar-width:thin;padding-right:2px}
+  .badge-hint{font-size:12px;color:var(--muted);text-align:center;margin-top:9px}
   @media (min-width:480px){.badge-grid{grid-template-columns:repeat(3,1fr)}}
   .badge-item{border:1.5px solid var(--line);border-radius:12px;padding:11px 12px;opacity:.5;background:var(--card)}
   .badge-item.on{border-color:var(--accent);background:var(--accent-soft);opacity:1}
@@ -267,6 +343,13 @@
   .chibi-title{text-align:center;font-size:13px;font-weight:700;color:var(--muted);line-height:1.4;letter-spacing:.02em}
   .chibi-title b{color:var(--cortis-green);font-weight:800}
   .chibi-row{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-top:8px;padding:0 2px}
+  /* ---------- 高考倒计时：两个形象中间 ---------- */
+  .gk-countdown{flex:1 1 auto;min-width:0;align-self:center;text-align:center;padding:10px 4px 11px;background:var(--accent-soft);border:1.5px solid var(--line);border-radius:16px}
+  .gk-label{font-size:12.5px;font-weight:800;color:var(--muted);letter-spacing:.05em;line-height:1.3}
+  .gk-mid{line-height:1.05;margin-top:1px;color:var(--accent)}
+  .gk-days{font-size:42px;font-weight:900;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+  .gk-unit{font-size:15px;font-weight:800;margin-left:3px}
+  .gk-date{font-size:11.5px;color:var(--muted);margin-top:3px;line-height:1.3}
   .chibi-figure{position:relative;width:92px;flex:none;text-align:center}
   .chibi-btn{background:none;border:none;padding:0;cursor:pointer;min-height:0;display:block;margin:0 auto;-webkit-tap-highlight-color:transparent}
   .chibi-btn:active{transform:scale(.96)}
@@ -297,7 +380,7 @@
   .chibi-opt{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:6px 4px 7px;cursor:pointer;min-height:0;display:flex;flex-direction:column;align-items:center;gap:5px;-webkit-tap-highlight-color:transparent}
   .chibi-opt img{width:100%;aspect-ratio:1/1.08;object-fit:contain;background:transparent;display:block}
   .chibi-opt span{font-size:11.5px;font-weight:700;color:var(--muted);line-height:1.2;text-align:center}
-  .chibi-opt.sel{border-color:var(--cortis-green);background:var(--accent-soft);box-shadow:0 0 0 2px rgba(14,159,110,.25)}
+  .chibi-opt.sel{border-color:var(--cortis-green);background:var(--accent-soft);box-shadow:0 0 0 2px var(--ring)}
   .chibi-opt.sel span{color:var(--accent)}
   .chibi-opt:active{transform:scale(.96)}
   .chibi-current{font-size:13px;color:var(--muted);margin-top:10px;line-height:1.55}
@@ -308,7 +391,7 @@
   .avatar-opt{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:6px 3px 7px;cursor:pointer;min-height:0;display:flex;flex-direction:column;align-items:center;gap:4px;-webkit-tap-highlight-color:transparent;font-family:inherit}
   .avatar-opt img{width:100%;aspect-ratio:3/4.1;object-fit:contain;background:transparent;display:block}
   .avatar-opt span{font-size:11px;font-weight:700;color:var(--muted);line-height:1.2;text-align:center}
-  .avatar-opt.sel{border-color:var(--cortis-green);background:var(--accent-soft);box-shadow:0 0 0 2px rgba(14,159,110,.25)}
+  .avatar-opt.sel{border-color:var(--cortis-green);background:var(--accent-soft);box-shadow:0 0 0 2px var(--ring)}
   .avatar-opt.sel span{color:var(--accent)}
   .avatar-opt:active{transform:scale(.96)}
   .person-avatar-img{height:50px;width:auto;max-width:56px;object-fit:contain;display:block;flex:none;filter:drop-shadow(0 3px 4px rgba(28,25,23,.18))}
@@ -350,9 +433,9 @@
   .qq-title{font-size:13px;font-weight:800;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .qq-back{flex:none;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:0 14px;font-size:13.5px;font-weight:800;cursor:pointer;min-height:38px;font-family:inherit;-webkit-tap-highlight-color:transparent}
   .qq-back:active{transform:scale(.96)}
-  .qq-save{flex:none;border:none;background:linear-gradient(135deg,#0F766E 0%,#0E9F6E 55%,#2F7FD0 135%);color:#fff;border-radius:999px;padding:0 20px;font-size:14px;font-weight:800;cursor:pointer;min-height:38px;font-family:inherit;box-shadow:var(--shadow);-webkit-tap-highlight-color:transparent}
+  .qq-save{flex:none;border:none;background:linear-gradient(135deg,var(--g1) 0%,var(--g2) 55%,var(--g3) 135%);color:#fff;border-radius:999px;padding:0 20px;font-size:14px;font-weight:800;cursor:pointer;min-height:38px;font-family:inherit;box-shadow:var(--shadow);-webkit-tap-highlight-color:transparent}
   .qq-save:active{transform:scale(.96)}
-  @media (prefers-color-scheme: dark){.qq-save{background:linear-gradient(135deg,#2DD4BF 0%,#4ADE80 55%,#7DD3FC 135%);color:#0B2420}}
+  @media (prefers-color-scheme: dark){.qq-save{color:#0B2420}}
   .qq-stage{position:sticky;top:106px;z-index:9;box-shadow:var(--shadow)}
   .dress-preview.qq-stage{background:linear-gradient(180deg,#FFF7FB 0%,#FDEEF5 55%,#FFF3E2 100%);border-color:#F6C9D9}
   @media (prefers-color-scheme: dark){.dress-preview.qq-stage{background:linear-gradient(180deg,#3A2B3C 0%,#33222F 60%,#3A2E22 100%);border-color:#5A4356}}
@@ -472,11 +555,11 @@
   .quiz-opt:active{transform:scale(.97)}
   .quiz-opt:disabled{cursor:default}
   .quiz-opt:disabled:active{transform:none}
-  .quiz-opt.right{background:var(--cortis-green);border-color:var(--cortis-green);color:#fff}
+  .quiz-opt.right{background:var(--accent);border-color:var(--accent);color:#fff}
   .quiz-opt.wrong{background:#E4572E;border-color:#E4572E;color:#fff}
   .quiz-opt.dim{opacity:.55}
   .quiz-fb{min-height:24px;text-align:center;font-size:14.5px;font-weight:800;margin-top:12px}
-  .quiz-fb.good{color:var(--cortis-green)}
+  .quiz-fb.good{color:var(--accent)}
   .quiz-fb.bad{color:#E4572E}
   #quizNextBtn{margin-top:6px}
   .quiz-wrong-list{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
@@ -526,7 +609,7 @@
   .bottom-nav{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(560px,100%);z-index:55;background:var(--card);border-top:1.5px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:7px 10px calc(7px + env(safe-area-inset-bottom));box-shadow:0 -4px 18px rgba(28,25,23,.07)}
   .bnav-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:56px;border:none;border-radius:14px;background:transparent;color:var(--muted);font-size:13.5px;font-weight:800;cursor:pointer;padding:6px 2px;-webkit-tap-highlight-color:transparent}
   .bnav-btn .bnav-ico{font-size:20px;line-height:1.15}
-  .bnav-btn.active{background:var(--accent-soft);color:var(--accent);box-shadow:inset 0 0 0 1.5px rgba(47,127,208,.35)}
+  .bnav-btn.active{background:var(--accent-soft);color:var(--accent);box-shadow:inset 0 0 0 1.5px var(--ring)}
   .bnav-btn:active{transform:scale(.96)}
   @media (prefers-reduced-motion: reduce){
     .chibi-float{animation:none}
@@ -547,6 +630,15 @@
         <button class="refresh-btn" id="refreshBtn" type="button"><span class="spin">↻</span> 刷新</button>
       </div>
     </div>
+    <div class="theme-palette" id="themePalette" role="group" aria-label="主题调色盘">
+      <span class="tp-label">主题色</span>
+      <button type="button" class="tp-swatch tp-mint sel" data-theme-pick="mint" aria-label="薄荷绿" aria-pressed="true" title="薄荷绿"></button>
+      <button type="button" class="tp-swatch tp-sky" data-theme-pick="sky" aria-label="天空蓝" aria-pressed="false" title="天空蓝"></button>
+      <button type="button" class="tp-swatch tp-sakura" data-theme-pick="sakura" aria-label="樱花粉" aria-pressed="false" title="樱花粉"></button>
+      <button type="button" class="tp-swatch tp-lavender" data-theme-pick="lavender" aria-label="薰衣草紫" aria-pressed="false" title="薰衣草紫"></button>
+      <button type="button" class="tp-swatch tp-sunset" data-theme-pick="sunset" aria-label="暖阳橙" aria-pressed="false" title="暖阳橙"></button>
+      <button type="button" class="tp-swatch tp-rose" data-theme-pick="rose" aria-label="玫瑰红" aria-pressed="false" title="玫瑰红"></button>
+    </div>
     <div class="sync-line"><span class="dot" id="syncDot"></span><span id="syncText">正在连接云端…</span></div>
   </header>
 
@@ -565,6 +657,11 @@
       <div class="chibi-name" id="myChibiName">我</div>
       <div class="chibi-char" id="myChibiChar"></div>
       <div class="chibi-state" id="myChibiState">还没选形象</div>
+    </div>
+    <div class="gk-countdown" role="status" aria-label="高考倒计时">
+      <div class="gk-label">距高考还有</div>
+      <div class="gk-mid"><span class="gk-days" id="gkDays">—</span><span class="gk-unit">天</span></div>
+      <div class="gk-date">2027年6月7日</div>
     </div>
     <div class="chibi-figure" id="partnerChibiWrap">
       <div class="chibi-bubble" id="partnerChibiBubble" role="status"></div>
@@ -927,6 +1024,7 @@
   <section class="card hidden" id="badgeCard">
     <h3>我的成就</h3>
     <div class="badge-grid" id="badgeGrid"></div>
+    <p class="badge-hint">上下滑动查看更多徽章</p>
   </section>
 
   <!-- 最近7天记录 -->
@@ -1259,6 +1357,11 @@
       catch(qe){ questionsReady = false; questions = []; }
       try{ await fetchCheers(); }
       catch(ce){ unseenCheers = []; }
+      // 成就用的两个累计数单独拉：拉不到只影响对应徽章，不拖垮同步
+      try{ await fetchMyCheerSent(); }
+      catch(ce2){ myCheerSent = 0; }
+      try{ await fetchMyPlanDoneTotal(); }
+      catch(pde){ myPlanDoneTotal = 0; }
       banner("");
       setSync("ok","已同步 · "+nowTime()+" 更新");
       if(manual) toast("已刷新，看到的是最新打卡");
@@ -1642,6 +1745,9 @@
         var ins = await sb.from("study_plan_done").insert({ item_id: item.id, user_id: me.id });
         if(ins.error && errText(ins.error)!=="DUPLICATE") throw ins.error;
       }
+      // 存上了：累计完成数跟着变，徽章即时刷新（取消完成则减回去）
+      myPlanDoneTotal = Math.max(0, myPlanDoneTotal + (was ? -1 : 1));
+      renderBadges();
     }catch(e){
       if(was) planDoneBy[key][uid]=true; else delete planDoneBy[key][uid];
       renderPlan();
@@ -1781,6 +1887,24 @@
     if(r.error) throw r.error;
     unseenCheers = r.data||[];
   }
+  /* 我给对方加油的累计次数（成就徽章用）：只数 study_cheer 里 from_user_id 是我的行 */
+  var myCheerSent = 0;
+  async function fetchMyCheerSent(){
+    myCheerSent = 0;
+    if(!sb || me.id==null) return;
+    var r = await sb.from("study_cheer").select("id", { count:"exact", head:true }).eq("from_user_id", me.id);
+    if(r.error) throw r.error;
+    myCheerSent = r.count || 0;
+  }
+  /* 我累计完成过的计划项数（成就徽章用）：只数 study_plan_done 里 user_id 是我的行，跨天累计 */
+  var myPlanDoneTotal = 0;
+  async function fetchMyPlanDoneTotal(){
+    myPlanDoneTotal = 0;
+    if(!sb || me.id==null) return;
+    var r = await sb.from("study_plan_done").select("item_id", { count:"exact", head:true }).eq("user_id", me.id);
+    if(r.error) throw r.error;
+    myPlanDoneTotal = r.count || 0;
+  }
   function renderCheer(){
     var show = unseenCheers.length>0 && partner.id!=null;
     $("cheerBanner").classList.toggle("hidden", !show);
@@ -1793,6 +1917,8 @@
     try{
       var r = await sb.from("study_cheer").insert({ from_user_id: me.id, to_user_id: partner.id, seen:false });
       if(r.error) throw r.error;
+      myCheerSent++;
+      renderBadges();
       toast("加油已送出，对方打开页面就能看到");
     }catch(e){
       toast("加油功能等表建好就能用");
@@ -2017,20 +2143,79 @@
     if(!hasMe) return;
     var streak = calcStreak(myCheckins);
     var total = myCheckins.length;
-    var asked = false, answeredRight = false;
+    var askedCount = 0, rightCount = 0;
     if(questionsReady){
       questions.forEach(function(q){
-        if(sameId(q.asker_id, me.id)) asked = true;
-        else if(q.verdict==="对") answeredRight = true;
+        if(sameId(q.asker_id, me.id)) askedCount++;
+        else if(q.verdict==="对") rightCount++;
       });
     }
+    var asked = askedCount>=1, answeredRight = rightCount>=1;
+    var masteredCount = 0;
+    try{ if(typeof quizMastered!=="undefined" && quizMastered) masteredCount = Object.keys(quizMastered).length; }catch(e){}
+    var quizAnswered = 0;
+    try{ if(typeof quizTotal!=="undefined" && quizTotal) quizAnswered = quizTotal; }catch(e){}
+    var cheerSent = (typeof myCheerSent==="number") ? myCheerSent : 0;
+    var planDoneTotal = (typeof myPlanDoneTotal==="number") ? myPlanDoneTotal : 0;
     var badges = [
+      /* 打卡：连续 */
       { ico:"🌱", name:"首次打卡", desc:"完成第 1 天打卡", on: total>=1 },
       { ico:"🔥", name:"连续 3 天", desc:"连续打卡满 3 天", on: streak>=3 },
       { ico:"🏅", name:"连续 7 天", desc:"连续打卡满 7 天", on: streak>=7 },
+      { ico:"📅", name:"连续 10 天", desc:"连续打卡满 10 天", on: streak>=10 },
+      { ico:"🗓️", name:"连续 14 天", desc:"连续打卡满 14 天", on: streak>=14 },
+      { ico:"🌟", name:"连续 15 天", desc:"连续打卡满 15 天", on: streak>=15 },
+      { ico:"🌲", name:"连续 21 天", desc:"连续打卡满 21 天", on: streak>=21 },
+      { ico:"👑", name:"连续 30 天", desc:"连续打卡满 30 天", on: streak>=30 },
+      { ico:"🔆", name:"连续 45 天", desc:"连续打卡满 45 天", on: streak>=45 },
+      { ico:"🌕", name:"连续 60 天", desc:"连续打卡满 60 天", on: streak>=60 },
+      { ico:"🏯", name:"连续 90 天", desc:"连续打卡满 90 天", on: streak>=90 },
+      { ico:"🎆", name:"连续 100 天", desc:"连续打卡满 100 天", on: streak>=100 },
+      /* 打卡：累计 */
       { ico:"📚", name:"累计 7 天", desc:"累计打卡满 7 天", on: total>=7 },
+      { ico:"📘", name:"累计 10 天", desc:"累计打卡满 10 天", on: total>=10 },
+      { ico:"📙", name:"累计 14 天", desc:"累计打卡满 14 天", on: total>=14 },
+      { ico:"📖", name:"累计 15 天", desc:"累计打卡满 15 天", on: total>=15 },
+      { ico:"📓", name:"累计 21 天", desc:"累计打卡满 21 天", on: total>=21 },
+      { ico:"🎓", name:"累计 30 天", desc:"累计打卡满 30 天", on: total>=30 },
+      { ico:"📔", name:"累计 45 天", desc:"累计打卡满 45 天", on: total>=45 },
+      { ico:"📒", name:"累计 60 天", desc:"累计打卡满 60 天", on: total>=60 },
+      { ico:"📕", name:"累计 90 天", desc:"累计打卡满 90 天", on: total>=90 },
+      { ico:"🗂️", name:"累计 100 天", desc:"累计打卡满 100 天", on: total>=100 },
+      /* 互相出题：出题 */
       { ico:"✏️", name:"首次出题", desc:"给对方出第 1 道题", on: asked },
-      { ico:"🎯", name:"首次答对", desc:"答对对方出的题", on: answeredRight }
+      { ico:"🖊️", name:"出题 5 道", desc:"给对方出满 5 道题", on: askedCount>=5 },
+      { ico:"📝", name:"出题 10 道", desc:"给对方出满 10 道题", on: askedCount>=10 },
+      { ico:"🗒️", name:"出题 20 道", desc:"给对方出满 20 道题", on: askedCount>=20 },
+      { ico:"📋", name:"出题 30 道", desc:"给对方出满 30 道题", on: askedCount>=30 },
+      { ico:"🧠", name:"出题 50 道", desc:"给对方出满 50 道题", on: askedCount>=50 },
+      /* 互相出题：答对 */
+      { ico:"🎯", name:"首次答对", desc:"答对对方出的题", on: answeredRight },
+      { ico:"✅", name:"答对 5 道", desc:"答对对方出的题满 5 道", on: rightCount>=5 },
+      { ico:"💯", name:"答对 10 道", desc:"答对对方出的题满 10 道", on: rightCount>=10 },
+      { ico:"🏆", name:"答对 20 道", desc:"答对对方出的题满 20 道", on: rightCount>=20 },
+      { ico:"🎖️", name:"答对 30 道", desc:"答对对方出的题满 30 道", on: rightCount>=30 },
+      { ico:"🥇", name:"答对 50 道", desc:"答对对方出的题满 50 道", on: rightCount>=50 },
+      { ico:"🏵️", name:"答对 100 道", desc:"答对对方出的题满 100 道", on: rightCount>=100 },
+      /* 单词小测：掌握 */
+      { ico:"🔡", name:"掌握 100 词", desc:"单词小测已掌握满 100 词", on: masteredCount>=100 },
+      { ico:"🔠", name:"掌握 500 词", desc:"单词小测已掌握满 500 词", on: masteredCount>=500 },
+      { ico:"🔤", name:"掌握 1000 词", desc:"单词小测已掌握满 1000 词", on: masteredCount>=1000 },
+      { ico:"📜", name:"掌握 1500 词", desc:"单词小测已掌握满 1500 词", on: masteredCount>=1500 },
+      { ico:"📗", name:"掌握 2000 词", desc:"单词小测已掌握满 2000 词", on: masteredCount>=2000 },
+      { ico:"🗺️", name:"掌握 2500 词", desc:"单词小测已掌握满 2500 词", on: masteredCount>=2500 },
+      { ico:"💎", name:"掌握 3000 词", desc:"单词小测已掌握满 3000 词", on: masteredCount>=3000 },
+      { ico:"🌍", name:"掌握 4000 词", desc:"单词小测已掌握满 4000 词", on: masteredCount>=4000 },
+      { ico:"💠", name:"掌握全部 4500 词", desc:"单词小测已掌握全部 4500 词", on: masteredCount>=4500 },
+      /* 单词小测：答题 */
+      { ico:"✍️", name:"答题 50 道", desc:"单词小测累计答满 50 道", on: quizAnswered>=50 },
+      { ico:"🖋️", name:"答题 100 道", desc:"单词小测累计答满 100 道", on: quizAnswered>=100 },
+      /* 给对方加油 */
+      { ico:"💪", name:"首次加油", desc:"第 1 次给对方加油", on: cheerSent>=1 },
+      { ico:"🙌", name:"加油 10 次", desc:"给对方加油满 10 次", on: cheerSent>=10 },
+      /* 计划清单 */
+      { ico:"📌", name:"完成计划 10 项", desc:"计划清单累计完成满 10 项", on: planDoneTotal>=10 },
+      { ico:"🏁", name:"完成计划 50 项", desc:"计划清单累计完成满 50 项", on: planDoneTotal>=50 }
     ];
     $("badgeGrid").innerHTML = badges.map(function(b){
       return '<div class="badge-item'+(b.on?" on":"")+'"><div class="badge-ico">'+b.ico+'</div><div class="badge-name">'+b.name+'</div><div class="badge-desc">'+b.desc+(b.on?" · 已达成":" · 还没达成")+'</div></div>';
@@ -3450,6 +3635,7 @@
       if(energyChar && !energyBusy) showEnergyBubble("没关系，记住它，下次就对啦！", 1800);
     }
     quizSaveState();
+    renderBadges();
     quizRenderWrongBook();
     a.disabled = true; b.disabled = true;
     if(next) next.classList.remove("hidden");
@@ -3701,6 +3887,57 @@
     // 还没设昵称也能先看到今天的计划清单
     fetchPlanData().then(function(){ renderPlan(); }).catch(function(){ planLoadFailed = true; renderPlan(); });
   }
+})();
+</script>
+<script>
+/* ---------- 主题调色盘：点选切换全站主色，选择只存本机（每台手机各选各的，互不影响） ---------- */
+(function(){
+  var KEY = "duo_study_theme";
+  var VALID = ["mint","sky","sakura","lavender","sunset","rose"];
+  function current(){
+    var t = document.documentElement.getAttribute("data-theme") || "mint";
+    return VALID.indexOf(t) >= 0 ? t : "mint";
+  }
+  function markSel(){
+    var t = current();
+    var btns = document.querySelectorAll("[data-theme-pick]");
+    for(var i=0;i<btns.length;i++){
+      var on = btns[i].getAttribute("data-theme-pick") === t;
+      btns[i].classList.toggle("sel", on);
+      btns[i].setAttribute("aria-pressed", on ? "true" : "false");
+    }
+  }
+  function apply(t){
+    if(VALID.indexOf(t) < 0) t = "mint";
+    if(t === "mint"){ document.documentElement.removeAttribute("data-theme"); }
+    else{ document.documentElement.setAttribute("data-theme", t); }
+    try{ localStorage.setItem(KEY, t); }catch(e){}
+    markSel();
+  }
+  var palette = document.getElementById("themePalette");
+  if(palette){
+    palette.addEventListener("click", function(ev){
+      var btn = ev.target && ev.target.closest ? ev.target.closest("[data-theme-pick]") : null;
+      if(!btn) return;
+      apply(btn.getAttribute("data-theme-pick"));
+    });
+  }
+  markSel();
+})();
+</script>
+<script>
+/* 高考倒计时：目标 2027 年 6 月 7 日，按打开当天的日期自动算天数 */
+(function(){
+  var el = document.getElementById("gkDays");
+  if(!el) return;
+  var now = new Date();
+  var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  var target = new Date(2027, 5, 7);
+  var days = Math.round((target - today) / 86400000);
+  if(days < 0) days = 0;
+  el.textContent = days;
+  var box = el.closest ? el.closest(".gk-countdown") : null;
+  if(box) box.setAttribute("aria-label", "距高考还有 " + days + " 天，2027年6月7日");
 })();
 </script>
 </body>
