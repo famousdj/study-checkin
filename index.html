@@ -2,13 +2,22 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <link rel="icon" href="data:," />
 <title>橡皮和迪迦的打卡小屋</title>
 <script>
 /* 主题色：进页面先读本机保存的选择，套到 <html data-theme> 上，避免闪一下默认色 */
 (function(){try{var t=localStorage.getItem("duo_study_theme");if(t&&t!=="mint"){document.documentElement.setAttribute("data-theme",t);}}catch(e){}})();
+</script>
+<script>
+/* 页面固定：禁止双指缩放整页（iOS 会忽略视口里的 user-scalable=no，这里再兜一层）。
+   只拦多指手势，单指上下滑动、舞台里角色的拖动/点按都不受影响。 */
+(function(){
+  document.addEventListener("gesturestart", function(e){ e.preventDefault(); }, {passive:false});
+  document.addEventListener("gesturechange", function(e){ e.preventDefault(); }, {passive:false});
+  document.addEventListener("touchmove", function(e){ if(e.touches && e.touches.length > 1) e.preventDefault(); }, {passive:false});
+})();
 </script>
 <script>
 /* supabase-js v2.47.10 UMD —— 已内嵌进页面，不再依赖任何 CDN，在任何手机浏览器/微信里打开都能加载。
@@ -123,8 +132,8 @@
     }
   }
   *{box-sizing:border-box}
-  html{-webkit-text-size-adjust:100%}
-  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;line-height:1.55}
+  html{-webkit-text-size-adjust:100%;overflow-x:hidden;overscroll-behavior-x:none;touch-action:pan-y}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;line-height:1.55;overflow-x:hidden;overscroll-behavior-x:none;touch-action:pan-y}
   button,input,textarea,select{font:inherit;color:inherit}
   button,[role="button"]{min-height:44px}
   input:not([type="checkbox"],[type="radio"]),textarea,select{min-height:44px}
