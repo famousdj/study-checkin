@@ -394,10 +394,8 @@
   @keyframes talentC{0%{transform:translateX(0) translateY(0) rotate(0deg) rotateY(0deg) scale(1)}6%{transform:translateX(0) translateY(16px) rotate(0deg) rotateY(0deg) scale(1.03,.9)}12%{transform:translateX(0) translateY(0) rotate(0deg) rotateY(0deg) scale(1)}19%{transform:translateX(0) translateY(-30px) rotate(0deg) rotateY(0deg) scale(1.03)}26%{transform:translateX(0) translateY(0) rotate(0deg) rotateY(0deg) scale(1)}33%{transform:translateX(0) translateY(-30px) rotate(0deg) rotateY(0deg) scale(1.03)}40%{transform:translateX(0) translateY(0) rotate(0deg) rotateY(0deg) scale(1)}47%{transform:translateX(-9px) translateY(0) rotate(-6deg) rotateY(0deg) scale(1)}54%{transform:translateX(9px) translateY(0) rotate(6deg) rotateY(0deg) scale(1)}61%{transform:translateX(0) translateY(0) rotate(0deg) rotateY(0deg) scale(1)}74%{transform:translateX(0) translateY(0) rotate(0deg) rotateY(360deg) scale(1)}84%{transform:translateX(0) translateY(-6px) rotate(0deg) rotateY(360deg) scale(1.12)}100%{transform:translateX(0) translateY(0) rotate(0deg) rotateY(360deg) scale(1)}}
   .energy-decor{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
   .energy-decor i{position:absolute;font-style:normal;line-height:1;text-shadow:0 1px 6px rgba(0,0,0,.25)}
-  .energy-decor i.float{animation:decorFloat 3.6s ease-in-out infinite alternate}
-  .energy-decor i.twinkle{animation:decorTwinkle 2.4s ease-in-out infinite alternate}
-  @keyframes decorFloat{from{transform:translateY(-4px) rotate(-6deg)}to{transform:translateY(5px) rotate(6deg)}}
-  @keyframes decorTwinkle{from{opacity:.3}to{opacity:1}}
+  .energy-decor i.fall{top:-38px;animation-name:decorFall;animation-timing-function:linear;animation-iteration-count:infinite}
+  @keyframes decorFall{0%{transform:translate(0,0) rotate(-8deg);opacity:0}7%{opacity:var(--do,.9)}22%{transform:translate(9px,96px) rotate(5deg)}45%{transform:translate(-8px,192px) rotate(-6deg)}68%{transform:translate(8px,288px) rotate(6deg);opacity:var(--do,.9)}82%{opacity:calc(var(--do,.9)*.5)}100%{transform:translate(-3px,384px) rotate(-3deg);opacity:0}}
   @media (prefers-reduced-motion:reduce){.energy-decor i{animation:none}}
   .energy-spot{position:absolute;inset:0;z-index:2;pointer-events:none;background:radial-gradient(ellipse 64% 44% at 30% 0%,rgba(255,224,130,.55),rgba(255,224,130,0) 62%);opacity:0;transition:opacity .5s}
   .energy-spot.on{opacity:1}
@@ -2319,28 +2317,35 @@
     if(energyPokeTimer) clearTimeout(energyPokeTimer);
     energyPokeTimer = setTimeout(function(){ hero.classList.remove("poke"); if(!energyBusy) setEnergyExpr(null); }, 1000);
   }
-  // 舞台常驻氛围装饰：星星、音符、光点、小零食随机散落，轻轻漂浮/闪烁（在角色下层）
+  // 舞台常驻氛围特效：像下雨一样从框顶随机位置缓缓落下、带一点左右摇摆，落到底消失再从顶部重新落，循环不停（在角色下层）。
+  // 每一轮只掉同一种元素：星星 → 音符 → 光点 → 小零食，轮换着来，不混着掉。
+  var DECOR_SETS = [
+    { glyphs: ["★","✦","✧"], color: "#FFD93D", size: [13,24] },
+    { glyphs: ["♪","♫","♩"], color: "#FFE9A8", size: [13,24] },
+    { glyphs: ["●"], color: "#D8ECFF", size: [7,12] },
+    { glyphs: ["🍪","🍩","🍬","🍭","🍓","🧁"], color: null, size: [13,24] }
+  ];
+  var decorSetIdx = Math.floor(Math.random()*DECOR_SETS.length);
+  var decorWaveTimer = null;
   function buildEnergyDecor(){
     var box = $("energyDecor");
     if(!box) return;
     box.innerHTML = "";
-    var glyphs = ["★","✦","✧","♪","♫","♩","🍪","🍩","🍬","🍭","🍓","🧁"];
-    for(var i=0;i<14;i++){
+    var set = DECOR_SETS[decorSetIdx % DECOR_SETS.length];
+    for(var i=0;i<12;i++){
       var s = document.createElement("i");
-      var g = glyphs[Math.floor(Math.random()*glyphs.length)];
-      s.textContent = g;
-      s.style.left = (3 + Math.random()*92) + "%";
-      s.style.top = (4 + Math.random()*86) + "%";
-      s.style.fontSize = (13 + Math.floor(Math.random()*12)) + "px";
-      var twinkle = Math.random() < 0.45;
-      s.className = twinkle ? "twinkle" : "float";
-      s.style.animationDuration = (2.2 + Math.random()*2.4).toFixed(2) + "s";
-      s.style.animationDelay = (-Math.random()*3).toFixed(2) + "s";
-      if(!twinkle) s.style.opacity = (0.55 + Math.random()*0.4).toFixed(2);
-      if("★✦✧".indexOf(g) >= 0) s.style.color = "#FFD93D";
-      else if("♪♫♩".indexOf(g) >= 0) s.style.color = "#FFE9A8";
+      s.textContent = set.glyphs[Math.floor(Math.random()*set.glyphs.length)];
+      s.className = "fall";
+      s.style.left = (2 + Math.random()*94) + "%";
+      s.style.fontSize = (set.size[0] + Math.floor(Math.random()*(set.size[1]-set.size[0]+1))) + "px";
+      if(set.color) s.style.color = set.color;
+      s.style.setProperty("--do", (0.5 + Math.random()*0.4).toFixed(2));
+      s.style.animationDuration = (7 + Math.random()*4).toFixed(2) + "s";
+      s.style.animationDelay = (-Math.random()*11).toFixed(2) + "s";
       box.appendChild(s);
     }
+    if(decorWaveTimer) clearTimeout(decorWaveTimer);
+    decorWaveTimer = setTimeout(function(){ decorSetIdx++; buildEnergyDecor(); }, 12000);
   }
   function spawnEnergyNote(){
     var box = $("energyNotes");
