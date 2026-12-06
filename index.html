@@ -275,7 +275,7 @@
   @keyframes chibiFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
   .chibi-figure.poke{animation:chibiPoke .55s ease}
   @keyframes chibiPoke{0%{transform:translateY(0) scale(1)}30%{transform:translateY(-14px) scale(1.05)}55%{transform:translateY(0) scale(.98)}78%{transform:translateY(-5px) scale(1.01)}100%{transform:translateY(0) scale(1)}}
-  .chibi-btn img{width:88px;height:96px;object-fit:cover;border-radius:14px;border:1.5px solid var(--line);background:#fff;display:block;box-shadow:var(--shadow)}
+  .chibi-btn img{width:88px;height:104px;object-fit:contain;border:none;background:transparent;display:block;filter:drop-shadow(0 6px 8px rgba(28,25,23,.20))}
   .chibi-placeholder{width:88px;height:96px;margin:0 auto;display:flex;align-items:center;justify-content:center;text-align:center;border:1.5px dashed var(--faint);border-radius:14px;background:transparent;color:var(--muted);font-size:12.5px;font-weight:700;line-height:1.45;padding:8px 6px;box-sizing:border-box}
   button.chibi-placeholder{cursor:pointer;font-family:inherit;-webkit-tap-highlight-color:transparent}
   button.chibi-placeholder:active{transform:scale(.96)}
@@ -295,7 +295,7 @@
   /* Q 版选择器 */
   .chibi-picker{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:4px}
   .chibi-opt{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:6px 4px 7px;cursor:pointer;min-height:0;display:flex;flex-direction:column;align-items:center;gap:5px;-webkit-tap-highlight-color:transparent}
-  .chibi-opt img{width:100%;aspect-ratio:1/1.08;object-fit:cover;border-radius:10px;background:#fff;display:block}
+  .chibi-opt img{width:100%;aspect-ratio:1/1.08;object-fit:contain;background:transparent;display:block}
   .chibi-opt span{font-size:11.5px;font-weight:700;color:var(--muted);line-height:1.2;text-align:center}
   .chibi-opt.sel{border-color:var(--cortis-green);background:var(--accent-soft);box-shadow:0 0 0 2px rgba(14,159,110,.25)}
   .chibi-opt.sel span{color:var(--accent)}
@@ -303,6 +303,17 @@
   .chibi-current{font-size:13px;color:var(--muted);margin-top:10px;line-height:1.55}
   .chibi-msg{font-size:13.5px;font-weight:700;color:var(--accent);margin-top:8px;line-height:1.55}
   .chibi-msg:empty{display:none}
+  /* ---------- 我的形象：14 个 Q 版小人（透明图原样贴着显示，不裁圆、不带白框） ---------- */
+  .avatar-picker{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:4px}
+  .avatar-opt{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:6px 3px 7px;cursor:pointer;min-height:0;display:flex;flex-direction:column;align-items:center;gap:4px;-webkit-tap-highlight-color:transparent;font-family:inherit}
+  .avatar-opt img{width:100%;aspect-ratio:3/4.1;object-fit:contain;background:transparent;display:block}
+  .avatar-opt span{font-size:11px;font-weight:700;color:var(--muted);line-height:1.2;text-align:center}
+  .avatar-opt.sel{border-color:var(--cortis-green);background:var(--accent-soft);box-shadow:0 0 0 2px rgba(14,159,110,.25)}
+  .avatar-opt.sel span{color:var(--accent)}
+  .avatar-opt:active{transform:scale(.96)}
+  .person-avatar-img{height:50px;width:auto;max-width:56px;object-fit:contain;display:block;flex:none;filter:drop-shadow(0 3px 4px rgba(28,25,23,.18))}
+  .pair-status .person-avatar-img{height:46px}
+  .entry-avatar-img{height:32px;width:auto;max-width:36px;object-fit:contain;vertical-align:-9px}
 
   /* ---------- 专属形象装扮 + CORTIS 换装 ---------- */
   .chibi-float{position:relative}
@@ -360,22 +371,8 @@
   .ta-acc{position:absolute;inset:0;pointer-events:none;line-height:0}
   .ta-acc svg{width:100%;height:100%;display:block}
   .ta-empty{font-size:13.5px;color:var(--muted);line-height:1.6;text-align:center;padding:26px 22px;max-width:280px}
-  /* ---------- 顶部角色切换 ---------- */
+  /* ---------- 顶部操作区 ---------- */
   .top-actions{display:flex;gap:8px;flex:none;align-items:flex-start}
-  .char-menu{position:absolute;right:0;top:118px;width:248px;max-width:86vw;background:var(--card);border:1.5px solid var(--line);border-radius:16px;box-shadow:0 14px 34px rgba(28,25,23,.18);padding:8px;z-index:60}
-  .char-menu-title{font-size:12px;font-weight:800;color:var(--muted);padding:4px 8px 6px}
-  .char-item{display:flex;align-items:center;gap:10px;width:100%;border:2px solid transparent;background:transparent;border-radius:12px;padding:6px 8px;cursor:pointer;min-height:0;font-family:inherit;text-align:left;-webkit-tap-highlight-color:transparent}
-  .char-item:active{transform:scale(.98)}
-  .char-item img{width:42px;height:46px;object-fit:cover;border-radius:9px;background:#fff;display:block;flex:none}
-  .char-item span{font-size:14px;font-weight:800;color:var(--ink);flex:1;min-width:0}
-  .char-item em{font-style:normal;font-size:11px;font-weight:800;color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:2px 8px;flex:none}
-  .char-item small{font-size:11px;color:var(--muted);flex:none}
-  .char-item.sel{border-color:var(--cortis-green);background:var(--accent-soft)}
-  .char-item.is-disabled{opacity:.42;filter:grayscale(1);cursor:not-allowed}
-  .char-custom-thumb{width:42px;height:46px;border-radius:9px;background:#fff;display:block;overflow:hidden;flex:none;border:1px solid var(--line)}
-  .char-custom-thumb svg{width:100%;height:100%;display:block}
-  span.char-custom-thumb{display:flex;align-items:center;justify-content:center}
-  .char-custom-empty{font-size:16px;font-weight:900;color:var(--muted)}
   /* 专属形象漂浮展示 */
   .chibi-custom{display:block;width:88px;height:96px;border-radius:14px;border:1.5px solid var(--line);background:#FFF7FB;overflow:hidden;box-shadow:var(--shadow)}
   .chibi-custom svg{width:100%;height:100%;display:block}
@@ -410,6 +407,36 @@
   .sw-morning{background:radial-gradient(circle at 72% 22%,#ffb34d 0 6px,#ffe3ae 7px)}
   .sw-dream{background:linear-gradient(150deg,#ffd7ec,#f78fb8)}
   #talentBtn:disabled{opacity:.5;cursor:default}
+  /* ---------- 充电页：CORTIS 歌单 ---------- */
+  .music-now{font-size:14.5px;font-weight:800;margin:2px 0 10px}
+  .music-audio{width:100%;display:block}
+  .music-ctrl{margin-top:12px}
+  .music-list{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+  .music-track{display:flex;align-items:center;gap:11px;width:100%;text-align:left;background:var(--card2);border:1.5px solid var(--line);border-radius:12px;padding:11px 13px;font-size:15px;font-weight:700;color:var(--ink);cursor:pointer;min-height:0;font-family:inherit;-webkit-tap-highlight-color:transparent}
+  .music-track:active{transform:scale(.98)}
+  .music-track .mt-num{flex:none;width:26px;height:26px;border-radius:50%;background:var(--card);border:1.5px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:800;color:var(--muted)}
+  .music-track .mt-title{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .music-track .mt-state{flex:none;font-size:12px;font-weight:800;color:var(--accent);visibility:hidden}
+  .music-track.playing{border-color:var(--cortis-green);background:var(--accent-soft)}
+  .music-track.playing .mt-num{background:var(--cortis-green);border-color:var(--cortis-green);color:#fff}
+  .music-track.playing .mt-state{visibility:visible}
+  /* ---------- 悬浮 CD 与歌单目录 ---------- */
+  .music-backdrop{position:fixed;inset:0;z-index:56;background:rgba(20,16,12,.18);opacity:0;pointer-events:none;transition:opacity .2s}
+  .music-backdrop.open{opacity:1;pointer-events:auto}
+  .music-panel{position:fixed;left:50%;bottom:calc(158px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(14px);width:min(520px,calc(100vw - 24px));background:var(--card);border:1.5px solid var(--line);border-radius:18px;box-shadow:0 16px 44px rgba(0,0,0,.3);padding:14px;z-index:57;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .2s,transform .2s,visibility .2s}
+  .music-panel.open{opacity:1;visibility:visible;pointer-events:auto;transform:translateX(-50%) translateY(0)}
+  .music-panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+  .music-panel-title{font-size:17px;font-weight:900}
+  .music-close{flex:none;width:34px;height:34px;border-radius:50%;border:1.5px solid var(--line);background:var(--card2);color:var(--ink);font-size:14px;font-weight:800;cursor:pointer;min-height:0;font-family:inherit;-webkit-tap-highlight-color:transparent}
+  .music-close:active{transform:scale(.94)}
+  .music-panel .music-list{max-height:34vh;overflow-y:auto}
+  .cd-btn{position:fixed;right:14px;bottom:calc(88px + env(safe-area-inset-bottom));width:58px;height:58px;border-radius:50%;border:none;background:transparent;padding:0;cursor:pointer;z-index:58;min-height:0;-webkit-tap-highlight-color:transparent;filter:drop-shadow(0 6px 16px rgba(0,0,0,.32))}
+  .cd-btn:active{transform:scale(.93)}
+  .cd-disc{display:block;width:100%;height:100%}
+  .cd-disc.spinning{animation:cdSpin 2.8s linear infinite}
+  @keyframes cdSpin{to{transform:rotate(360deg)}}
+  .cd-badge{position:absolute;right:-2px;bottom:-2px;width:21px;height:21px;border-radius:50%;background:var(--cortis-green);color:#fff;font-size:12px;font-weight:900;display:flex;align-items:center;justify-content:center;border:2px solid var(--card)}
+  @media (prefers-reduced-motion: reduce){.cd-disc.spinning{animation:none}}
   @media (prefers-reduced-motion: reduce){
     .energy-hero.poke,.energy-hero.dance{animation:none}
     .energy-note{animation:none;opacity:0}
@@ -436,11 +463,9 @@
         <div class="date" id="todayLabel">今天</div>
       </div>
       <div class="top-actions">
-        <button class="refresh-btn" id="charSwitchBtn" type="button" aria-haspopup="true">⇄ 角色切换</button>
         <button class="refresh-btn" id="refreshBtn" type="button"><span class="spin">↻</span> 刷新</button>
       </div>
     </div>
-    <div class="char-menu hidden" id="charMenu" role="menu" aria-label="切换角色"></div>
     <div class="sync-line"><span class="dot" id="syncDot"></span><span id="syncText">正在连接云端…</span></div>
   </header>
 
@@ -494,7 +519,7 @@
   <!-- 双人今日状态 -->
   <div class="duo hidden" id="duoBox">
     <div class="person" id="mePerson">
-      <div class="who"><div class="avatar" id="meAvatar2">我</div><div style="min-width:0"><div class="pname" id="meName2">我</div><div class="ptag">我</div></div></div>
+      <div class="who"><div class="avatar" id="meAvatar2">我</div><img class="person-avatar-img hidden" id="meAvatarImg2" alt="我的形象" /><div style="min-width:0"><div class="pname" id="meName2">我</div><div class="ptag">我</div></div></div>
       <span class="today-badge badge-wait" id="meTodayBadge">今日未打卡</span>
       <div class="pstats">
         <div class="pstat"><div class="num" id="meStreak">0</div><div class="lab">连续打卡（天）</div></div>
@@ -503,7 +528,7 @@
       <div class="pdetail hidden" id="meDetail"></div>
     </div>
     <div class="person partner" id="partnerPerson">
-      <div class="who"><div class="avatar" id="partnerAvatar2">搭</div><div style="min-width:0"><div class="pname" id="partnerName2">学习搭子</div><div class="ptag">对方</div></div></div>
+      <div class="who"><div class="avatar" id="partnerAvatar2">搭</div><img class="person-avatar-img hidden" id="partnerAvatarImg2" alt="对方的形象" /><div style="min-width:0"><div class="pname" id="partnerName2">学习搭子</div><div class="ptag">对方</div></div></div>
       <span class="today-badge badge-wait" id="partnerTodayBadge">今日未打卡</span>
       <div class="pstats">
         <div class="pstat"><div class="num" id="partnerStreak">0</div><div class="lab">连续打卡（天）</div></div>
@@ -649,11 +674,11 @@
       <h2>选一个角色作为你的能量源泉</h2>
       <p class="hint">学累了就来这里充充电。选好之后，点一点它就会给你打气，还能表演才艺。这个选择只记在这台手机上。</p>
       <div class="chibi-picker" id="energyPicker">
-        <button type="button" class="chibi-opt" data-energy="greencap"><img src="https://phphamvanbhdxvwbmfag.supabase.co/storage/v1/object/public/checkin-photos/cortis/base/greencap.jpg" alt="金猪昏 Q 版形象" loading="lazy" onerror="this.style.visibility='hidden'" /><span>金猪昏</span></button>
-        <button type="button" class="chibi-opt" data-energy="beret"><img src="https://phphamvanbhdxvwbmfag.supabase.co/storage/v1/object/public/checkin-photos/cortis/base/beret.jpg" alt="安小狗 Q 版形象" loading="lazy" onerror="this.style.visibility='hidden'" /><span>安小狗</span></button>
-        <button type="button" class="chibi-opt" data-energy="bluecap"><img src="https://phphamvanbhdxvwbmfag.supabase.co/storage/v1/object/public/checkin-photos/cortis/base/bluecap.jpg" alt="阔糯糯 Q 版形象" loading="lazy" onerror="this.style.visibility='hidden'" /><span>阔糯糯</span></button>
-        <button type="button" class="chibi-opt" data-energy="blonde"><img src="https://phphamvanbhdxvwbmfag.supabase.co/storage/v1/object/public/checkin-photos/cortis/base/blonde.jpg" alt="赵两几 Q 版形象" loading="lazy" onerror="this.style.visibility='hidden'" /><span>赵两几</span></button>
-        <button type="button" class="chibi-opt" data-energy="spiky"><img src="https://phphamvanbhdxvwbmfag.supabase.co/storage/v1/object/public/checkin-photos/cortis/base/spiky.jpg" alt="马婷婷 Q 版形象" loading="lazy" onerror="this.style.visibility='hidden'" /><span>马婷婷</span></button>
+        <button type="button" class="chibi-opt" data-energy="greencap"><img src="https://phphamvanbhdxvwbmfag.supabase.co/storage/v1/object/public/checkin-photos/cortis/base/greencap-v2.png" alt="金猪昏 Q 版形象" loading="lazy" onerror="this.style.visibility='hidden'" /><span>金猪昏</span></button>
+        <button type="button" class="chibi-opt" data-energy="beret"><img src="https://phphamvanbhdxvwbmfag.supabase.co/storage/v1/object/public/checkin-photos/cortis/base/beret-v2.png" alt="安小狗 Q 版形象" loading="lazy" onerror="this.style.visibility='hidden'" /><span>安小狗</span></button>
+        <button type="button" class="chibi-opt" data-energy="bluecap"><img src="https://phphamvanbhdxvwbmfag.supabase.co/storage/v1/object/public/checkin-photos/cortis/base/bluecap-v2.png" alt="阔糯糯 Q 版形象" loading="lazy" onerror="this.style.visibility='hidden'" /><span>阔糯糯</span></button>
+        <button type="button" class="chibi-opt" data-energy="blonde"><img src="https://phphamvanbhdxvwbmfag.supabase.co/storage/v1/object/public/checkin-photos/cortis/base/blonde-v2.png" alt="赵两几 Q 版形象" loading="lazy" onerror="this.style.visibility='hidden'" /><span>赵两几</span></button>
+        <button type="button" class="chibi-opt" data-energy="spiky"><img src="https://phphamvanbhdxvwbmfag.supabase.co/storage/v1/object/public/checkin-photos/cortis/base/spiky-v2.png" alt="马婷婷 Q 版形象" loading="lazy" onerror="this.style.visibility='hidden'" /><span>马婷婷</span></button>
       </div>
       <div style="height:12px"></div>
       <button class="btn btn-ghost hidden" id="energyBackBtn" type="button">返回</button>
@@ -694,6 +719,7 @@
   <section class="card hidden" id="meCard" style="padding:13px 16px">
     <div class="pair-status">
       <div class="avatar" id="meAvatar">我</div>
+      <img class="person-avatar-img hidden" id="meAvatarImg" alt="我的形象" />
       <div style="flex:1;min-width:0">
         <div style="font-weight:800" id="meNameLabel">我</div>
         <div style="font-size:12px;color:var(--muted)">这是你在这台手机上的身份</div>
@@ -714,17 +740,30 @@
     <h2>选你的 Q 版形象</h2>
     <p class="hint">点一个你喜欢的形象，再点下面的保存。选好后页面上方漂浮的小人就会变成他，对方在他的页面上也能看到你选的形象；想换随时回来重新选、重新保存。</p>
     <div class="chibi-picker" id="chibiPicker">
-        <button type="button" class="chibi-opt" data-chibi="greencap"><img src="https://phphamvanbhdxvwbmfag.supabase.co/storage/v1/object/public/checkin-photos/cortis/base/greencap.jpg" alt="金猪昏 Q 版形象" loading="lazy" onerror="this.style.visibility='hidden'" /><span>金猪昏</span></button>
-        <button type="button" class="chibi-opt" data-chibi="beret"><img src="https://phphamvanbhdxvwbmfag.supabase.co/storage/v1/object/public/checkin-photos/cortis/base/beret.jpg" alt="安小狗 Q 版形象" loading="lazy" onerror="this.style.visibility='hidden'" /><span>安小狗</span></button>
-        <button type="button" class="chibi-opt" data-chibi="bluecap"><img src="https://phphamvanbhdxvwbmfag.supabase.co/storage/v1/object/public/checkin-photos/cortis/base/bluecap.jpg" alt="阔糯糯 Q 版形象" loading="lazy" onerror="this.style.visibility='hidden'" /><span>阔糯糯</span></button>
-        <button type="button" class="chibi-opt" data-chibi="blonde"><img src="https://phphamvanbhdxvwbmfag.supabase.co/storage/v1/object/public/checkin-photos/cortis/base/blonde.jpg" alt="赵两几 Q 版形象" loading="lazy" onerror="this.style.visibility='hidden'" /><span>赵两几</span></button>
-        <button type="button" class="chibi-opt" data-chibi="spiky"><img src="https://phphamvanbhdxvwbmfag.supabase.co/storage/v1/object/public/checkin-photos/cortis/base/spiky.jpg" alt="马婷婷 Q 版形象" loading="lazy" onerror="this.style.visibility='hidden'" /><span>马婷婷</span></button>
+        <button type="button" class="chibi-opt" data-chibi="greencap"><img src="https://phphamvanbhdxvwbmfag.supabase.co/storage/v1/object/public/checkin-photos/cortis/base/greencap-v2.png" alt="金猪昏 Q 版形象" loading="lazy" onerror="this.style.visibility='hidden'" /><span>金猪昏</span></button>
+        <button type="button" class="chibi-opt" data-chibi="beret"><img src="https://phphamvanbhdxvwbmfag.supabase.co/storage/v1/object/public/checkin-photos/cortis/base/beret-v2.png" alt="安小狗 Q 版形象" loading="lazy" onerror="this.style.visibility='hidden'" /><span>安小狗</span></button>
+        <button type="button" class="chibi-opt" data-chibi="bluecap"><img src="https://phphamvanbhdxvwbmfag.supabase.co/storage/v1/object/public/checkin-photos/cortis/base/bluecap-v2.png" alt="阔糯糯 Q 版形象" loading="lazy" onerror="this.style.visibility='hidden'" /><span>阔糯糯</span></button>
+        <button type="button" class="chibi-opt" data-chibi="blonde"><img src="https://phphamvanbhdxvwbmfag.supabase.co/storage/v1/object/public/checkin-photos/cortis/base/blonde-v2.png" alt="赵两几 Q 版形象" loading="lazy" onerror="this.style.visibility='hidden'" /><span>赵两几</span></button>
+        <button type="button" class="chibi-opt" data-chibi="spiky"><img src="https://phphamvanbhdxvwbmfag.supabase.co/storage/v1/object/public/checkin-photos/cortis/base/spiky-v2.png" alt="马婷婷 Q 版形象" loading="lazy" onerror="this.style.visibility='hidden'" /><span>马婷婷</span></button>
     </div>
     <div class="chibi-current" id="chibiCurrent"></div>
     <div class="field-err" id="chibiErr"></div>
     <div class="chibi-msg" id="chibiMsg"></div>
     <div style="height:10px"></div>
     <button class="btn btn-primary" id="saveChibiBtn" type="button">保存 Q 版形象</button>
+  </section>
+
+  <!-- 我的形象：14 个 Q 版小人，自己挑自己的，和对方选一样的也没关系 -->
+  <section class="card hidden" id="avatarCard">
+    <span class="step-tag">我的形象</span>
+    <h2>选你的形象</h2>
+    <p class="hint">这 14 个小人里挑一个当你的形象，点一个选中，再点下面的保存。选好后它会出现在你的昵称旁边、配对状态和你的打卡记录旁边，对方也能看到；你和对方选一样的也没关系。</p>
+    <div class="avatar-picker" id="avatarPicker"></div>
+    <div class="chibi-current" id="avatarCurrent"></div>
+    <div class="field-err" id="avatarErr"></div>
+    <div class="chibi-msg" id="avatarMsg"></div>
+    <div style="height:10px"></div>
+    <button class="btn btn-primary" id="saveAvatarBtn" type="button">保存我的形象</button>
   </section>
 
   <!-- 第二步：配对 -->
@@ -756,6 +795,7 @@
   <section class="card hidden" id="pairedCard" style="padding:13px 16px">
     <div class="pair-status">
       <div class="avatar" id="partnerAvatar" style="background:var(--amber)">搭</div>
+      <img class="person-avatar-img hidden" id="partnerPairAvatarImg" alt="对方的形象" />
       <div style="flex:1;min-width:0">
         <div style="font-weight:800" id="partnerNameLabel">学习搭子</div>
         <div style="font-size:12px;color:var(--muted)">你们已配成一对 · 邀请码 <span id="pairedCode"></span></div>
@@ -804,6 +844,35 @@
 <div id="lightbox" class="hidden"><img id="lightboxImg" alt="打卡照片大图" /></div>
 <div id="toast" role="status"></div>
 
+<!-- 悬浮 CD：CORTIS 歌单 -->
+<div class="music-backdrop" id="musicBackdrop"></div>
+<section class="music-panel" id="musicPanel" aria-label="CORTIS 歌单">
+  <div class="music-panel-head">
+    <div class="music-panel-title">CORTIS 歌单</div>
+    <button type="button" class="music-close" id="musicCloseBtn" aria-label="收起歌单">✕</button>
+  </div>
+  <p class="hint" style="margin:0 0 8px">点一首就放整首，播完自动下一首，十首循环。收起目录，音乐不会停。</p>
+  <div class="music-now" id="musicNow">还没在放歌，点下面任意一首开始听</div>
+  <audio class="music-audio" id="musicAudio" controls preload="none"></audio>
+  <div class="btn-row music-ctrl">
+    <button class="btn btn-ghost" id="musicPrevBtn" type="button">⏮ 上一首</button>
+    <button class="btn btn-primary" id="musicToggleBtn" type="button">▶ 播放</button>
+    <button class="btn btn-ghost" id="musicNextBtn" type="button">下一首 ⏭</button>
+  </div>
+  <ol class="music-list" id="musicList"></ol>
+</section>
+<button type="button" class="cd-btn" id="cdBtn" aria-label="打开 CORTIS 歌单" aria-expanded="false">
+  <svg class="cd-disc" id="cdDisc" viewBox="0 0 64 64" aria-hidden="true">
+    <circle cx="32" cy="32" r="30" fill="#2B2622"/>
+    <circle cx="32" cy="32" r="24.5" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="1.4"/>
+    <circle cx="32" cy="32" r="19.5" fill="none" stroke="rgba(255,255,255,.10)" stroke-width="1.4"/>
+    <path d="M32 2 A30 30 0 0 1 58 20 L32 32 Z" fill="rgba(255,255,255,.10)"/>
+    <circle cx="32" cy="32" r="11.5" fill="#0E9F6E"/>
+    <circle cx="32" cy="32" r="3.6" fill="#FAF6F0" stroke="rgba(0,0,0,.25)"/>
+  </svg>
+  <span class="cd-badge" aria-hidden="true">♪</span>
+</button>
+
 <script>
 (function(){
   "use strict";
@@ -831,6 +900,15 @@
   var CHIBI_CHARS = ["greencap","beret","bluecap","blonde","spiky"];
   var CHIBI_NAMES = { greencap:"金猪昏", beret:"安小狗", bluecap:"阔糯糯", blonde:"赵两几", spiky:"马婷婷" };
   var CHIBI_ANGRY = { greencap:true, beret:true, bluecap:false, blonde:true, spiky:true };
+  /* ---------- 我的形象：14 个 Q 版小人（study_user.avatar） ---------- */
+  var AVATAR_BASE = "https://phphamvanbhdxvwbmfag.supabase.co/storage/v1/object/public/checkin-photos/avatars/";
+  var AVATAR_FILES = ["blonde-wand","blue-pinkjacket","brown-lavender","brownhair-camera","darkhair-book","left-pinkhair","left-silverhair","mint-green","orange-witch","pinkhair-umbrella","purple-bunny","right-darkhair","right-orangehair","silverhair-fox"];
+  var AVATAR_NAMES = { "blonde-wand":"金发法杖", "blue-pinkjacket":"蓝发粉外套", "brown-lavender":"棕发紫裙抱书", "brownhair-camera":"棕发相机", "darkhair-book":"黑发拿书", "left-pinkhair":"粉发抱兔子", "left-silverhair":"银发水手服", "mint-green":"薄荷绿短发", "orange-witch":"橙发女巫抱黑猫", "pinkhair-umbrella":"粉发樱花伞", "purple-bunny":"紫发兔耳朵", "right-darkhair":"黑发牛仔外套", "right-orangehair":"橙发黄外套", "silverhair-fox":"银发抱白狐" };
+  var myAvatar = null;        // 我在云端存的形象（study_user.avatar）
+  var partnerAvatar = null;   // 对方在云端存的形象
+  var selectedAvatar = null;  // 形象选择器里当前点选的（还没保存）
+  var avatarTouched = false;  // 用户手动点过形象选择器后，刷新不覆盖他的选择
+  var avatarReadFailed = false;
   var myChibi = null;        // 我在云端存的形象（study_user.chibi）
   var partnerChibi = null;   // 对方在云端存的形象
   var selectedChibi = null;  // 选择器里当前点选的（还没保存）
@@ -982,6 +1060,17 @@
     if(r.error) throw r.error;
     return r.data ? r.data.chibi : null;
   }
+  function validAvatar(v){ return AVATAR_FILES.indexOf(v)>=0 ? v : null; }
+  /* 重抠版文件名后缀：绿幕抠像版 -v3，其余重抠版 -v2（存库的仍是无后缀的形象名，不动） */
+  var AVATAR_SUFFIX = { "left-pinkhair":"-v3", "right-darkhair":"-v3", "left-silverhair":"-v3", "right-orangehair":"-v3", "silverhair-fox":"-v3", "pinkhair-umbrella":"-v3", "darkhair-book":"-v3", "brownhair-camera":"-v3", "blonde-wand":"-v3", "orange-witch":"-v3", "mint-green":"-v2", "purple-bunny":"-v2", "blue-pinkjacket":"-v2", "brown-lavender":"-v2" };
+  function avatarUrl(f){ return AVATAR_BASE + f + (AVATAR_SUFFIX[f]||"") + ".png"; }
+  // 只读 avatar 一列；读失败返回 undefined，调用方自己兜底，不拖垮同步
+  async function fetchAvatar(uid){
+    if(!sb || uid==null) return undefined;
+    var r = await sb.from("study_user").select("avatar").eq("id", uid).maybeSingle();
+    if(r.error) throw r.error;
+    return r.data ? r.data.avatar : null;
+  }
   async function fetchCheckins(uid){
     var r = await sb.from("study_checkin").select("*").eq("user_id", uid).order("study_date",{ascending:false}).limit(400);
     if(r.error) throw r.error;
@@ -1028,6 +1117,11 @@
         var mc = await fetchChibi(me.id);
         if(mc!==undefined){ chibiReadFailed = false; myChibi = validChibi(mc); if(!chibiTouched) selectedChibi = myChibi; }
       }catch(mcErr){ chibiReadFailed = true; }
+      // 我的个人形象单独读：读不到只影响形象区，不影响打卡同步
+      try{
+        var mav = await fetchAvatar(me.id);
+        if(mav!==undefined){ avatarReadFailed = false; myAvatar = validAvatar(mav); if(!avatarTouched) selectedAvatar = myAvatar; }
+      }catch(mavErr){ avatarReadFailed = true; }
 
       pair = await fetchMyPair();
       if(pair){ saveLocal(); } else { clearPairLocal(); }
@@ -1040,6 +1134,7 @@
           var pn = await fetchUserName(pid);
           partner.name = pn || "学习搭子";
           try{ var pc = await fetchChibi(pid); if(pc!==undefined) partnerChibi = validChibi(pc); }catch(pcErr){}
+          try{ var pav = await fetchAvatar(pid); if(pav!==undefined) partnerAvatar = validAvatar(pav); }catch(pavErr){}
         }
       }
       myCheckins = await fetchCheckins(me.id);
@@ -1096,9 +1191,12 @@
     $("historyCard").classList.toggle("hidden", !showDash);
     $("questionSection").classList.toggle("hidden", !showDash);
     $("chibiCard").classList.toggle("hidden", !hasMe);
+    $("avatarCard").classList.toggle("hidden", !hasMe);
     $("cheerWrap").classList.toggle("hidden", !paired);
     renderChibiPicker();
     renderChibis();
+    renderAvatarPicker();
+    renderAvatarDisplays();
     applyTabs(false);
     if(showDash) renderDash();
     renderCheer();
@@ -1250,7 +1348,9 @@
       html += '<div class="day-group"><div class="day-head">'+(ds===todayStr()?'<span class="today-mark">'+esc(fmtDateLabel(ds))+'</span>':esc(fmtDateLabel(ds)))+'</div>';
       items.forEach(function(it){
         var r=it.r;
-        html += '<div class="entry'+(it.mine?"":" partner-e")+'"><div class="e-top"><span class="e-name">'+""+esc(it.mine?(me.name||"我"):partner.name)+'</span><span class="e-dur">'+esc(r.duration)+' 分钟</span></div>'
+        var avFile = it.mine? myAvatar : partnerAvatar;
+        var avHtml = avFile ? '<img class="entry-avatar-img" src="'+avatarUrl(avFile)+'" alt="'+esc(it.mine?"我的形象":"对方的形象")+'" loading="lazy" onerror="this.style.display=\'none\'" />' : "";
+        html += '<div class="entry'+(it.mine?"":" partner-e")+'"><div class="e-top">'+avHtml+'<span class="e-name">'+""+esc(it.mine?(me.name||"我"):partner.name)+'</span><span class="e-dur">'+esc(r.duration)+' 分钟</span></div>'
           + '<div class="e-topic">'+esc(r.topic||"")+'</div>'
           + '<div class="e-note">'+esc(r.note||"")+'</div>'
           + imgRowHtml(r, (it.mine?(me.name||"我"):partner.name)+"的打卡照片")
@@ -1826,14 +1926,14 @@
   }
 
   /* ---------- CORTIS Q 版形象 ---------- */
-  function chibiBaseUrl(ch){ return CHIBI_BASE + "base/" + ch + ".jpg"; }
+  function chibiBaseUrl(ch){ return CHIBI_BASE + "base/" + ch + "-v2.png"; }
   function chibiUrlFor(ch, expr){
     if(expr==="cheer" || expr==="fight" || expr==="cry" || expr==="angry"){
       if(expr==="angry" && !CHIBI_ANGRY[ch]) return chibiBaseUrl(ch);
-      return CHIBI_BASE + "expressions/" + ch + "-" + expr + ".jpg";
+      return CHIBI_BASE + "expressions/" + ch + "-" + expr + "-v2.png";
     }
     // 默认站姿：spiky 用专门的 neutral 图，其他人用 base 图
-    return ch === "spiky" ? CHIBI_BASE + "expressions/spiky-neutral.jpg" : chibiBaseUrl(ch);
+    return ch === "spiky" ? CHIBI_BASE + "expressions/spiky-neutral-v2.png" : chibiBaseUrl(ch);
   }
   // 表情按打卡状态定：今天打了卡=欢呼；有记录但昨天没打=断了，哭；其余=默认站姿
   function chibiExprFor(list){
@@ -1934,6 +2034,79 @@
     }catch(e){
       showErr("chibiErr", "Q 版形象没保存上，检查网络后再点一次保存。");
     }finally{ btn.disabled = false; btn.textContent = "保存 Q 版形象"; }
+  }
+  /* ---------- 我的形象：14 个 Q 版小人选择 + 显示 ---------- */
+  function setAvatarImg(imgId, circleId, file, alt){
+    var img = $(imgId), circle = $(circleId);
+    if(!img) return;
+    if(file){
+      img.onerror = function(){ img.classList.add("hidden"); if(circle) circle.classList.remove("hidden"); };
+      if(img.getAttribute("src") !== avatarUrl(file)) img.src = avatarUrl(file);
+      img.alt = alt;
+      img.classList.remove("hidden");
+      if(circle) circle.classList.add("hidden");
+    } else {
+      img.classList.add("hidden");
+      img.removeAttribute("src");
+      if(circle) circle.classList.remove("hidden");
+    }
+  }
+  function renderAvatarDisplays(){
+    // 选了形象就原样小图贴着显示（透明底、不裁圆、不带白框），没选就还是原来的首字圆点
+    setAvatarImg("meAvatarImg", "meAvatar", myAvatar, "我的形象");
+    setAvatarImg("meAvatarImg2", "meAvatar2", myAvatar, "我的形象");
+    var pa = partner.id!=null ? partnerAvatar : null;
+    setAvatarImg("partnerPairAvatarImg", "partnerAvatar", pa, "对方的形象");
+    setAvatarImg("partnerAvatarImg2", "partnerAvatar2", pa, "对方的形象");
+  }
+  function renderAvatarPicker(){
+    var box = $("avatarPicker");
+    if(box){
+      if(!box.children.length){
+        box.innerHTML = AVATAR_FILES.map(function(f){
+          return '<button type="button" class="avatar-opt" data-avatar="' + f + '"><img src="' + avatarUrl(f) + '" alt="' + (AVATAR_NAMES[f] || f) + '" loading="lazy" onerror="this.style.visibility=\'hidden\'" /><span>' + (AVATAR_NAMES[f] || f) + '</span></button>';
+        }).join("");
+      }
+      var opts = box.querySelectorAll("[data-avatar]");
+      for(var i=0;i<opts.length;i++){
+        opts[i].classList.toggle("sel", opts[i].getAttribute("data-avatar")===selectedAvatar);
+      }
+    }
+    var cur = $("avatarCurrent");
+    if(cur){
+      cur.textContent = myAvatar
+        ? "你现在用的是「" + (AVATAR_NAMES[myAvatar] || myAvatar) + "」，换一个再点保存就会换掉。"
+        : (selectedAvatar
+          ? "你点选了「" + (AVATAR_NAMES[selectedAvatar] || selectedAvatar) + "」，点保存后就会出现在你的昵称和打卡记录旁边。"
+          : "还没选形象，点一个你喜欢的小人，再点保存。");
+    }
+    var msg = $("avatarMsg");
+    if(msg && avatarReadFailed && !msg.textContent){
+      msg.textContent = "形象暂时没读出来，不影响打卡，稍后点右上角刷新再试。";
+    }
+  }
+  async function saveAvatar(){
+    showErr("avatarErr", "");
+    var msg = $("avatarMsg"); if(msg) msg.textContent = "";
+    if(me.id==null){ showErr("avatarErr", "先在上面设置好昵称，再保存你的形象。"); return; }
+    if(!selectedAvatar){ showErr("avatarErr", "先点一个你喜欢的小人，再点保存。"); return; }
+    if(clientDown("avatarErr")) return;
+    var btn = $("saveAvatarBtn"); btn.disabled = true; btn.textContent = "正在保存…";
+    try{
+      var r = await sb.from("study_user").update({ avatar: selectedAvatar }).eq("id", me.id).select().single();
+      if(r.error) throw r.error;
+      myAvatar = validAvatar(r.data && r.data.avatar) || selectedAvatar;
+      selectedAvatar = myAvatar;
+      avatarTouched = false;
+      avatarReadFailed = false;
+      if(msg) msg.textContent = "形象已保存";
+      toast("形象已保存");
+      renderAvatarPicker();
+      renderAvatarDisplays();
+      renderHistory();
+    }catch(e){
+      showErr("avatarErr", "形象没保存上，检查网络后再点一次保存。");
+    }finally{ btn.disabled = false; btn.textContent = "保存我的形象"; }
   }
   // 点一下小人：弹跳 + 随机表情 + 鼓励气泡（只作用于形象本身）
   function pokeChibi(side, ev){
@@ -2088,48 +2261,6 @@
   }
   function applyTabs(fromClick){ setTab(currentTab, !!fromClick); }
 
-  /* ---------- 顶部角色切换（与“我的”页形象选择、充电页能量源泉是同一个选择） ---------- */
-  function closeCharMenu(){ var m = $("charMenu"); if(m) m.classList.add("hidden"); }
-  function currentSwitchChar(){
-    return validChibi(myChibi) || selectedChibi;
-  }
-  function renderCharMenu(){
-    var menu = $("charMenu");
-    if(!menu) return;
-    var cur = currentSwitchChar();
-    var html = '<div class="char-menu-title">切换角色（顶部小人和能量源泉一起换）</div>';
-    html += CHIBI_CHARS.map(function(ch){
-      return '<button type="button" class="char-item' + (cur===ch ? " sel" : "") + '" data-switch="' + ch + '"><img src="' + chibiBaseUrl(ch) + '" alt="' + CHIBI_NAMES[ch] + ' Q 版形象" loading="lazy" onerror="this.style.visibility=\'hidden\'" /><span>' + CHIBI_NAMES[ch] + '</span>' + (cur===ch ? "<em>当前</em>" : "") + '</button>';
-    }).join("");
-    menu.innerHTML = html;
-  }
-  async function quickSwitchChar(ch){
-    closeCharMenu();
-    var v = validChibi(ch);
-    if(!v) return;
-    selectedChibi = v;
-    chibiTouched = true;
-    myChibi = v;
-    energyChar = v;
-    try{ localStorage.setItem(ENERGY_KEY, v); }catch(e){}
-    renderChibiPicker();
-    renderChibis();
-    renderEnergy();
-    toast("已切换成" + (CHIBI_NAMES[v] || v));
-    if(me.id != null && sb){
-      try{
-        var r = await sb.from("study_user").update({ chibi: v }).eq("id", me.id).select().single();
-        if(!r.error && r.data){
-          myChibi = validChibi(r.data.chibi) || v;
-          selectedChibi = myChibi;
-          chibiTouched = false;
-          renderChibiPicker();
-          renderChibis();
-        }
-      }catch(e){}
-    }
-  }
-
   /* ---------- 事件 ---------- */
   $("todayLabel").textContent = (function(){
     var d=new Date();
@@ -2137,23 +2268,6 @@
   })();
 
   $("refreshBtn").addEventListener("click", function(){ refreshAll(true); });
-  var charSwitchBtnEl = $("charSwitchBtn"), charMenuEl = $("charMenu");
-  if(charSwitchBtnEl && charMenuEl){
-    charSwitchBtnEl.addEventListener("click", function(e){
-      if(e) e.stopPropagation();
-      if(charMenuEl.classList.contains("hidden")){ renderCharMenu(); charMenuEl.classList.remove("hidden"); }
-      else charMenuEl.classList.add("hidden");
-    });
-    charMenuEl.addEventListener("click", function(e){
-      var b = e.target && e.target.closest ? e.target.closest("[data-switch]") : null;
-      if(!b || b.disabled) return;
-      e.stopPropagation();
-      quickSwitchChar(b.getAttribute("data-switch"));
-    });
-    document.addEventListener("click", function(e){
-      if(!charMenuEl.classList.contains("hidden") && !charMenuEl.contains(e.target)) charMenuEl.classList.add("hidden");
-    });
-  }
   $("saveNameBtn").addEventListener("click", saveName);
   $("nameInput").addEventListener("keydown", function(e){ if(e.key==="Enter") saveName(); });
   $("changeNameBtn").addEventListener("click", function(){
@@ -2173,6 +2287,17 @@
     renderChibiPicker();
   });
   $("saveChibiBtn").addEventListener("click", saveChibi);
+  $("avatarPicker").addEventListener("click", function(e){
+    var btn = e.target && e.target.closest ? e.target.closest("[data-avatar]") : null;
+    if(!btn) return;
+    e.stopPropagation();
+    selectedAvatar = btn.getAttribute("data-avatar");
+    avatarTouched = true;
+    showErr("avatarErr", "");
+    var m = $("avatarMsg"); if(m) m.textContent = "";
+    renderAvatarPicker();
+  });
+  $("saveAvatarBtn").addEventListener("click", saveAvatar);
   $("myChibiBtn").addEventListener("click", function(e){ pokeChibi("me", e); });
   $("partnerChibiBtn").addEventListener("click", function(e){ pokeChibi("partner", e); });
   var myPh = $("myChibiPlaceholder");
@@ -2198,6 +2323,102 @@
   var talentBtnEl = $("talentBtn");
   if(talentBtnEl) talentBtnEl.addEventListener("click", function(){ talentShow(); });
   renderEnergy();
+  /* ---------- 充电页：CORTIS 歌单 ---------- */
+  var MUSIC_BASE = "https://phphamvanbhdxvwbmfag.supabase.co/storage/v1/object/public/checkin-photos/music/";
+  var MUSIC_TRACKS = [
+    { title: "GO!", file: "CORTIS-GO.m4a" },
+    { title: "What You Want", file: "CORTIS-WhatYouWant.m4a" },
+    { title: "FaSHioN", file: "CORTIS-FaSHioN.m4a" },
+    { title: "JoyRIde", file: "CORTIS-JoyRIde.m4a" },
+    { title: "Lullaby", file: "CORTIS-Lullaby.m4a" },
+    { title: "Mention Me", file: "CORTIS-MentionMe.m4a" },
+    { title: "MOTION (feat. Juicy J)", file: "CORTIS-MOTION.m4a" },
+    { title: "ACAI", file: "CORTIS-ACAI.m4a" },
+    { title: "What You Want (feat. Teezo Touchdown)", file: "CORTIS-WhatYouWantTeezo.m4a" },
+    { title: "REDRED", file: "CORTIS-REDRED.m4a" }
+  ];
+  var musicAudio = $("musicAudio");
+  var musicIdx = -1;
+  function renderMusicList(){
+    var list = $("musicList");
+    if(!list) return;
+    list.innerHTML = "";
+    MUSIC_TRACKS.forEach(function(t, i){
+      var li = document.createElement("li");
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "music-track" + (i === musicIdx ? " playing" : "");
+      btn.setAttribute("data-track", String(i));
+      var num = document.createElement("span");
+      num.className = "mt-num"; num.textContent = String(i + 1);
+      var title = document.createElement("span");
+      title.className = "mt-title"; title.textContent = t.title;
+      var state = document.createElement("span");
+      state.className = "mt-state"; state.textContent = "♪ 播放中";
+      btn.appendChild(num); btn.appendChild(title); btn.appendChild(state);
+      li.appendChild(btn);
+      list.appendChild(li);
+    });
+  }
+  function musicPlay(i){
+    if(!musicAudio) return;
+    musicIdx = ((i % MUSIC_TRACKS.length) + MUSIC_TRACKS.length) % MUSIC_TRACKS.length;
+    var t = MUSIC_TRACKS[musicIdx];
+    var src = MUSIC_BASE + t.file;
+    if(musicAudio.getAttribute("src") !== src) musicAudio.src = src;
+    var p = musicAudio.play();
+    if(p && p.catch) p.catch(function(){});
+    var now = $("musicNow");
+    if(now) now.textContent = "正在放：" + t.title;
+    renderMusicList();
+    musicSyncToggle();
+  }
+  function musicSyncToggle(){
+    if(!musicAudio) return;
+    var btn = $("musicToggleBtn");
+    if(btn) btn.textContent = (musicIdx >= 0 && !musicAudio.paused) ? "⏸ 暂停" : "▶ 播放";
+    var disc = $("cdDisc");
+    if(disc) disc.classList.toggle("spinning", musicIdx >= 0 && !musicAudio.paused);
+  }
+  var musicListEl = $("musicList");
+  if(musicListEl) musicListEl.addEventListener("click", function(e){
+    var btn = e.target && e.target.closest ? e.target.closest("[data-track]") : null;
+    if(!btn) return;
+    musicPlay(parseInt(btn.getAttribute("data-track"), 10));
+  });
+  var musicPrevEl = $("musicPrevBtn");
+  if(musicPrevEl) musicPrevEl.addEventListener("click", function(){ musicPlay(musicIdx < 0 ? MUSIC_TRACKS.length - 1 : musicIdx - 1); });
+  var musicNextEl = $("musicNextBtn");
+  if(musicNextEl) musicNextEl.addEventListener("click", function(){ musicPlay(musicIdx < 0 ? 0 : musicIdx + 1); });
+  var musicToggleEl = $("musicToggleBtn");
+  if(musicToggleEl) musicToggleEl.addEventListener("click", function(){
+    if(!musicAudio) return;
+    if(musicIdx < 0){ musicPlay(0); return; }
+    if(musicAudio.paused){ var p = musicAudio.play(); if(p && p.catch) p.catch(function(){}); }
+    else musicAudio.pause();
+  });
+  if(musicAudio){
+    musicAudio.addEventListener("ended", function(){ musicPlay(musicIdx + 1); });
+    musicAudio.addEventListener("play", musicSyncToggle);
+    musicAudio.addEventListener("pause", musicSyncToggle);
+  }
+  renderMusicList();
+  musicSyncToggle();
+  /* 悬浮 CD：打开/收起歌单目录（收起不影响播放） */
+  var cdBtnEl = $("cdBtn");
+  var musicPanelEl = $("musicPanel");
+  var musicBackdropEl = $("musicBackdrop");
+  function musicSetPanel(open){
+    if(musicPanelEl) musicPanelEl.classList.toggle("open", open);
+    if(musicBackdropEl) musicBackdropEl.classList.toggle("open", open);
+    if(cdBtnEl) cdBtnEl.setAttribute("aria-expanded", open ? "true" : "false");
+  }
+  if(cdBtnEl) cdBtnEl.addEventListener("click", function(){
+    musicSetPanel(!(musicPanelEl && musicPanelEl.classList.contains("open")));
+  });
+  if(musicBackdropEl) musicBackdropEl.addEventListener("click", function(){ musicSetPanel(false); });
+  var musicCloseEl = $("musicCloseBtn");
+  if(musicCloseEl) musicCloseEl.addEventListener("click", function(){ musicSetPanel(false); });
   $("bottomNav").addEventListener("click", function(e){
     var btn = e.target && e.target.closest ? e.target.closest("[data-tab]") : null;
     if(!btn) return;
@@ -2215,12 +2436,12 @@
     else toast("邀请码是 "+code+"，记下来发给对方");
   });
   $("cancelPairBtn").addEventListener("click", function(){
-    pair=null; clearPairLocal(); partner={id:null,name:"学习搭子"}; partnerCheckins=[]; partnerChibi=null;
+    pair=null; clearPairLocal(); partner={id:null,name:"学习搭子"}; partnerCheckins=[]; partnerChibi=null; partnerAvatar=null;
     toast("已回到配对这一步，可以重新生成或输入邀请码");
     render();
   });
   $("unpairBtn").addEventListener("click", function(){
-    pair=null; clearPairLocal(); partner={id:null,name:"学习搭子"}; partnerCheckins=[]; partnerChibi=null;
+    pair=null; clearPairLocal(); partner={id:null,name:"学习搭子"}; partnerCheckins=[]; partnerChibi=null; partnerAvatar=null;
     toast("已解除本机配对（云端记录还在，重新配对后可再看到）");
     render();
   });
@@ -2228,6 +2449,7 @@
     clearAllLocal();
     me={id:null,name:""}; pair=null; partner={id:null,name:"学习搭子"};
     myCheckins=[]; partnerCheckins=[]; myChibi=null; partnerChibi=null; selectedChibi=null; chibiTouched=false;
+    myAvatar=null; partnerAvatar=null; selectedAvatar=null; avatarTouched=false;
     $("nameInput").value="";
     toast("本机身份已清除");
     render();
