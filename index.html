@@ -377,16 +377,32 @@
   .chibi-custom{display:block;width:88px;height:96px;border-radius:14px;border:1.5px solid var(--line);background:#FFF7FB;overflow:hidden;box-shadow:var(--shadow)}
   .chibi-custom svg{width:100%;height:100%;display:block}
   /* ---------- 充电页 ---------- */
-  .energy-stage{position:relative;border-radius:18px;overflow:hidden;height:330px;display:flex;align-items:flex-end;justify-content:flex-start;padding-left:16px;margin-top:8px;box-shadow:var(--shadow);transition:background .3s}
+  .energy-stage{position:relative;border-radius:18px;overflow:hidden;height:330px;display:flex;align-items:flex-end;justify-content:flex-start;padding-left:16px;margin-top:8px;box-shadow:var(--shadow);transition:background .3s;perspective:700px}
   .energy-stage.theme-stage{background:radial-gradient(ellipse 70% 45% at 50% 0%,rgba(255,215,110,.65),rgba(255,215,110,0) 60%),linear-gradient(165deg,#241536 0%,#3d2066 55%,#17102b 100%)}
   .energy-stage.theme-night{background:radial-gradient(circle at 82% 16%,#fdf6d8 0 22px,rgba(253,246,216,.35) 23px 40px,transparent 41px),radial-gradient(circle at 18% 22%,#fff 0 2px,transparent 3px),radial-gradient(circle at 34% 12%,#fff 0 1.6px,transparent 2.6px),radial-gradient(circle at 62% 30%,#fff 0 2px,transparent 3px),radial-gradient(circle at 45% 38%,#dbeafe 0 1.6px,transparent 2.6px),radial-gradient(circle at 8% 48%,#fff 0 1.6px,transparent 2.6px),linear-gradient(170deg,#0b1026,#1b2a52)}
   .energy-stage.theme-morning{background:radial-gradient(circle at 84% 10%,rgba(255,183,77,.9) 0 30px,rgba(255,183,77,.35) 31px 62px,transparent 63px),linear-gradient(165deg,#fff3d6,#ffd9a0 55%,#ffb27d)}
   .energy-stage.theme-dream{background:radial-gradient(circle at 16% 24%,rgba(255,255,255,.55) 0 26px,transparent 27px),radial-gradient(circle at 84% 62%,rgba(255,255,255,.4) 0 34px,transparent 35px),radial-gradient(circle at 70% 14%,rgba(255,255,255,.35) 0 18px,transparent 19px),linear-gradient(160deg,#ffd7ec,#ffb3d9 55%,#f78fb8)}
-  .energy-bg{position:absolute;inset:-24px;z-index:0;background-size:cover;background-position:center;background-repeat:no-repeat;filter:blur(12px) brightness(.78);pointer-events:none}
-  .energy-hero{position:relative;z-index:3;line-height:0}
+  .energy-bg{position:absolute;inset:-24px;z-index:0;background-size:cover;background-position:center;background-repeat:no-repeat;filter:blur(5px) brightness(.88);pointer-events:none}
+  .energy-hero{position:relative;z-index:3;line-height:0;transform-style:preserve-3d}
   .energy-hero.poke{animation:chibiPoke .55s ease}
-  .energy-hero.dance{animation:talentDance 5s ease-in-out}
-  @keyframes talentDance{0%{transform:rotate(0deg) translateY(0)}15%{transform:rotate(360deg) translateY(0)}30%{transform:rotate(360deg) translateY(0)}40%{transform:rotate(360deg) translateY(-26px)}50%{transform:rotate(360deg) translateY(0)}60%{transform:rotate(360deg) translateY(-26px)}70%{transform:rotate(360deg) translateY(0)}84%{transform:rotate(356deg) scale(1.06)}100%{transform:rotate(360deg) translateY(0) scale(1)}}
+  /* 才艺表演三套编排：只用 rotateY 立体转身（绕竖直轴），绝不平面 rotate 整圈 */
+  .energy-hero.dance-a{animation:talentA 6.5s ease-in-out}
+  .energy-hero.dance-b{animation:talentB 7s ease-in-out}
+  .energy-hero.dance-c{animation:talentC 7.5s ease-in-out}
+  @keyframes talentA{0%{transform:translateX(0) translateY(0) rotate(0deg) rotateY(0deg) scale(1)}7%{transform:translateX(0) translateY(16px) rotate(0deg) rotateY(0deg) scale(1.03,.9)}14%{transform:translateX(0) translateY(0) rotate(0deg) rotateY(0deg) scale(1)}22%{transform:translateX(-9px) translateY(0) rotate(-6deg) rotateY(0deg) scale(1)}29%{transform:translateX(9px) translateY(0) rotate(6deg) rotateY(0deg) scale(1)}36%{transform:translateX(-9px) translateY(0) rotate(-6deg) rotateY(0deg) scale(1)}43%{transform:translateX(0) translateY(0) rotate(0deg) rotateY(0deg) scale(1)}50%{transform:translateX(0) translateY(-32px) rotate(0deg) rotateY(0deg) scale(1.03)}57%{transform:translateX(0) translateY(0) rotate(0deg) rotateY(0deg) scale(1)}64%{transform:translateX(0) translateY(-32px) rotate(0deg) rotateY(0deg) scale(1.03)}71%{transform:translateX(0) translateY(0) rotate(0deg) rotateY(0deg) scale(1)}82%{transform:translateX(0) translateY(0) rotate(0deg) rotateY(360deg) scale(1)}90%{transform:translateX(0) translateY(-6px) rotate(0deg) rotateY(360deg) scale(1.1)}100%{transform:translateX(0) translateY(0) rotate(0deg) rotateY(360deg) scale(1)}}
+  @keyframes talentB{0%{transform:translateX(0) translateY(0) rotate(0deg) rotateY(0deg) scale(1)}7%{transform:translateX(0) translateY(16px) rotate(0deg) rotateY(0deg) scale(1.03,.9)}14%{transform:translateX(0) translateY(0) rotate(0deg) rotateY(0deg) scale(1)}20%{transform:translateX(5px) translateY(-3px) rotate(9deg) rotateY(0deg) scale(1)}26%{transform:translateX(-5px) translateY(0) rotate(-9deg) rotateY(0deg) scale(1)}32%{transform:translateX(5px) translateY(-3px) rotate(9deg) rotateY(0deg) scale(1)}38%{transform:translateX(-5px) translateY(0) rotate(-9deg) rotateY(0deg) scale(1)}44%{transform:translateX(0) translateY(0) rotate(0deg) rotateY(0deg) scale(1)}58%{transform:translateX(0) translateY(0) rotate(0deg) rotateY(360deg) scale(1)}66%{transform:translateX(0) translateY(-30px) rotate(0deg) rotateY(360deg) scale(1.03)}73%{transform:translateX(0) translateY(0) rotate(0deg) rotateY(360deg) scale(1)}80%{transform:translateX(0) translateY(-30px) rotate(0deg) rotateY(360deg) scale(1.03)}87%{transform:translateX(0) translateY(0) rotate(0deg) rotateY(360deg) scale(1)}93%{transform:translateX(0) translateY(-6px) rotate(0deg) rotateY(360deg) scale(1.1)}100%{transform:translateX(0) translateY(0) rotate(0deg) rotateY(360deg) scale(1)}}
+  @keyframes talentC{0%{transform:translateX(0) translateY(0) rotate(0deg) rotateY(0deg) scale(1)}6%{transform:translateX(0) translateY(16px) rotate(0deg) rotateY(0deg) scale(1.03,.9)}12%{transform:translateX(0) translateY(0) rotate(0deg) rotateY(0deg) scale(1)}19%{transform:translateX(0) translateY(-30px) rotate(0deg) rotateY(0deg) scale(1.03)}26%{transform:translateX(0) translateY(0) rotate(0deg) rotateY(0deg) scale(1)}33%{transform:translateX(0) translateY(-30px) rotate(0deg) rotateY(0deg) scale(1.03)}40%{transform:translateX(0) translateY(0) rotate(0deg) rotateY(0deg) scale(1)}47%{transform:translateX(-9px) translateY(0) rotate(-6deg) rotateY(0deg) scale(1)}54%{transform:translateX(9px) translateY(0) rotate(6deg) rotateY(0deg) scale(1)}61%{transform:translateX(0) translateY(0) rotate(0deg) rotateY(0deg) scale(1)}74%{transform:translateX(0) translateY(0) rotate(0deg) rotateY(360deg) scale(1)}84%{transform:translateX(0) translateY(-6px) rotate(0deg) rotateY(360deg) scale(1.12)}100%{transform:translateX(0) translateY(0) rotate(0deg) rotateY(360deg) scale(1)}}
+  .energy-decor{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+  .energy-decor i{position:absolute;font-style:normal;line-height:1;text-shadow:0 1px 6px rgba(0,0,0,.25)}
+  .energy-decor i.float{animation:decorFloat 3.6s ease-in-out infinite alternate}
+  .energy-decor i.twinkle{animation:decorTwinkle 2.4s ease-in-out infinite alternate}
+  @keyframes decorFloat{from{transform:translateY(-4px) rotate(-6deg)}to{transform:translateY(5px) rotate(6deg)}}
+  @keyframes decorTwinkle{from{opacity:.3}to{opacity:1}}
+  @media (prefers-reduced-motion:reduce){.energy-decor i{animation:none}}
+  .energy-spot{position:absolute;inset:0;z-index:2;pointer-events:none;background:radial-gradient(ellipse 64% 44% at 30% 0%,rgba(255,224,130,.55),rgba(255,224,130,0) 62%);opacity:0;transition:opacity .5s}
+  .energy-spot.on{opacity:1}
+  .energy-spark{position:absolute;font-weight:900;text-shadow:0 2px 8px rgba(0,0,0,.3);animation:sparkFloat 1.8s ease-out forwards}
+  @keyframes sparkFloat{0%{opacity:0;transform:translateY(10px) scale(.6) rotate(-10deg)}18%{opacity:1}100%{opacity:0;transform:translateY(-110px) scale(1.15) rotate(14deg)}}
   .energy-hero-btn{background:none;border:none;padding:0;cursor:pointer;min-height:0;-webkit-tap-highlight-color:transparent;line-height:0;display:block}
   .energy-hero-btn:active{transform:scale(.97)}
   .energy-hero-btn img{height:238px;width:auto;max-width:74vw;object-fit:contain;display:block;filter:drop-shadow(0 10px 14px rgba(0,0,0,.25))}
@@ -694,6 +710,8 @@
       <h2>我的能量源泉</h2>
       <div class="energy-stage theme-morning" id="energyStage">
         <div class="energy-bg" id="energyBg" aria-hidden="true"></div>
+        <div class="energy-spot" id="energySpot" aria-hidden="true"></div>
+        <div class="energy-decor" id="energyDecor" aria-hidden="true"></div>
         <div class="energy-bubble" id="energyBubble" role="status"></div>
         <div class="energy-quote" id="energyQuote" role="status"></div>
         <div class="energy-notes" id="energyNotes" aria-hidden="true"></div>
@@ -2301,6 +2319,29 @@
     if(energyPokeTimer) clearTimeout(energyPokeTimer);
     energyPokeTimer = setTimeout(function(){ hero.classList.remove("poke"); if(!energyBusy) setEnergyExpr(null); }, 1000);
   }
+  // 舞台常驻氛围装饰：星星、音符、光点、小零食随机散落，轻轻漂浮/闪烁（在角色下层）
+  function buildEnergyDecor(){
+    var box = $("energyDecor");
+    if(!box) return;
+    box.innerHTML = "";
+    var glyphs = ["★","✦","✧","♪","♫","♩","🍪","🍩","🍬","🍭","🍓","🧁"];
+    for(var i=0;i<14;i++){
+      var s = document.createElement("i");
+      var g = glyphs[Math.floor(Math.random()*glyphs.length)];
+      s.textContent = g;
+      s.style.left = (3 + Math.random()*92) + "%";
+      s.style.top = (4 + Math.random()*86) + "%";
+      s.style.fontSize = (13 + Math.floor(Math.random()*12)) + "px";
+      var twinkle = Math.random() < 0.45;
+      s.className = twinkle ? "twinkle" : "float";
+      s.style.animationDuration = (2.2 + Math.random()*2.4).toFixed(2) + "s";
+      s.style.animationDelay = (-Math.random()*3).toFixed(2) + "s";
+      if(!twinkle) s.style.opacity = (0.55 + Math.random()*0.4).toFixed(2);
+      if("★✦✧".indexOf(g) >= 0) s.style.color = "#FFD93D";
+      else if("♪♫♩".indexOf(g) >= 0) s.style.color = "#FFE9A8";
+      box.appendChild(s);
+    }
+  }
   function spawnEnergyNote(){
     var box = $("energyNotes");
     if(!box) return;
@@ -2313,7 +2354,26 @@
     box.appendChild(s);
     setTimeout(function(){ if(s.parentNode) s.parentNode.removeChild(s); }, 2100);
   }
-  // 才艺表演：转一圈 + 跳两下 + 表情连换 + 音符飘出，约 5 秒
+  // 才艺表演：每次随机抽一套（鞠躬开场 → 摇摆/挥手/跳跃 → 立体转身 rotateY → 定格亮相），6.5–7.5 秒
+  var energyTimers = [];
+  function talentAt(ms, fn){ energyTimers.push(setTimeout(function(){ if(energyBusy) fn(); }, ms)); }
+  function spawnEnergySpark(kind){
+    var box = $("energyNotes");
+    if(!box) return;
+    var s = document.createElement("span");
+    s.className = "energy-spark";
+    if(kind === "heart"){ s.textContent = "♥"; s.style.color = "#FF5C8A"; }
+    else if(kind === "star"){ s.textContent = "★"; s.style.color = "#FFC93D"; }
+    else { s.textContent = "♪"; s.style.color = "#FFD93D"; }
+    s.style.left = (10 + Math.random()*76) + "%";
+    s.style.bottom = (30 + Math.random()*26) + "%";
+    s.style.fontSize = (20 + Math.floor(Math.random()*16)) + "px";
+    box.appendChild(s);
+    setTimeout(function(){ if(s.parentNode) s.parentNode.removeChild(s); }, 1900);
+  }
+  function burstSparks(kind, n){
+    for(var i=0;i<n;i++){ (function(k, d){ setTimeout(function(){ spawnEnergySpark(k); }, d); })(kind, i*150); }
+  }
   function talentShow(){
     if(!energyChar || energyBusy) return;
     energyBusy = true;
@@ -2321,20 +2381,39 @@
     if(btn){ btn.disabled = true; btn.textContent = "表演中…"; }
     if(energyPokeTimer) clearTimeout(energyPokeTimer);
     var hero = $("energyHero");
-    if(hero){ hero.classList.remove("poke"); void hero.offsetWidth; hero.classList.add("dance"); }
+    var spot = $("energySpot");
+    var sets = ["dance-a","dance-b","dance-c"];
+    var pick = sets[Math.floor(Math.random()*sets.length)];
+    var dur = pick === "dance-a" ? 6500 : (pick === "dance-b" ? 7000 : 7500);
+    if(hero){ hero.classList.remove("poke","dance-a","dance-b","dance-c"); void hero.offsetWidth; hero.classList.add(pick); }
+    if(spot) spot.classList.add("on");
     showEnergyBubble();
     setEnergyExpr("cheer");
-    setTimeout(function(){ if(energyBusy) setEnergyExpr("fight"); }, 1700);
-    setTimeout(function(){ if(energyBusy) setEnergyExpr("cheer"); }, 3000);
+    if(pick === "dance-a"){
+      talentAt(1500, function(){ setEnergyExpr("fight"); });
+      talentAt(3200, function(){ setEnergyExpr("cheer"); });
+      talentAt(5350, function(){ burstSparks("heart", 4); burstSparks("star", 3); setEnergyExpr("fight"); });
+    } else if(pick === "dance-b"){
+      talentAt(1400, function(){ setEnergyExpr("fight"); });
+      talentAt(4200, function(){ setEnergyExpr("cheer"); });
+      talentAt(6250, function(){ burstSparks("heart", 4); burstSparks("star", 3); setEnergyExpr("fight"); });
+    } else {
+      talentAt(1600, function(){ setEnergyExpr("fight"); });
+      talentAt(3600, function(){ setEnergyExpr("cheer"); });
+      talentAt(6400, function(){ burstSparks("heart", 5); burstSparks("star", 3); setEnergyExpr("fight"); });
+    }
     spawnEnergyNote();
-    energyNoteTimer = setInterval(spawnEnergyNote, 650);
-    setTimeout(function(){
+    energyNoteTimer = setInterval(spawnEnergyNote, 620);
+    talentAt(dur, function(){
       if(energyNoteTimer){ clearInterval(energyNoteTimer); energyNoteTimer = null; }
-      if(hero) hero.classList.remove("dance");
+      for(var i=0;i<energyTimers.length;i++) clearTimeout(energyTimers[i]);
+      energyTimers = [];
+      if(hero) hero.classList.remove("dance-a","dance-b","dance-c");
+      if(spot) spot.classList.remove("on");
       setEnergyExpr(null);
       energyBusy = false;
       if(btn){ btn.disabled = false; btn.textContent = "🎤 才艺表演"; }
-    }, 5000);
+    });
   }
 
   /* ---------- 分页标签 ---------- */
@@ -2358,7 +2437,7 @@
     currentTab = tab;
     try{ localStorage.setItem(TAB_KEY, tab); }catch(e){}
     applyTabsVisual();
-    if(tab === "energy") pickEnergyBg();
+    if(tab === "energy"){ pickEnergyBg(); buildEnergyDecor(); }
   }
   function applyTabs(fromClick){ setTab(currentTab, !!fromClick); }
 
@@ -2424,6 +2503,7 @@
   var talentBtnEl = $("talentBtn");
   if(talentBtnEl) talentBtnEl.addEventListener("click", function(){ talentShow(); });
   renderEnergy();
+  buildEnergyDecor();
   /* ---------- 充电页：CORTIS 歌单 ---------- */
   var MUSIC_BASE = "https://phphamvanbhdxvwbmfag.supabase.co/storage/v1/object/public/checkin-photos/music/";
   var MUSIC_TRACKS = [
