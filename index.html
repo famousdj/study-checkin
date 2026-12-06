@@ -778,7 +778,7 @@
   <section class="card hidden" id="chibiCard">
     <span class="step-tag">CORTIS · Q 版形象</span>
     <h2>选你的 Q 版形象</h2>
-    <p class="hint">点一个你喜欢的形象，再点下面的保存。选好后页面上方漂浮的小人就会变成他，对方在他的页面上也能看到你选的形象；想换随时回来重新选、重新保存。</p>
+    <p class="hint">点一个你喜欢的形象，再点下面的保存。提醒一下：页面上方漂浮的小人优先显示你在「我的」里选的形象，这里选的 Q 版形象只在你还没在「我的」里选形象时才会显示在上方；对方在他的页面上也能看到你选的形象；想换随时回来重新选、重新保存。</p>
     <div class="chibi-picker" id="chibiPicker">
         <button type="button" class="chibi-opt" data-chibi="greencap"><img src="https://phphamvanbhdxvwbmfag.supabase.co/storage/v1/object/public/checkin-photos/cortis/base/greencap-v2.png" alt="金猪昏 Q 版形象" loading="lazy" onerror="this.style.visibility='hidden'" /><span>金猪昏</span></button>
         <button type="button" class="chibi-opt" data-chibi="beret"><img src="https://phphamvanbhdxvwbmfag.supabase.co/storage/v1/object/public/checkin-photos/cortis/base/beret-v2.png" alt="安小狗 Q 版形象" loading="lazy" onerror="this.style.visibility='hidden'" /><span>安小狗</span></button>
@@ -1188,7 +1188,7 @@
       // 我的 Q 版形象单独读：读不到只影响形象区，不影响打卡同步
       try{
         var mc = await fetchChibi(me.id);
-        if(mc!==undefined){ chibiReadFailed = false; myChibi = validChibi(mc); if(!chibiTouched) selectedChibi = myChibi; }
+        if(mc!==undefined){ chibiReadFailed = false; myChibi = validChibi(mc); if(!chibiTouched) selectedChibi = myChibi; syncEnergyFromChibi(); renderEnergy(); }
       }catch(mcErr){ chibiReadFailed = true; }
       // 我的个人形象单独读：读不到只影响形象区，不影响打卡同步
       try{
@@ -2021,10 +2021,9 @@
     if(side==="me") return validChibi(myChibi);
     return validChibi(partnerChibi);
   }
-  // 顶部两个位置：「我的形象」的 14 个小人（avatar）和 CORTIS Q 版（chibi）共用；
-  // 哪种都没选就返回 null、继续显示虚线空位。本次刚保存的那一种优先，
-  // 刚打开页面时两种都存过则先显示 14 个小人里的那个。
-  var topLastSaved = null; // "avatar" | "chibi" | null
+  // 顶部两个位置：「我的形象」的 14 个小人（avatar）永远优先于 CORTIS Q 版（chibi）；
+  // 只有还没选 avatar 时才显示 chibi；两个都没选就返回 null、继续显示虚线空位。
+  // 对方那边同样规则：对方的 avatar 优先于对方的 chibi。
   function avatarFor(side){
     if(side==="me") return validAvatar(myAvatar);
     return partner.id!=null ? validAvatar(partnerAvatar) : null;
@@ -2032,10 +2031,6 @@
   function topFigureFor(side){
     var av = avatarFor(side);
     var ch = chibiFor(side);
-    if(av && ch){
-      if(side==="me" && topLastSaved==="chibi") return { kind:"chibi", id:ch };
-      return { kind:"avatar", id:av };
-    }
     if(av) return { kind:"avatar", id:av };
     if(ch) return { kind:"chibi", id:ch };
     return null;
@@ -2132,13 +2127,14 @@
       if(r.error) throw r.error;
       myChibi = validChibi(r.data && r.data.chibi) || selectedChibi;
       selectedChibi = myChibi;
-      topLastSaved = "chibi";
       chibiTouched = false;
       chibiReadFailed = false;
       if(msg) msg.textContent = "Q 版形象已保存";
       toast("Q 版形象已保存");
       renderChibiPicker();
       renderChibis();
+      syncEnergyFromChibi();
+      renderEnergy();
     }catch(e){
       showErr("chibiErr", "Q 版形象没保存上，检查网络后再点一次保存。");
     }finally{ btn.disabled = false; btn.textContent = "保存 Q 版形象"; }
@@ -2205,7 +2201,6 @@
       if(r.error) throw r.error;
       myAvatar = validAvatar(r.data && r.data.avatar) || selectedAvatar;
       selectedAvatar = myAvatar;
-      topLastSaved = "avatar";
       avatarTouched = false;
       avatarReadFailed = false;
       if(msg) msg.textContent = "形象已保存";
@@ -2250,13 +2245,43 @@
   }
 
 
-  /* ---------- 充电页：能量源泉（只存本机） ---------- */
+  /* ---------- 充电页：能量源泉 ---------- */
+  /* 舞台角色与 Q 版形象永远保持同一个人：优先显示云端保存的 Q 版形象（study_user.chibi），
+     还没选过 Q 版形象时才用本机存的能量源泉选择（duo_study_energy）。 */
   var ENERGY_KEY = "duo_study_energy";
   var energyChar = null;
   try{ energyChar = validChibi(localStorage.getItem(ENERGY_KEY)); }catch(e){}
   var energyBusy = false;
   var energyPokeTimer = null, energyBubbleTimer = null, energyNoteTimer = null, energyQuoteTimer = null;
+  function syncEnergyFromChibi(){
+    var saved = validChibi(myChibi);
+    if(saved && saved !== energyChar){
+      energyChar = saved;
+      try{ localStorage.setItem(ENERGY_KEY, energyChar); }catch(e){}
+    }
+  }
+  /* 在能量舞台换角色时，同步把 Q 版形象也换成同一个人并存上云（study_user.chibi） */
+  async function syncChibiFromEnergy(ch){
+    selectedChibi = ch;
+    myChibi = ch;
+    chibiTouched = false;
+    renderChibiPicker();
+    renderChibis();
+    if(me.id==null || !sb) return;
+    try{
+      var r = await sb.from("study_user").update({ chibi: ch }).eq("id", me.id).select().single();
+      if(r.error) throw r.error;
+      myChibi = validChibi(r.data && r.data.chibi) || ch;
+      selectedChibi = myChibi;
+      chibiTouched = false;
+      renderChibiPicker();
+      renderChibis();
+    }catch(e){
+      toast("能量源泉换好了，但 Q 版形象没同步上云，联网后在形象区再保存一次");
+    }
+  }
   function renderEnergy(){
+    syncEnergyFromChibi();
     var choose = $("energyChoose"), main = $("energyMain");
     if(!choose || !main) return;
     var has = !!energyChar;
@@ -2961,6 +2986,7 @@
     try{ localStorage.setItem(ENERGY_KEY, energyChar); }catch(err){}
     renderEnergy();
     toast("能量源泉选好了：" + (CHIBI_NAMES[energyChar] || energyChar));
+    syncChibiFromEnergy(energyChar);
   });
   var changeEnergyBtnEl = $("changeEnergyBtn");
   if(changeEnergyBtnEl) changeEnergyBtnEl.addEventListener("click", function(){ showEnergyChooser(); try{ window.scrollTo(0, 0); }catch(e){} });
