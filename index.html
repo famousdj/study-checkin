@@ -377,11 +377,12 @@
   .chibi-custom{display:block;width:88px;height:96px;border-radius:14px;border:1.5px solid var(--line);background:#FFF7FB;overflow:hidden;box-shadow:var(--shadow)}
   .chibi-custom svg{width:100%;height:100%;display:block}
   /* ---------- 充电页 ---------- */
-  .energy-stage{position:relative;border-radius:18px;overflow:hidden;height:330px;display:flex;align-items:flex-end;justify-content:center;margin-top:8px;box-shadow:var(--shadow);transition:background .3s}
+  .energy-stage{position:relative;border-radius:18px;overflow:hidden;height:330px;display:flex;align-items:flex-end;justify-content:flex-start;padding-left:16px;margin-top:8px;box-shadow:var(--shadow);transition:background .3s}
   .energy-stage.theme-stage{background:radial-gradient(ellipse 70% 45% at 50% 0%,rgba(255,215,110,.65),rgba(255,215,110,0) 60%),linear-gradient(165deg,#241536 0%,#3d2066 55%,#17102b 100%)}
   .energy-stage.theme-night{background:radial-gradient(circle at 82% 16%,#fdf6d8 0 22px,rgba(253,246,216,.35) 23px 40px,transparent 41px),radial-gradient(circle at 18% 22%,#fff 0 2px,transparent 3px),radial-gradient(circle at 34% 12%,#fff 0 1.6px,transparent 2.6px),radial-gradient(circle at 62% 30%,#fff 0 2px,transparent 3px),radial-gradient(circle at 45% 38%,#dbeafe 0 1.6px,transparent 2.6px),radial-gradient(circle at 8% 48%,#fff 0 1.6px,transparent 2.6px),linear-gradient(170deg,#0b1026,#1b2a52)}
   .energy-stage.theme-morning{background:radial-gradient(circle at 84% 10%,rgba(255,183,77,.9) 0 30px,rgba(255,183,77,.35) 31px 62px,transparent 63px),linear-gradient(165deg,#fff3d6,#ffd9a0 55%,#ffb27d)}
   .energy-stage.theme-dream{background:radial-gradient(circle at 16% 24%,rgba(255,255,255,.55) 0 26px,transparent 27px),radial-gradient(circle at 84% 62%,rgba(255,255,255,.4) 0 34px,transparent 35px),radial-gradient(circle at 70% 14%,rgba(255,255,255,.35) 0 18px,transparent 19px),linear-gradient(160deg,#ffd7ec,#ffb3d9 55%,#f78fb8)}
+  .energy-bg{position:absolute;inset:-24px;z-index:0;background-size:cover;background-position:center;background-repeat:no-repeat;filter:blur(12px) brightness(.78);pointer-events:none}
   .energy-hero{position:relative;z-index:3;line-height:0}
   .energy-hero.poke{animation:chibiPoke .55s ease}
   .energy-hero.dance{animation:talentDance 5s ease-in-out}
@@ -392,6 +393,11 @@
   .energy-bubble{position:absolute;top:12px;left:50%;transform:translateX(-50%) scale(.8);width:max-content;max-width:82%;background:var(--card);border:1.5px solid var(--cortis-green);color:var(--ink);font-size:13px;font-weight:700;line-height:1.45;border-radius:12px;padding:6px 12px;opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;z-index:6;box-shadow:var(--shadow);text-align:center}
   .energy-bubble::after{content:"";position:absolute;left:50%;bottom:-6px;width:10px;height:10px;background:var(--card);border-right:1.5px solid var(--cortis-green);border-bottom:1.5px solid var(--cortis-green);transform:translateX(-50%) rotate(45deg)}
   .energy-bubble.show{opacity:1;transform:translateX(-50%) scale(1)}
+  .energy-quote{position:absolute;top:52px;right:14px;width:45%;max-width:225px;background:var(--card);border:1.5px solid var(--cortis-green);color:var(--ink);border-radius:14px;padding:10px 12px;opacity:0;pointer-events:none;transform:scale(.6) translateX(10px);transform-origin:left center;transition:opacity .18s,transform .22s cubic-bezier(.34,1.56,.64,1);z-index:6;box-shadow:var(--shadow)}
+  .energy-quote.show{opacity:1;transform:scale(1) translateX(0)}
+  .energy-quote::after{content:"";position:absolute;left:-6px;top:40px;width:10px;height:10px;background:var(--card);border-left:1.5px solid var(--cortis-green);border-bottom:1.5px solid var(--cortis-green);transform:rotate(45deg)}
+  .energy-quote .q-text{display:block;font-size:13.5px;font-weight:700;line-height:1.55}
+  .energy-quote .q-author{display:block;text-align:right;font-size:12px;font-weight:700;opacity:.65;margin-top:4px}
   .energy-notes{position:absolute;inset:0;pointer-events:none;z-index:5;overflow:hidden}
   .energy-note{position:absolute;font-size:27px;font-weight:900;color:#FFD93D;text-shadow:0 2px 8px rgba(0,0,0,.35);animation:noteFloat 2s ease-out forwards}
   @keyframes noteFloat{0%{opacity:0;transform:translateY(12px) rotate(-8deg)}20%{opacity:1}100%{opacity:0;transform:translateY(-96px) rotate(12deg)}}
@@ -687,7 +693,9 @@
       <span class="step-tag">充电 · 能量源泉</span>
       <h2>我的能量源泉</h2>
       <div class="energy-stage theme-morning" id="energyStage">
+        <div class="energy-bg" id="energyBg" aria-hidden="true"></div>
         <div class="energy-bubble" id="energyBubble" role="status"></div>
+        <div class="energy-quote" id="energyQuote" role="status"></div>
         <div class="energy-notes" id="energyNotes" aria-hidden="true"></div>
         <div class="energy-hero" id="energyHero">
           <button type="button" class="energy-hero-btn" id="energyHeroBtn" aria-label="点一下你的能量源泉"><img id="energyHeroImg" alt="能量源泉角色大图" /></button>
@@ -699,6 +707,25 @@
       <div style="height:10px"></div>
       <button class="btn btn-ghost" id="changeEnergyBtn" type="button">换个角色</button>
     </div>
+  </section>
+
+  <!-- CORTIS Q 版形象选择 -->
+  <section class="card hidden" id="chibiCard">
+    <span class="step-tag">CORTIS · Q 版形象</span>
+    <h2>选你的 Q 版形象</h2>
+    <p class="hint">点一个你喜欢的形象，再点下面的保存。选好后页面上方漂浮的小人就会变成他，对方在他的页面上也能看到你选的形象；想换随时回来重新选、重新保存。</p>
+    <div class="chibi-picker" id="chibiPicker">
+        <button type="button" class="chibi-opt" data-chibi="greencap"><img src="https://phphamvanbhdxvwbmfag.supabase.co/storage/v1/object/public/checkin-photos/cortis/base/greencap-v2.png" alt="金猪昏 Q 版形象" loading="lazy" onerror="this.style.visibility='hidden'" /><span>金猪昏</span></button>
+        <button type="button" class="chibi-opt" data-chibi="beret"><img src="https://phphamvanbhdxvwbmfag.supabase.co/storage/v1/object/public/checkin-photos/cortis/base/beret-v2.png" alt="安小狗 Q 版形象" loading="lazy" onerror="this.style.visibility='hidden'" /><span>安小狗</span></button>
+        <button type="button" class="chibi-opt" data-chibi="bluecap"><img src="https://phphamvanbhdxvwbmfag.supabase.co/storage/v1/object/public/checkin-photos/cortis/base/bluecap-v2.png" alt="阔糯糯 Q 版形象" loading="lazy" onerror="this.style.visibility='hidden'" /><span>阔糯糯</span></button>
+        <button type="button" class="chibi-opt" data-chibi="blonde"><img src="https://phphamvanbhdxvwbmfag.supabase.co/storage/v1/object/public/checkin-photos/cortis/base/blonde-v2.png" alt="赵两几 Q 版形象" loading="lazy" onerror="this.style.visibility='hidden'" /><span>赵两几</span></button>
+        <button type="button" class="chibi-opt" data-chibi="spiky"><img src="https://phphamvanbhdxvwbmfag.supabase.co/storage/v1/object/public/checkin-photos/cortis/base/spiky-v2.png" alt="马婷婷 Q 版形象" loading="lazy" onerror="this.style.visibility='hidden'" /><span>马婷婷</span></button>
+    </div>
+    <div class="chibi-current" id="chibiCurrent"></div>
+    <div class="field-err" id="chibiErr"></div>
+    <div class="chibi-msg" id="chibiMsg"></div>
+    <div style="height:10px"></div>
+    <button class="btn btn-primary" id="saveChibiBtn" type="button">保存 Q 版形象</button>
   </section>
 </div>
 
@@ -732,25 +759,6 @@
       <div style="height:10px"></div>
       <button class="btn btn-ghost btn-sm" id="saveEditNameBtn" type="button">保存新昵称</button>
     </div>
-  </section>
-
-  <!-- CORTIS Q 版形象选择 -->
-  <section class="card hidden" id="chibiCard">
-    <span class="step-tag">CORTIS · Q 版形象</span>
-    <h2>选你的 Q 版形象</h2>
-    <p class="hint">点一个你喜欢的形象，再点下面的保存。选好后页面上方漂浮的小人就会变成他，对方在他的页面上也能看到你选的形象；想换随时回来重新选、重新保存。</p>
-    <div class="chibi-picker" id="chibiPicker">
-        <button type="button" class="chibi-opt" data-chibi="greencap"><img src="https://phphamvanbhdxvwbmfag.supabase.co/storage/v1/object/public/checkin-photos/cortis/base/greencap-v2.png" alt="金猪昏 Q 版形象" loading="lazy" onerror="this.style.visibility='hidden'" /><span>金猪昏</span></button>
-        <button type="button" class="chibi-opt" data-chibi="beret"><img src="https://phphamvanbhdxvwbmfag.supabase.co/storage/v1/object/public/checkin-photos/cortis/base/beret-v2.png" alt="安小狗 Q 版形象" loading="lazy" onerror="this.style.visibility='hidden'" /><span>安小狗</span></button>
-        <button type="button" class="chibi-opt" data-chibi="bluecap"><img src="https://phphamvanbhdxvwbmfag.supabase.co/storage/v1/object/public/checkin-photos/cortis/base/bluecap-v2.png" alt="阔糯糯 Q 版形象" loading="lazy" onerror="this.style.visibility='hidden'" /><span>阔糯糯</span></button>
-        <button type="button" class="chibi-opt" data-chibi="blonde"><img src="https://phphamvanbhdxvwbmfag.supabase.co/storage/v1/object/public/checkin-photos/cortis/base/blonde-v2.png" alt="赵两几 Q 版形象" loading="lazy" onerror="this.style.visibility='hidden'" /><span>赵两几</span></button>
-        <button type="button" class="chibi-opt" data-chibi="spiky"><img src="https://phphamvanbhdxvwbmfag.supabase.co/storage/v1/object/public/checkin-photos/cortis/base/spiky-v2.png" alt="马婷婷 Q 版形象" loading="lazy" onerror="this.style.visibility='hidden'" /><span>马婷婷</span></button>
-    </div>
-    <div class="chibi-current" id="chibiCurrent"></div>
-    <div class="field-err" id="chibiErr"></div>
-    <div class="chibi-msg" id="chibiMsg"></div>
-    <div style="height:10px"></div>
-    <button class="btn btn-primary" id="saveChibiBtn" type="button">保存 Q 版形象</button>
   </section>
 
   <!-- 我的形象：14 个 Q 版小人，自己挑自己的，和对方选一样的也没关系 -->
@@ -1061,8 +1069,8 @@
     return r.data ? r.data.chibi : null;
   }
   function validAvatar(v){ return AVATAR_FILES.indexOf(v)>=0 ? v : null; }
-  /* 重抠版文件名后缀：14 个统一用 -v5（去掉拼图裁切带进来的隔壁碎片，白底 4 个补齐白色贴纸描边；存库的仍是无后缀的形象名，不动） */
-  var AVATAR_SUFFIX = { "left-pinkhair":"-v5", "right-darkhair":"-v5", "left-silverhair":"-v5", "right-orangehair":"-v5", "silverhair-fox":"-v5", "pinkhair-umbrella":"-v5", "darkhair-book":"-v5", "brownhair-camera":"-v5", "blonde-wand":"-v5", "orange-witch":"-v5", "mint-green":"-v5", "purple-bunny":"-v5", "blue-pinkjacket":"-v5", "brown-lavender":"-v5" };
+  /* 重抠版文件名后缀：14 个统一用 -v6（豆包拆出的单人原图重抠，无双人裁切碎片）；存库的仍是无后缀的形象名，不动 */
+  var AVATAR_SUFFIX = { "left-pinkhair":"-v6", "right-darkhair":"-v6", "left-silverhair":"-v6", "right-orangehair":"-v6", "silverhair-fox":"-v6", "pinkhair-umbrella":"-v6", "darkhair-book":"-v6", "brownhair-camera":"-v6", "blonde-wand":"-v6", "orange-witch":"-v6", "mint-green":"-v6", "purple-bunny":"-v6", "blue-pinkjacket":"-v6", "brown-lavender":"-v6" };
   function avatarUrl(f){ return AVATAR_BASE + f + (AVATAR_SUFFIX[f]||"") + ".png"; }
   // 只读 avatar 一列；读失败返回 undefined，调用方自己兜底，不拖垮同步
   async function fetchAvatar(uid){
@@ -1968,7 +1976,7 @@
     return null;
   }
   function goToChibiPicker(){
-    setTab("mine", false);
+    setTab("energy", false);
     try{ window.scrollTo(0, 0); }catch(e){}
     setTimeout(function(){
       var card = $("chibiCard");
@@ -2182,7 +2190,7 @@
   var energyChar = null;
   try{ energyChar = validChibi(localStorage.getItem(ENERGY_KEY)); }catch(e){}
   var energyBusy = false;
-  var energyPokeTimer = null, energyBubbleTimer = null, energyNoteTimer = null;
+  var energyPokeTimer = null, energyBubbleTimer = null, energyNoteTimer = null, energyQuoteTimer = null;
   function renderEnergy(){
     var choose = $("energyChoose"), main = $("energyMain");
     if(!choose || !main) return;
@@ -2213,6 +2221,17 @@
     var back = $("energyBackBtn");
     if(back) back.classList.toggle("hidden", !energyChar);
   }
+  /* 舞台底图：10 张 CORTIS 真人照片（云端 energy-bg/bg1~bg10.jpg），每次进入充电页随机换一张（不与上一张重复）；照片层自带模糊+压暗，角色和气泡浮在上面保持清晰 */
+  var ENERGY_BG_BASE = "https://phphamvanbhdxvwbmfag.supabase.co/storage/v1/object/public/checkin-photos/energy-bg/bg";
+  var lastEnergyBg = -1;
+  function pickEnergyBg(){
+    var el = $("energyBg");
+    if(!el) return;
+    var i = Math.floor(Math.random()*10);
+    if(i === lastEnergyBg) i = (i + 1 + Math.floor(Math.random()*9)) % 10;
+    lastEnergyBg = i;
+    el.style.backgroundImage = "url(\"" + ENERGY_BG_BASE + (i + 1) + ".jpg\")";
+  }
   function setEnergyExpr(expr){
     var img = $("energyHeroImg");
     if(!img || !energyChar) return;
@@ -2228,7 +2247,47 @@
     if(energyBubbleTimer) clearTimeout(energyBubbleTimer);
     energyBubbleTimer = setTimeout(function(){ bubble.classList.remove("show"); }, 2000);
   }
-  // 戳一戳：弹跳 + 随机表情 + 鼓励气泡，约 1 秒换回默认站姿
+  /* 名人名言库：点角色时在旁边蹦出语言气泡，随机一句（不与上一句重复），约 4 秒后自动消失 */
+  var QUOTES = [
+    { t: "学而不思则罔，思而不学则殆。", a: "孔子" },
+    { t: "书山有路勤为径，学海无涯苦作舟。", a: "韩愈" },
+    { t: "业精于勤，荒于嬉；行成于思，毁于随。", a: "韩愈" },
+    { t: "天才是百分之一的灵感，加上百分之九十九的汗水。", a: "爱迪生" },
+    { t: "时间就像海绵里的水，只要愿挤，总还是有的。", a: "鲁迅" },
+    { t: "不积跬步，无以至千里；不积小流，无以成江海。", a: "荀子" },
+    { t: "宝剑锋从磨砺出，梅花香自苦寒来。", a: "佚名" },
+    { t: "少壮不努力，老大徒伤悲。", a: "《长歌行》" },
+    { t: "路漫漫其修远兮，吾将上下而求索。", a: "屈原" },
+    { t: "纸上得来终觉浅，绝知此事要躬行。", a: "陆游" },
+    { t: "成功不是将来才有的，而是从决定去做的那一刻起，持续累积而成。", a: "佚名" },
+    { t: "世上无难事，只怕有心人。", a: "佚名" },
+    { t: "绳锯木断，水滴石穿。", a: "罗大经" },
+    { t: "千里之行，始于足下。", a: "老子" },
+    { t: "读万卷书，行万里路。", a: "刘彝" }
+  ];
+  var lastQuoteIdx = -1;
+  function showEnergyQuote(){
+    var box = $("energyQuote");
+    if(!box) return;
+    var i = Math.floor(Math.random()*QUOTES.length);
+    if(QUOTES.length > 1){ while(i === lastQuoteIdx){ i = Math.floor(Math.random()*QUOTES.length); } }
+    lastQuoteIdx = i;
+    box.innerHTML = "";
+    var t = document.createElement("span");
+    t.className = "q-text";
+    t.textContent = "「" + QUOTES[i].t + "」";
+    var a = document.createElement("span");
+    a.className = "q-author";
+    a.textContent = "——" + QUOTES[i].a;
+    box.appendChild(t);
+    box.appendChild(a);
+    box.classList.remove("show");
+    void box.offsetWidth;
+    box.classList.add("show");
+    if(energyQuoteTimer) clearTimeout(energyQuoteTimer);
+    energyQuoteTimer = setTimeout(function(){ box.classList.remove("show"); }, 4200);
+  }
+  // 戳一戳：弹跳 + 随机表情 + 旁边蹦出名人名言气泡，约 1 秒换回默认站姿
   function pokeEnergy(){
     if(!energyChar || energyBusy) return;
     var hero = $("energyHero");
@@ -2238,7 +2297,7 @@
     hero.classList.add("poke");
     var pool = CHIBI_ANGRY[energyChar] ? ["cheer","fight","angry"] : ["cheer","fight"];
     setEnergyExpr(pool[Math.floor(Math.random()*pool.length)]);
-    showEnergyBubble();
+    showEnergyQuote();
     if(energyPokeTimer) clearTimeout(energyPokeTimer);
     energyPokeTimer = setTimeout(function(){ hero.classList.remove("poke"); if(!energyBusy) setEnergyExpr(null); }, 1000);
   }
@@ -2299,6 +2358,7 @@
     currentTab = tab;
     try{ localStorage.setItem(TAB_KEY, tab); }catch(e){}
     applyTabsVisual();
+    if(tab === "energy") pickEnergyBg();
   }
   function applyTabs(fromClick){ setTab(currentTab, !!fromClick); }
 
