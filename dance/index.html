@@ -1,0 +1,600 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>舞蹈动作分解</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;900&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --bg: #f2f2f3;
+        --panel: #ffffff;
+        --panel-2: #e9e9eb;
+        --ink: #17171a;
+        --ink-2: #55555c;
+        --ink-3: #8a8a91;
+        --line: #dcdce0;
+        --accent: #d92315;
+        --accent-ink: #ffffff;
+        --stage: #dbdbdd;
+        --star: #d92315;
+        --chip: #ececef;
+        color-scheme: light dark;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #121214;
+          --panel: #1c1c1f;
+          --panel-2: #26262a;
+          --ink: #f2f2f4;
+          --ink-2: #b6b6bd;
+          --ink-3: #7e7e86;
+          --line: #333338;
+          --accent: #ff4033;
+          --accent-ink: #ffffff;
+          --stage: #d6d6d8;
+          --star: #ff5040;
+          --chip: #26262a;
+        }
+      }
+      * { box-sizing: border-box; }
+      html, body {
+        margin: 0;
+        padding: 0;
+        overflow-x: hidden;
+        overscroll-behavior: none;
+        touch-action: pan-y;
+      }
+      body {
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+        -webkit-text-size-adjust: 100%;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .latin { font-family: "Archivo", "PingFang SC", sans-serif; }
+      button { font-family: inherit; cursor: pointer; touch-action: manipulation; }
+      img { -webkit-user-drag: none; user-select: none; -webkit-user-select: none; }
+
+      .wrap { max-width: 1080px; margin: 0 auto; padding: 0 16px 48px; }
+
+      /* ---------- 首页：舞蹈列表 ---------- */
+      .home-head { padding: 28px 0 6px; }
+      .home-head h1 { font-size: 30px; line-height: 1.2; margin: 0 0 6px; font-weight: 800; letter-spacing: .01em; }
+      .home-head p { margin: 0; color: var(--ink-2); font-size: 14px; line-height: 1.6; }
+      .dance-list { display: grid; grid-template-columns: 1fr; gap: 16px; margin-top: 20px; }
+      @media (min-width: 760px) { .dance-list { grid-template-columns: repeat(2, 1fr); } }
+      .dance-card {
+        background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+        overflow: hidden; text-align: left; padding: 0; width: 100%; color: var(--ink);
+        display: block;
+      }
+      .dance-card:active { transform: scale(.995); }
+      .dance-cover { background: var(--stage); aspect-ratio: 16 / 10; overflow: hidden; }
+      .dance-cover img { width: 100%; height: 100%; object-fit: cover; object-position: center 18%; display: block; }
+      .dance-body { padding: 16px 18px 18px; }
+      .dance-artist { font-size: 13px; font-weight: 700; letter-spacing: .14em; color: var(--accent); margin: 0 0 4px; }
+      .dance-title { font-size: 24px; font-weight: 900; margin: 0 0 6px; }
+      .dance-sub { font-size: 14px; color: var(--ink-2); margin: 0 0 12px; line-height: 1.55; }
+      .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+      .chip { background: var(--chip); color: var(--ink-2); font-size: 12px; padding: 5px 9px; border-radius: 999px; line-height: 1.3; }
+      .chip.hot { background: var(--accent); color: var(--accent-ink); font-weight: 700; }
+      .dance-enter { margin-top: 14px; font-size: 14px; font-weight: 700; color: var(--accent); }
+      .home-note { margin-top: 22px; color: var(--ink-3); font-size: 13px; line-height: 1.6; }
+
+      /* ---------- 播放器 ---------- */
+      .player-top { display: flex; align-items: center; gap: 10px; padding: 14px 0 10px; }
+      .back-btn {
+        min-height: 40px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--line);
+        background: var(--panel); color: var(--ink); font-size: 14px; font-weight: 600;
+      }
+      .player-dance-name { font-size: 14px; color: var(--ink-2); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .player-grid { display: grid; grid-template-columns: 1fr; gap: 18px; }
+      @media (min-width: 920px) {
+        .player-grid { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); align-items: start; }
+        .stage-col { position: sticky; top: 12px; }
+      }
+      .imgmode { display: flex; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; margin-bottom: 12px; }
+      .imgmode button {
+        flex: 1; min-height: 44px; border: none; background: transparent; color: var(--ink-2);
+        font-size: 14px; font-weight: 700; padding: 0 6px;
+      }
+      .imgmode button.on { background: var(--ink); color: var(--bg); }
+      .shot { margin: 0 0 14px; }
+      .shot figcaption { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 7px 2px 0; }
+      .shot-tag { font-size: 12.5px; font-weight: 800; color: var(--ink-2); letter-spacing: .05em; }
+      .shot-time { font-size: 12.5px; color: var(--ink-3); font-weight: 600; }
+      .frame-box { border-radius: 16px; overflow: hidden; background: #000; aspect-ratio: 16 / 9; }
+      .frame-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+      .stage {
+        background: var(--stage); border-radius: 16px; overflow: hidden; position: relative;
+        display: flex; align-items: flex-start; justify-content: center;
+      }
+      .stage img { width: 100%; height: auto; max-height: 62vh; object-fit: contain; display: block; }
+      @media (min-width: 920px) { .stage img { max-height: 54vh; } }
+      .stage.pulse img, .frame-box.pulse img { animation: beatpulse .28s ease-out; }
+      @keyframes beatpulse { 0% { transform: scale(1.012); } 100% { transform: scale(1); } }
+      @media (prefers-reduced-motion: reduce) { .stage.pulse img, .frame-box.pulse img { animation: none; } }
+      .stage-badges { position: absolute; top: 10px; left: 10px; right: 10px; display: flex; justify-content: space-between; align-items: flex-start; pointer-events: none; }
+      .badge {
+        background: rgba(18,18,20,.78); color: #fff; font-size: 12px; font-weight: 700;
+        padding: 6px 10px; border-radius: 999px; line-height: 1.2;
+      }
+      .badge.star { background: var(--accent); }
+
+      .beat-count { display: flex; align-items: baseline; gap: 10px; margin-top: 2px; }
+      .beat-count .now { font-size: 34px; font-weight: 900; line-height: 1; }
+      .beat-count .of { font-size: 15px; color: var(--ink-2); font-weight: 600; }
+      .beat-count .songbeat { margin-left: auto; font-size: 13px; color: var(--ink-3); font-weight: 600; }
+      .beat-name { font-size: 21px; font-weight: 800; line-height: 1.4; margin: 8px 0 0; }
+      .beat-name .star-mark { color: var(--star); }
+      .times { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+      .desc { margin-top: 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 6px 16px; }
+      .desc-row { display: flex; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--line); }
+      .desc-row:last-child { border-bottom: none; }
+      .desc-label {
+        flex: 0 0 34px; height: 34px; border-radius: 9px; background: var(--panel-2); color: var(--ink);
+        display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 800;
+      }
+      .desc-text { font-size: 15px; line-height: 1.65; padding-top: 5px; }
+      .beat-note {
+        margin-top: 12px; border: 1px solid var(--accent); color: var(--accent);
+        border-radius: 12px; padding: 10px 14px; font-size: 14px; font-weight: 700; line-height: 1.55;
+        background: transparent;
+      }
+
+      .progress { display: flex; gap: 3px; margin-top: 18px; }
+      .progress button {
+        flex: 1; height: 26px; padding: 0; border: none; background: transparent; position: relative;
+      }
+      .progress button::after {
+        content: ""; position: absolute; left: 0; right: 0; top: 10px; height: 6px; border-radius: 3px;
+        background: var(--panel-2);
+      }
+      .progress button.done::after { background: var(--ink-3); }
+      .progress button.current::after { background: var(--accent); }
+
+      .controls { display: flex; gap: 10px; margin-top: 14px; }
+      .ctl-btn {
+        min-height: 52px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel);
+        color: var(--ink); font-size: 16px; font-weight: 700; padding: 0 10px; flex: 1;
+      }
+      .ctl-btn.play { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); flex: 1.35; }
+      .ctl-btn:disabled { opacity: .38; cursor: default; }
+
+      .options { display: flex; flex-wrap: wrap; gap: 10px; align-items: stretch; margin-top: 12px; }
+      .speed-group { display: flex; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+      .speed-group button {
+        min-height: 46px; min-width: 62px; border: none; background: transparent; color: var(--ink-2);
+        font-size: 15px; font-weight: 700; padding: 0 12px;
+      }
+      .speed-group button.on { background: var(--ink); color: var(--bg); }
+      .loop-toggle {
+        display: flex; align-items: center; gap: 10px; background: var(--panel); border: 1px solid var(--line);
+        border-radius: 12px; padding: 6px 14px 6px 16px; min-height: 46px; font-size: 15px; font-weight: 700;
+        color: var(--ink); cursor: pointer; flex: 1; justify-content: space-between;
+      }
+      .switch { flex: 0 0 48px; width: 48px; height: 28px; border-radius: 999px; background: var(--panel-2); position: relative; transition: background .15s; }
+      .switch::after {
+        content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%;
+        background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.3); transition: left .15s;
+      }
+      .loop-toggle[aria-checked="true"] .switch { background: var(--accent); }
+      .loop-toggle[aria-checked="true"] .switch::after { left: 23px; }
+
+      .beatlist { margin-top: 22px; }
+      .beatlist h3 { font-size: 15px; font-weight: 800; margin: 0 0 4px; }
+      .beatlist .legend { font-size: 12.5px; color: var(--ink-3); margin: 0 0 12px; line-height: 1.6; }
+      .beatlist .legend .star-mark { color: var(--star); font-weight: 800; }
+      .sec-block { margin-bottom: 14px; }
+      .sec-title { font-size: 13px; font-weight: 800; color: var(--ink-2); margin: 0 0 8px; letter-spacing: .04em; }
+      .sec-title .god { color: var(--accent); }
+      .beat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+      @media (min-width: 560px) { .beat-grid { grid-template-columns: repeat(8, 1fr); } }
+      .beat-cell {
+        min-height: 48px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel);
+        color: var(--ink); font-size: 16px; font-weight: 700; position: relative; padding: 4px 2px;
+      }
+      .beat-cell .st { position: absolute; top: 2px; right: 5px; font-size: 11px; color: var(--star); }
+      .beat-cell.current { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+      .beat-cell.current .st { color: #fff; }
+      .beat-cell .god-dot { position: absolute; bottom: 4px; left: 50%; transform: translateX(-50%); width: 4px; height: 4px; border-radius: 50%; background: var(--accent); opacity: .55; }
+      .beat-cell.current .god-dot { background: #fff; }
+
+      .video-sec { margin-top: 26px; }
+      .video-sec h3 { font-size: 16px; font-weight: 800; margin: 0 0 6px; }
+      .video-sec p { font-size: 13.5px; color: var(--ink-2); margin: 0 0 10px; line-height: 1.6; }
+      .video-frame { border-radius: 14px; overflow: hidden; background: #000; aspect-ratio: 16 / 9; }
+      .video-frame iframe { width: 100%; height: 100%; border: 0; display: block; }
+
+      .hidden { display: none !important; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+
+      <!-- ============ 首页：舞蹈列表 ============ -->
+      <section id="view-home">
+        <div class="home-head">
+          <h1>舞蹈库</h1>
+          <p>选一个舞蹈，点进去一拍一拍地学：每拍上面是实演视频帧看真人动作、下面是白模图看全身形状，配手、脚、律动的分解说明，可以单拍循环，也可以放慢连着跳。</p>
+        </div>
+        <div class="dance-list" id="dance-list"></div>
+        <p class="home-note">新的舞蹈会陆续加进这个库里，点开任意一个就能开始逐拍分解。</p>
+      </section>
+
+      <!-- ============ 逐拍播放器 ============ -->
+      <section id="view-player" class="hidden">
+        <div class="player-top">
+          <button class="back-btn" id="btn-back" type="button">← 舞蹈库</button>
+          <div class="player-dance-name" id="player-dance-name"></div>
+        </div>
+
+        <div class="player-grid">
+          <div class="stage-col">
+            <div class="imgmode" id="imgmode" role="group" aria-label="图片显示方式">
+              <button type="button" data-mode="both" class="on">双图都看</button>
+              <button type="button" data-mode="frame">只看视频帧</button>
+              <button type="button" data-mode="pose">只看白模</button>
+            </div>
+            <figure class="shot" id="shot-frame">
+              <div class="frame-box" id="frame-box"><img id="frame-img" alt="" /></div>
+              <figcaption>
+                <span class="shot-tag">视频帧 · 真人实演</span>
+                <span class="shot-time" id="frame-time"></span>
+              </figcaption>
+            </figure>
+            <figure class="shot" id="shot-pose">
+              <div class="stage" id="stage">
+                <img id="pose-img" alt="" />
+                <div class="stage-badges">
+                  <span class="badge" id="badge-section"></span>
+                  <span class="badge star hidden" id="badge-star">★ 耳朵动作</span>
+                </div>
+              </div>
+              <figcaption>
+                <span class="shot-tag">白模 · 全身看形状</span>
+                <span class="shot-time" id="pose-sec"></span>
+              </figcaption>
+            </figure>
+          </div>
+
+          <div class="info-col">
+            <div class="beat-count">
+              <span class="now latin" id="beat-now">1</span>
+              <span class="of">/ 共 <span id="beat-total">20</span> 拍</span>
+              <span class="songbeat" id="beat-songbeat"></span>
+            </div>
+            <h2 class="beat-name" id="beat-name"></h2>
+            <div class="times" id="beat-times"></div>
+
+            <div class="desc">
+              <div class="desc-row"><div class="desc-label">手</div><div class="desc-text" id="desc-hand"></div></div>
+              <div class="desc-row"><div class="desc-label">脚</div><div class="desc-text" id="desc-feet"></div></div>
+              <div class="desc-row"><div class="desc-label">律动</div><div class="desc-text" id="desc-groove"></div></div>
+            </div>
+            <div class="beat-note hidden" id="beat-note"></div>
+
+            <div class="progress" id="progress" aria-label="进度"></div>
+
+            <div class="controls">
+              <button class="ctl-btn" id="btn-prev" type="button">← 上一拍</button>
+              <button class="ctl-btn play" id="btn-play" type="button">▶ 自动播放</button>
+              <button class="ctl-btn" id="btn-next" type="button">下一拍 →</button>
+            </div>
+
+            <div class="options">
+              <div class="speed-group" id="speed-group" role="group" aria-label="播放速度">
+                <button type="button" data-speed="0.5">0.5x</button>
+                <button type="button" data-speed="1" class="on">1x</button>
+                <button type="button" data-speed="1.5">1.5x</button>
+              </div>
+              <button type="button" class="loop-toggle" id="loop-toggle" role="switch" aria-checked="false">单拍循环
+                <span class="switch" aria-hidden="true"></span>
+              </button>
+            </div>
+
+            <div class="beatlist">
+              <h3>拍子列表</h3>
+              <p class="legend">点任意一拍直接跳过去。<span class="star-mark">★</span> = 耳朵动作；拍号下带红点的是「神之八秒」（第 5–20 拍）。耳朵动作出现两次：第 11 拍亮相、第 13 拍收回过渡、第 14 拍再起，不要连成一段。</p>
+              <div id="beat-sections"></div>
+            </div>
+
+            <div class="video-sec">
+              <h3>完整动作参考</h3>
+              <p>STUDIO CHOOM 官方实演（舞台版）。第一段副歌从视频 <strong>39 秒左右</strong>开始，对照着一拍一拍看。</p>
+              <div class="video-frame">
+                <iframe id="ref-video" src="" title="CORTIS《REDRED》STUDIO CHOOM 实演" loading="lazy"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+    <script>
+      /* ================================================================
+         舞蹈库数据。以后加新舞蹈：往 DANCES 里再加一项即可，
+         首页列表和播放器都会自动生成，不用改下面的程序。
+         ================================================================ */
+      var DANCES = [
+        {
+          id: "cortis-redred-stage",
+          artist: "CORTIS",
+          title: "《REDRED》",
+          version: "舞台版 · STUDIO CHOOM 实演",
+          part: "第一段副歌",
+          cover: "https://phphamvanbhdxvwbmfag.supabase.co/storage/v1/object/public/checkin-photos/dance/stage-beat-11.webp",
+          coverAlt: "REDRED 副歌耳朵动作的白模姿势",
+          songBeatRange: "歌曲第 73–92 拍",
+          videoRange: "视频约 39.3–49.3 秒",
+          youtubeId: "qSYNCpb0Bzw",
+          youtubeStart: 39,
+          godRange: [5, 20], /* 神之八秒：第 5–20 拍 */
+          frameTimes: ["39.55", "40.2", "40.55", "41.05", "41.55", "42.05", "42.55", "43.05", "43.55", "44.05", "44.55", "45.05", "45.55", "46.2", "46.55", "47.05", "47.55", "48.05", "48.55", "49.05"],
+          sections: [
+            { name: "起势", beats: [1, 2, 3, 4] },
+            { name: "八拍 1", beats: [5, 6, 7, 8, 9, 10, 11, 12] },
+            { name: "八拍 2", beats: [13, 14, 15, 16, 17, 18, 19, 20] }
+          ],
+          beats: [
+            { n: 1,  sec: "起势",   secLabel: "起势第 1 拍",   songBeat: 73, video: "39.3–39.8", song: "36.0–36.5", name: "弯腰起身", hand: "右手收回近脸（拳近鼻口），左臂垂下", feet: "由蹲姿起身、重心上提", groove: "甩头、身体上挺" },
+            { n: 2,  sec: "起势",   secLabel: "起势第 2 拍",   songBeat: 74, video: "39.8–40.3", song: "36.5–37.0", name: "双臂上举", hand: "双臂向上举起过头顶，手张开、掌心向前", feet: "屈膝弹起", groove: "向上弹、头后仰" },
+            { n: 3,  sec: "起势",   secLabel: "起势第 3 拍",   songBeat: 75, video: "40.3–40.8", song: "37.0–37.5", name: "双手收回脸侧", hand: "右臂屈肘上提、手近头顶，左手贴脸侧、手指张开（掌心向镜头）", feet: "站定、重心微沉", groove: "头微倾、身体收拢" },
+            { n: 4,  sec: "起势",   secLabel: "起势第 4 拍",   songBeat: 76, video: "40.8–41.3", song: "37.5–38.0", name: "身体侧倾摇摆", hand: "双臂垂下放松、随身体摆动", feet: "左右小步摇摆", groove: "上身向一侧倾斜、头偏向一侧、摇摆" },
+            { n: 5,  sec: "八拍 1", secLabel: "八拍 1 第 1 拍", songBeat: 77, video: "41.3–41.8", song: "38.0–38.5", name: "俯拍走位、低头垂臂", hand: "双臂自然垂下", feet: "光圈里慢走、小步", groove: "低头、身体微前倾、缓慢移动" },
+            { n: 6,  sec: "八拍 1", secLabel: "八拍 1 第 2 拍", songBeat: 78, video: "41.8–42.3", song: "38.5–39.0", name: "抬头起身", hand: "仍垂放、随身体起", feet: "继续慢走", groove: "头抬起、胸打开、由低到高" },
+            { n: 7,  sec: "八拍 1", secLabel: "八拍 1 第 3 拍", songBeat: 79, video: "42.3–42.8", song: "39.0–39.5", name: "光圈里走位、摆臂", hand: "双臂自然摆动", feet: "小步走", groove: "轻快走步、身体放松" },
+            { n: 8,  sec: "八拍 1", secLabel: "八拍 1 第 4 拍", songBeat: 80, video: "42.8–43.3", song: "39.5–40.0", name: "散开成横排、碎步到位", hand: "手近胸前", feet: "碎步移动到横排位置", groove: "小步快走、站定" },
+            { n: 9,  sec: "八拍 1", secLabel: "八拍 1 第 5 拍", songBeat: 81, video: "43.3–43.8", song: "40.0–40.5", name: "横排、宽站姿、双臂胸前交叉（预备）", hand: "双臂在胸前交叉（手近对侧肩/臂）", feet: "宽站姿、双脚分开站稳", groove: "重心下沉、蓄势" },
+            { n: 10, sec: "八拍 1", secLabel: "八拍 1 第 6 拍", songBeat: 82, video: "43.8–44.3", song: "40.5–41.0", name: "双手从胸前交叉上提、向脸两侧走", hand: "双手由胸前交叉向上提起，掌心向内、向脸颊两侧移动", feet: "宽站姿不动", groove: "上提、蓄势到爆发" },
+            { n: 11, sec: "八拍 1", secLabel: "八拍 1 第 7 拍", songBeat: 83, video: "44.3–44.8", song: "41.0–41.5", star: true, name: "耳朵动作：双手举到头两边、掌心向前、肘张开、手指张开、宽站姿", hand: "双手举到头两侧（与耳同高或略高），掌心向前，肘向外张开，手指张开", feet: "宽站姿、屈膝下沉", groove: "定点亮相、重心稳", note: "这是神之八秒的核心造型。" },
+            { n: 12, sec: "八拍 1", secLabel: "八拍 1 第 8 拍", songBeat: 84, video: "44.8–45.3", song: "41.5–42.0", name: "耳朵扇动", hand: "双手在头两侧轻扇（手掌小幅开合、掌心向前）", feet: "宽站姿、屈膝弹动", groove: "手掌扇动、身体微弹" },
+            { n: 13, sec: "八拍 2", secLabel: "八拍 2 第 1 拍", songBeat: 85, video: "45.3–45.8", song: "42.0–42.5", name: "耳朵收回、双手胸前合拢（过渡）", hand: "双手从头两侧收回、胸前合拢/交叉", feet: "宽站姿", groove: "收势、过渡" },
+            { n: 14, sec: "八拍 2", secLabel: "八拍 2 第 2 拍", songBeat: 86, video: "45.8–46.3", song: "42.5–43.0", star: true, name: "耳朵再起（特写）", hand: "双手重新举到头两侧，掌心向前，手指张开", feet: "视频帧为特写、脚不出镜，白模图为全身", groove: "再次亮相" },
+            { n: 15, sec: "八拍 2", secLabel: "八拍 2 第 3 拍", songBeat: 87, video: "46.3–46.8", song: "43.0–43.5", name: "耳朵扇动持续", hand: "双手贴耳两侧、掌心向前、轻扇", feet: "视频帧为特写、脚不出镜，白模图为全身", groove: "扇动、身体微弹" },
+            { n: 16, sec: "八拍 2", secLabel: "八拍 2 第 4 拍", songBeat: 88, video: "46.8–47.3", song: "43.5–44.0", name: "耳朵收、双手下放向外打开", hand: "双手从头两侧下放、向两侧打开（掌心向下/向外）", feet: "宽站姿", groove: "打开、释放" },
+            { n: 17, sec: "八拍 2", secLabel: "八拍 2 第 5 拍", songBeat: 89, video: "47.3–47.8", song: "44.0–44.5", name: "走位过渡、碎步向前、摆臂", hand: "双臂自然摆动", feet: "碎步向前走", groove: "轻快走步" },
+            { n: 18, sec: "八拍 2", secLabel: "八拍 2 第 6 拍", songBeat: 90, video: "47.8–48.3", song: "44.5–45.0", name: "弹跳式抬膝踩步", hand: "双臂摆动（配合抬膝）", feet: "抬膝（单腿屈膝上抬、脚离地）、落地踩步", groove: "弹跳、膝盖上提" },
+            { n: 19, sec: "八拍 2", secLabel: "八拍 2 第 7 拍", songBeat: 91, video: "48.3–48.8", song: "45.0–45.5", name: "抬膝踩步继续", hand: "摆臂", feet: "换腿抬膝踩步", groove: "弹跳、左右交替" },
+            { n: 20, sec: "八拍 2", secLabel: "八拍 2 第 8 拍", songBeat: 92, video: "48.8–49.3", song: "45.5–46.0", name: "宽站姿、屈膝律动、摆臂", hand: "双臂垂放摆动", feet: "宽站姿、屈膝下沉", groove: "重心下沉、身体弹动、收束" }
+          ]
+        }
+      ];
+
+      function pad2(n) { return (n < 10 ? "0" : "") + n; }
+      function beatImg(beat) { return "https://phphamvanbhdxvwbmfag.supabase.co/storage/v1/object/public/checkin-photos/dance/stage-beat-" + pad2(beat.n) + ".webp"; }
+      function frameImg(beat) { return "https://phphamvanbhdxvwbmfag.supabase.co/storage/v1/object/public/checkin-photos/dance/frame-beat-" + pad2(beat.n) + ".jpg"; }
+
+      var $ = function (id) { return document.getElementById(id); };
+
+      /* ---------- 首页 ---------- */
+      function renderHome() {
+        var list = $("dance-list");
+        list.innerHTML = "";
+        DANCES.forEach(function (d) {
+          var card = document.createElement("button");
+          card.type = "button";
+          card.className = "dance-card";
+          card.innerHTML =
+            '<div class="dance-cover"><img src="' + d.cover + '" alt="' + d.coverAlt + '" /></div>' +
+            '<div class="dance-body">' +
+              '<p class="dance-artist latin">' + d.artist + '</p>' +
+              '<h2 class="dance-title">' + d.title + '</h2>' +
+              '<p class="dance-sub">' + d.version + " · " + d.part + "，每拍视频帧＋白模双图对照，逐拍分解。</p>" +
+              '<div class="chips">' +
+                '<span class="chip">' + d.part + "</span>" +
+                '<span class="chip">' + d.beats.length + ' 拍</span>' +
+                '<span class="chip">' + d.songBeatRange + "</span>" +
+                '<span class="chip">' + d.videoRange + "</span>" +
+                '<span class="chip hot">神之八秒 · 第 ' + d.godRange[0] + "–" + d.godRange[1] + " 拍</span>" +
+              "</div>" +
+              '<div class="dance-enter">开始逐拍分解 →</div>' +
+            "</div>";
+          card.addEventListener("click", function () { openDance(d); });
+          list.appendChild(card);
+        });
+      }
+
+      /* ---------- 播放器 ---------- */
+      var cur = null;        /* 当前舞蹈 */
+      var idx = 0;           /* 当前拍下标 0-based */
+      var playing = false;
+      var timer = null;
+      var speed = 1;         /* 1x = 每拍 1200ms */
+      var loopOn = false;    /* 单拍循环开关 */
+      var BASE_MS = 1200;
+
+      function beat() { return cur.beats[idx]; }
+      function isGod(n) { return n >= cur.godRange[0] && n <= cur.godRange[1]; }
+
+      function openDance(d) {
+        cur = d;
+        idx = 0;
+        stopPlay();
+        $("view-home").classList.add("hidden");
+        $("view-player").classList.remove("hidden");
+        $("player-dance-name").textContent = d.artist + " " + d.title + " · " + d.part;
+        $("beat-total").textContent = d.beats.length;
+        $("ref-video").src = "https://www.youtube.com/embed/" + d.youtubeId + "?start=" + d.youtubeStart + "&rel=0";
+        buildProgress();
+        buildBeatList();
+        /* 预加载全部姿势图与视频帧，翻拍不卡 */
+        d.beats.forEach(function (b) {
+          var im = new Image(); im.src = beatImg(b);
+          var fm = new Image(); fm.src = frameImg(b);
+        });
+        render();
+        window.scrollTo(0, 0);
+      }
+
+      function closeDance() {
+        stopPlay();
+        $("ref-video").src = "";
+        $("view-player").classList.add("hidden");
+        $("view-home").classList.remove("hidden");
+        window.scrollTo(0, 0);
+      }
+
+      function buildProgress() {
+        var box = $("progress");
+        box.innerHTML = "";
+        cur.beats.forEach(function (b, i) {
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.setAttribute("aria-label", "跳到第 " + b.n + " 拍");
+          btn.addEventListener("click", function () { goTo(i); });
+          box.appendChild(btn);
+        });
+      }
+
+      function buildBeatList() {
+        var box = $("beat-sections");
+        box.innerHTML = "";
+        cur.sections.forEach(function (sec) {
+          var block = document.createElement("div");
+          block.className = "sec-block";
+          var godNote = sec.beats.some(isGod) ? ' · <span class="god">含神之八秒</span>' : "";
+          var html = '<p class="sec-title">' + sec.name + "（" + sec.beats.length + " 拍）" + godNote + '</p><div class="beat-grid">';
+          sec.beats.forEach(function (n) {
+            var b = cur.beats[n - 1];
+            html += '<button type="button" class="beat-cell" data-n="' + n + '">' + n +
+              (b.star ? '<span class="st">★</span>' : "") +
+              (isGod(n) ? '<span class="god-dot"></span>' : "") +
+              "</button>";
+          });
+          html += "</div>";
+          block.innerHTML = html;
+          box.appendChild(block);
+        });
+        Array.prototype.forEach.call(box.querySelectorAll(".beat-cell"), function (cell) {
+          cell.addEventListener("click", function () { goTo(parseInt(cell.getAttribute("data-n"), 10) - 1); });
+        });
+      }
+
+      function render() {
+        var b = beat();
+        var img = $("pose-img");
+        img.src = beatImg(b);
+        img.alt = "第 " + b.n + " 拍白模姿势图：" + b.name;
+        var fimg = $("frame-img");
+        fimg.src = frameImg(b);
+        fimg.alt = "第 " + b.n + " 拍视频帧（STUDIO CHOOM 实演）：" + b.name;
+        $("frame-time").textContent = "视频帧 " + cur.frameTimes[b.n - 1] + " 秒";
+        $("pose-sec").textContent = b.secLabel;
+        $("badge-section").textContent = b.secLabel;
+        $("badge-star").classList.toggle("hidden", !b.star);
+        $("beat-now").textContent = b.n;
+        $("beat-songbeat").textContent = "歌曲第 " + b.songBeat + " 拍";
+        $("beat-name").innerHTML = (b.star ? '<span class="star-mark">★ </span>' : "") + b.name;
+        $("beat-times").innerHTML =
+          '<span class="chip">歌曲时间 ' + b.song + " 秒</span>" +
+          '<span class="chip">视频 ' + b.video + " 秒</span>" +
+          (isGod(b.n) ? '<span class="chip hot">神之八秒</span>' : "");
+        $("desc-hand").textContent = b.hand;
+        $("desc-feet").textContent = b.feet;
+        $("desc-groove").textContent = b.groove;
+        var note = $("beat-note");
+        if (b.note) { note.textContent = b.note; note.classList.remove("hidden"); }
+        else { note.classList.add("hidden"); }
+        $("btn-prev").disabled = idx === 0;
+        $("btn-next").disabled = idx === cur.beats.length - 1;
+        Array.prototype.forEach.call($("progress").children, function (seg, i) {
+          seg.className = i < idx ? "done" : (i === idx ? "current" : "");
+        });
+        Array.prototype.forEach.call(document.querySelectorAll(".beat-cell"), function (cell) {
+          cell.classList.toggle("current", parseInt(cell.getAttribute("data-n"), 10) - 1 === idx);
+        });
+      }
+
+      function pulse() {
+        [$("stage"), $("frame-box")].forEach(function (el) {
+          el.classList.remove("pulse");
+          void el.offsetWidth;
+          el.classList.add("pulse");
+        });
+      }
+
+      /* 图片显示方式：双图 / 只看视频帧 / 只看白模 */
+      $("imgmode").addEventListener("click", function (e) {
+        var btn = e.target.closest("button[data-mode]");
+        if (!btn) return;
+        var mode = btn.getAttribute("data-mode");
+        Array.prototype.forEach.call($("imgmode").children, function (c) {
+          c.classList.toggle("on", c === btn);
+        });
+        $("shot-frame").classList.toggle("hidden", mode === "pose");
+        $("shot-pose").classList.toggle("hidden", mode === "frame");
+      });
+
+      function goTo(i) {
+        idx = Math.max(0, Math.min(cur.beats.length - 1, i));
+        render();
+        if (playing) restartTimer();
+      }
+      function step(d) { goTo(idx + d); }
+
+      function tick() {
+        if (loopOn) { pulse(); return; }
+        if (idx >= cur.beats.length - 1) { stopPlay(); return; }
+        idx += 1;
+        render();
+      }
+      function restartTimer() {
+        if (timer) clearInterval(timer);
+        timer = setInterval(tick, Math.round(BASE_MS / speed));
+      }
+      function startPlay() {
+        if (!loopOn && idx >= cur.beats.length - 1) idx = 0;
+        playing = true;
+        $("btn-play").textContent = "⏸ 暂停";
+        render();
+        restartTimer();
+      }
+      function stopPlay() {
+        playing = false;
+        if (timer) { clearInterval(timer); timer = null; }
+        $("btn-play").textContent = "▶ 自动播放";
+      }
+
+      $("btn-back").addEventListener("click", closeDance);
+      $("btn-prev").addEventListener("click", function () { step(-1); });
+      $("btn-next").addEventListener("click", function () { step(1); });
+      $("btn-play").addEventListener("click", function () { playing ? stopPlay() : startPlay(); });
+      $("loop-toggle").addEventListener("click", function () {
+        loopOn = !loopOn;
+        $("loop-toggle").setAttribute("aria-checked", loopOn ? "true" : "false");
+      });
+      $("speed-group").addEventListener("click", function (e) {
+        var btn = e.target.closest("button[data-speed]");
+        if (!btn) return;
+        speed = parseFloat(btn.getAttribute("data-speed"));
+        Array.prototype.forEach.call($("speed-group").children, function (c) {
+          c.classList.toggle("on", c === btn);
+        });
+        if (playing) restartTimer();
+      });
+      document.addEventListener("keydown", function (e) {
+        if (!cur || $("view-player").classList.contains("hidden")) return;
+        if (e.key === "ArrowLeft") step(-1);
+        else if (e.key === "ArrowRight") step(1);
+        else if (e.key === " ") { e.preventDefault(); playing ? stopPlay() : startPlay(); }
+      });
+
+      /* 页面固定：禁止双指缩放手势与双击放大，只保留上下滑动。
+         防双击缩放靠视口锁定 + CSS touch-action（pan-y / manipulation），
+         不拦截 touchend——否则连点“下一拍”会被误吞。 */
+      document.addEventListener("gesturestart", function (e) { e.preventDefault(); });
+      document.addEventListener("gesturechange", function (e) { e.preventDefault(); });
+      document.addEventListener("dblclick", function (e) { e.preventDefault(); });
+
+      renderHome();
+    </script>
+  </body>
+</html>
