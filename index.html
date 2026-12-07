@@ -608,7 +608,7 @@
   .qc-bg{position:absolute;inset:0;background-size:cover;background-position:center 15%;background-repeat:no-repeat;filter:blur(2px) brightness(1.04) saturate(1.05);opacity:0;transition:opacity .35s ease;pointer-events:none}
   .qc-bg.on{opacity:1}
   .qc-veil{position:absolute;inset:0;background:linear-gradient(155deg,rgba(255,251,253,.66) 0%,rgba(253,238,244,.60) 52%,rgba(251,220,233,.68) 100%);pointer-events:none}
-  .quiz-card>.qc-word,.quiz-card>.qc-phons,.quiz-card>.qc-meanings{position:relative;z-index:1}
+  .quiz-card>.qc-word,.quiz-card>.qc-phons,.quiz-card>.qc-meanings,.quiz-card>.qc-example{position:relative;z-index:1}
   @media (prefers-reduced-motion: reduce){ .qc-bg{transition:none} }
   .quiz-card .qc-word{display:block;font-size:42px;font-weight:900;letter-spacing:-.5px;line-height:1.12;color:#171114;word-break:break-word}
   .qc-phons{display:flex;flex-wrap:wrap;align-items:center;gap:6px 20px;margin-top:14px}
@@ -624,6 +624,12 @@
   .qc-pos{font-weight:500;margin-right:14px}
   .qc-gloss{font-weight:700;margin-right:18px;text-decoration:underline dashed rgba(64,34,47,.45);text-underline-offset:5px;text-decoration-thickness:1px}
   .qc-gloss:last-child{margin-right:0}
+  /* 例句框（意思下方）：半透明白底的小框，英文例句在上、中文翻译在下，
+     字号比意思小一号、不抢单词和意思；英文里的目标词加粗（.qc-ex-word）。 */
+  .qc-example{margin-top:16px;background:rgba(255,255,255,.55);border:1px solid rgba(243,184,205,.75);border-radius:14px;padding:11px 14px 12px}
+  .qc-ex-en{font-size:15.5px;line-height:1.55;color:#2B1B23;word-break:break-word}
+  .qc-ex-en .qc-ex-word{font-weight:900;color:#171114}
+  .qc-ex-zh{margin-top:4px;font-size:14px;line-height:1.55;color:#5A404C;word-break:break-word}
   /* 翻卡：题目区（单词气泡＋4 个选项）是正面，单词卡是背面，两面占同一区域、同等大小，
      答完自动 rotateY 翻面，翻卡不撑长页面；背面内容比正面高时在背面内部滚动。 */
   .quiz-flip{perspective:1200px}
@@ -1011,6 +1017,7 @@
                   <button type="button" class="qc-phon" id="quizCardSay" aria-label="播放美式发音"></button>
                 </div>
                 <div class="qc-meanings" id="quizCardMeanings"></div>
+                <div class="qc-example hidden" id="quizCardExample"></div>
               </div>
               <button class="btn btn-primary hidden" id="quizNextBtn" type="button">下一题 →</button>
             </div>
@@ -1031,6 +1038,7 @@
               <button type="button" class="qc-phon" id="quizWrongCardSay" aria-label="播放美式发音"></button>
             </div>
             <div class="qc-meanings" id="quizWrongCardMeanings"></div>
+            <div class="qc-example hidden" id="quizWrongCardExample"></div>
           </div>
           <button class="btn btn-ghost quiz-wrong-card-close" id="quizWrongCardClose" type="button">关闭，回到错题本</button>
         </div>
@@ -3695,7 +3703,7 @@
     { w: "demand", ok: "要求；需求", no: "供应；提供" },
     { w: "depend", ok: "依靠；取决于", no: "独立；自主" }
   ];
-  var QUIZ_BANK_URL = "https://phphamvanbhdxvwbmfag.supabase.co/storage/v1/object/public/checkin-photos/words/wordbank-5000-v8.json";
+  var QUIZ_BANK_URL = "https://phphamvanbhdxvwbmfag.supabase.co/storage/v1/object/public/checkin-photos/words/wordbank-5000-v10.json";
   var QUIZ_LS_KEY = "duo_study_quiz_v1";
   var quizBank = null, quizBankLoading = false, quizBankTotal = 0;
   var quizMastered = {}, quizWrongListData = [];
@@ -3941,7 +3949,7 @@
     quizWrongCardEntry = entry;
     /* 词库还没加载完就先把卡弹出来，同时去加载；加载好后 quizSetBank 会把音标和全部意思补进这张卡 */
     if(!quizBank) quizEnsureBank();
-    var item = quizFindInBank(entry.w) || { word: entry.w, meaning: entry.m, alternates: [], phonetic_uk: "", phonetic_us: "" };
+    var item = quizFindInBank(entry.w) || { word: entry.w, meaning: entry.m, alternates: [], phonetic_uk: "", phonetic_us: "", example_en: "", example_zh: "" };
     quizWrongCardWordText = item.word;
     quizWrongCardTrigger = trigger || null;
     var wEl = $("quizWrongCardWord");
@@ -3951,6 +3959,7 @@
     quizSetPhon($("quizWrongCardUk"), "英", (typeof item.phonetic_uk === "string") ? item.phonetic_uk : "");
     quizSetPhon($("quizWrongCardSay"), "美", (typeof item.phonetic_us === "string") ? item.phonetic_us : "");
     quizRenderMeanings($("quizWrongCardMeanings"), item);
+    quizRenderExample($("quizWrongCardExample"), item);
     /* 每次弹出换一张随机 CORTIS 照片底图；词库加载完补全内容时卡还开着，不重换 */
     if(wasHidden) quizCardBgShuffle($("quizWrongCard"));
     backdrop.classList.remove("hidden");
@@ -4050,7 +4059,10 @@
           /* 词库带英式/美式音标（不带斜杠，可能为空）：原样留着，单词卡里显示时再补斜杠 */
           var puk = (typeof it.phonetic_uk === "string") ? it.phonetic_uk.replace(/^\s+|\s+$/g, "") : "";
           var pus = (typeof it.phonetic_us === "string") ? it.phonetic_us.replace(/^\s+|\s+$/g, "") : "";
-          out.push({ word: it.word, meaning: it.meaning, meaning_pos: mPos, alternates: alts, alternates_pos: altsPos, phonetic_uk: puk, phonetic_us: pus });
+          /* v10 词库每个词带英文例句 + 中文翻译，单词卡意思下方显示 */
+          var exEn = (typeof it.example_en === "string") ? it.example_en.replace(/^\s+|\s+$/g, "") : "";
+          var exZh = (typeof it.example_zh === "string") ? it.example_zh.replace(/^\s+|\s+$/g, "") : "";
+          out.push({ word: it.word, meaning: it.meaning, meaning_pos: mPos, alternates: alts, alternates_pos: altsPos, phonetic_uk: puk, phonetic_us: pus, example_en: exEn, example_zh: exZh });
         }
       }
     }
@@ -4058,7 +4070,7 @@
   }
   function quizFallbackBank(){
     var out = [];
-    for(var i=0;i<QUIZ_WORDS.length;i++) out.push({ word: QUIZ_WORDS[i].w, meaning: QUIZ_WORDS[i].ok, meaning_pos: "", alternates: [], alternates_pos: [], phonetic_uk: "", phonetic_us: "" });
+    for(var i=0;i<QUIZ_WORDS.length;i++) out.push({ word: QUIZ_WORDS[i].w, meaning: QUIZ_WORDS[i].ok, meaning_pos: "", alternates: [], alternates_pos: [], phonetic_uk: "", phonetic_us: "", example_en: "", example_zh: "" });
     return out;
   }
   function quizSetBank(list){
@@ -4289,6 +4301,69 @@
       mBox.appendChild(row);
     }
   }
+  /* 例句框（两张单词卡共用，意思下方）：英文例句在上、中文翻译在下，
+     英文里的目标词加粗。例句里目标词常是变形（abandoned、weekdays、companies），
+     所以按常见词形变化（-s/-es/-ed/-ing、y 变 i、去 e、双写末字母等）一起匹配；
+     没例句（词库没加载完/兜底词库）时整个框藏起来，不留空框。 */
+  function quizExampleWordForms(word){
+    var w = String(word || "").toLowerCase(), forms = {}, stem;
+    if(!w) return forms;
+    [w, w + "s", w + "es", w + "ed", w + "d", w + "ing", w + "er", w + "est", w + "ly",
+     w + "n", w + "en", w + "den", w + "erly"].forEach(function(f){ forms[f] = true; });
+    if(w.length > 1 && w.charAt(w.length - 1) === "y" && "aeiou".indexOf(w.charAt(w.length - 2)) < 0){
+      stem = w.slice(0, -1);
+      [stem + "ies", stem + "ied", stem + "ier", stem + "iest", stem + "ily"].forEach(function(f){ forms[f] = true; });
+    }
+    if(w.charAt(w.length - 1) === "e"){
+      stem = w.slice(0, -1);
+      [stem + "ing", stem + "ed", stem + "er", stem + "est", stem + "en"].forEach(function(f){ forms[f] = true; });
+    }
+    if(w.slice(-2) === "ie") forms[w.slice(0, -2) + "ying"] = true;
+    if(w.length >= 3 && "aeiouwxy".indexOf(w.charAt(w.length - 1)) < 0 &&
+       "aeiou".indexOf(w.charAt(w.length - 2)) >= 0 && "aeiou".indexOf(w.charAt(w.length - 3)) < 0){
+      stem = w + w.charAt(w.length - 1);
+      [stem + "ed", stem + "ing", stem + "er", stem + "est"].forEach(function(f){ forms[f] = true; });
+    }
+    if(w.slice(-5) === "child") forms[w.slice(0, -5) + "children"] = true;
+    if(w.slice(-3) === "man") forms[w.slice(0, -3) + "men"] = true;
+    return forms;
+  }
+  function quizRenderExample(box, item){
+    if(!box || !item) return;
+    var en = (typeof item.example_en === "string") ? item.example_en : "";
+    var zh = (typeof item.example_zh === "string") ? item.example_zh : "";
+    box.innerHTML = "";
+    if(!en && !zh){ box.classList.add("hidden"); return; }
+    if(en){
+      var enEl = document.createElement("div");
+      enEl.className = "qc-ex-en";
+      var forms = quizExampleWordForms(item.word);
+      var re = /[A-Za-z]+(?:['’][A-Za-z]+)?/g, last = 0, m;
+      while((m = re.exec(en)) !== null){
+        if(m.index > last) enEl.appendChild(document.createTextNode(en.slice(last, m.index)));
+        var token = m[0], low = token.toLowerCase().replace(/’/g, "'");
+        var base = (low.slice(-2) === "'s") ? low.slice(0, -2) : low;
+        if(forms[low] || forms[base]){
+          var strong = document.createElement("strong");
+          strong.className = "qc-ex-word";
+          strong.textContent = token;
+          enEl.appendChild(strong);
+        } else {
+          enEl.appendChild(document.createTextNode(token));
+        }
+        last = m.index + token.length;
+      }
+      if(last < en.length) enEl.appendChild(document.createTextNode(en.slice(last)));
+      box.appendChild(enEl);
+    }
+    if(zh){
+      var zhEl = document.createElement("div");
+      zhEl.className = "qc-ex-zh";
+      zhEl.textContent = zh;
+      box.appendChild(zhEl);
+    }
+    box.classList.remove("hidden");
+  }
   function quizShowCard(item){
     var card = $("quizCard");
     if(!card || !item) return;
@@ -4300,6 +4375,7 @@
     quizSetPhon($("quizCardUk"), "英", (typeof item.phonetic_uk === "string") ? item.phonetic_uk : "");
     quizSetPhon($("quizCardSay"), "美", (typeof item.phonetic_us === "string") ? item.phonetic_us : "");
     quizRenderMeanings($("quizCardMeanings"), item);
+    quizRenderExample($("quizCardExample"), item);
     /* 每次翻面换一张随机 CORTIS 照片底图（翻面前的半秒正好让照片先加载） */
     quizCardBgShuffle(card);
     quizFlipToBack(item);
