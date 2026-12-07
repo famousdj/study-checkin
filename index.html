@@ -400,22 +400,17 @@
   .chibi-msg{font-size:13.5px;font-weight:700;color:var(--accent);margin-top:8px;line-height:1.55}
   .chibi-msg:empty{display:none}
   /* ---------- 我的形象：14 个 Q 版小人（透明图原样贴着显示，不裁圆、不带白框） ---------- */
-  .avatar-picker{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:4px}
-  .avatar-opt{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:6px 3px 7px;cursor:pointer;min-height:0;display:flex;flex-direction:column;align-items:center;gap:4px;-webkit-tap-highlight-color:transparent;font-family:inherit}
+  .avatar-picker{display:flex;gap:8px;margin-top:12px;overflow-x:auto;overflow-y:hidden;padding:2px 2px 6px;-webkit-overflow-scrolling:touch;scrollbar-width:none;-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 16px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 16px),transparent)}
+  .avatar-picker::-webkit-scrollbar{display:none}
+  .avatar-opt{flex:0 0 calc((100% - 24px)/3.6);background:var(--card);border:2px solid var(--line);border-radius:14px;padding:6px 3px 7px;cursor:pointer;min-height:0;display:flex;flex-direction:column;align-items:center;gap:4px;-webkit-tap-highlight-color:transparent;font-family:inherit}
   .avatar-opt img{width:100%;aspect-ratio:3/4.1;object-fit:contain;background:transparent;display:block}
   .avatar-opt span{font-size:11px;font-weight:700;color:var(--muted);line-height:1.2;text-align:center}
   .avatar-opt.sel{border-color:var(--cortis-green);background:var(--accent-soft);box-shadow:0 0 0 2px var(--ring)}
   .avatar-opt.sel span{color:var(--accent)}
   .avatar-opt:active{transform:scale(.96)}
-  /* ---------- 我的形象：折叠态（当前形象大图 + 名字 + 换形象按钮） ---------- */
+  /* ---------- 我的形象：当前形象大图 + 名字 + 选形象按钮，下面一条横向滑动条 ---------- */
   .avatar-summary{background:var(--accent-soft);border:2px solid var(--line);border-radius:16px;padding:12px 14px;margin-top:4px}
   .avatar-summary-main{display:flex;align-items:center;gap:14px}
-  .avatar-mini-row{display:flex;gap:8px;margin-top:12px}
-  .avatar-mini{flex:1;min-width:0;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:5px 2px 6px;display:flex;flex-direction:column;align-items:center;gap:3px}
-  .avatar-mini img{width:100%;aspect-ratio:3/4.1;object-fit:contain;background:transparent;display:block}
-  .avatar-mini span{font-size:10.5px;font-weight:700;color:var(--muted);line-height:1.15;text-align:center}
-  .avatar-mini.sel{border-color:var(--cortis-green);box-shadow:0 0 0 2px var(--ring)}
-  .avatar-mini.sel span{color:var(--accent)}
   .avatar-summary-img{height:96px;width:auto;max-width:84px;object-fit:contain;display:block;flex:none;filter:drop-shadow(0 4px 5px rgba(28,25,23,.18))}
   .avatar-summary-none{width:64px;height:96px;flex:none;display:flex;align-items:center;justify-content:center;border:2px dashed var(--line);border-radius:12px;color:var(--muted);font-size:12px;font-weight:700;text-align:center;line-height:1.4}
   .avatar-summary-info{flex:1;min-width:0}
@@ -423,10 +418,6 @@
   .avatar-summary-name{font-size:19px;font-weight:900;color:var(--ink);margin-top:2px;line-height:1.25}
   .avatar-change-btn{flex:none;border:none;background:var(--accent);color:#fff;font-family:inherit;font-size:14px;font-weight:800;border-radius:999px;padding:10px 18px;cursor:pointer;min-height:44px;-webkit-tap-highlight-color:transparent}
   .avatar-change-btn:active{transform:scale(.96)}
-  .avatar-expand-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 8px}
-  .avatar-expand-title{font-size:13px;font-weight:700;color:var(--muted)}
-  .avatar-collapse-btn{flex:none;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-family:inherit;font-size:13px;font-weight:800;border-radius:999px;padding:7px 16px;cursor:pointer;min-height:36px;-webkit-tap-highlight-color:transparent}
-  .avatar-collapse-btn:active{transform:scale(.96)}
   .person-avatar-img{height:50px;width:auto;max-width:56px;object-fit:contain;display:block;flex:none;filter:drop-shadow(0 3px 4px rgba(28,25,23,.18))}
   .pair-status .person-avatar-img{height:46px}
   .entry-avatar-img{height:32px;width:auto;max-width:36px;object-fit:contain;vertical-align:-9px}
@@ -1055,7 +1046,7 @@
     <span class="step-tag">我的形象</span>
     <h2>选你的形象</h2>
     <p class="hint">这 14 个小人里挑一个当你的形象，点一个选中，再点下面的保存。选好后它会出现在你的昵称旁边、配对状态和你的打卡记录旁边，对方也能看到；你和对方选一样的也没关系。</p>
-    <!-- 折叠态：当前形象（大图＋名字）＋一排 4 个小人（当前高亮）＋换形象按钮 -->
+    <!-- 当前形象（大图＋名字＋选形象按钮）＋下方一条横向滑动条：14 个小人排成一行，手指左右滑浏览，点一个选中再点保存 -->
     <div class="avatar-summary" id="avatarSummary">
       <div class="avatar-summary-main">
         <img class="avatar-summary-img hidden" id="avatarSummaryImg" alt="当前形象" />
@@ -1066,21 +1057,13 @@
         </div>
         <button class="avatar-change-btn" id="avatarChangeBtn" type="button">换形象</button>
       </div>
-      <div class="avatar-mini-row" id="avatarMiniRow"></div>
-    </div>
-    <!-- 展开态：14 个小人网格，顶部可收起 -->
-    <div class="avatar-expand hidden" id="avatarExpand">
-      <div class="avatar-expand-top">
-        <span class="avatar-expand-title">点一个小人选中，再点保存</span>
-        <button class="avatar-collapse-btn" id="avatarCollapseBtn" type="button">收起</button>
-      </div>
       <div class="avatar-picker" id="avatarPicker"></div>
-      <div class="chibi-current" id="avatarCurrent"></div>
-      <div class="field-err" id="avatarErr"></div>
-      <div class="chibi-msg" id="avatarMsg"></div>
-      <div style="height:10px"></div>
-      <button class="btn btn-primary" id="saveAvatarBtn" type="button">保存我的形象</button>
     </div>
+    <div class="chibi-current" id="avatarCurrent"></div>
+    <div class="field-err" id="avatarErr"></div>
+    <div class="chibi-msg" id="avatarMsg"></div>
+    <div style="height:10px"></div>
+    <button class="btn btn-primary" id="saveAvatarBtn" type="button">保存我的形象</button>
   </section>
 
   <!-- 第二步：配对 -->
@@ -1225,7 +1208,7 @@
   var myAvatar = null;        // 我在云端存的形象（study_user.avatar）
   var partnerAvatar = null;   // 对方在云端存的形象
   var selectedAvatar = null;  // 形象选择器里当前点选的（还没保存）
-  var avatarPickerOpen = false; // 形象选择器是否展开（默认收起，只显示当前形象）
+  var avatarStripPlaced = false; // 形象滑动条是否已定位到当前形象（首次可见时定位一次）
   var avatarTouched = false;  // 用户手动点过形象选择器后，刷新不覆盖他的选择
   var avatarReadFailed = false;
   var myChibi = null;        // 我在云端存的形象（study_user.chibi）
@@ -2510,11 +2493,8 @@
     setAvatarImg("partnerPairAvatarImg", "partnerAvatar", pa, "对方的形象");
     setAvatarImg("partnerAvatarImg2", "partnerAvatar2", pa, "对方的形象");
   }
-  // 折叠/展开形象选择器：收起时只显示当前形象大图＋名字＋换形象按钮，展开时显示 14 个小人网格
+  // 形象选择器不折叠：顶部显示当前形象大图＋名字＋选形象按钮，下面 14 个小人排成一行横向滑动条
   function renderAvatarFold(){
-    var sum = $("avatarSummary"), exp = $("avatarExpand");
-    if(sum) sum.classList.toggle("hidden", avatarPickerOpen);
-    if(exp) exp.classList.toggle("hidden", !avatarPickerOpen);
     var img = $("avatarSummaryImg"), none = $("avatarSummaryNone"), name = $("avatarSummaryName"), btn = $("avatarChangeBtn");
     if(img){
       if(myAvatar){ img.src = avatarUrl(myAvatar); img.alt = (AVATAR_NAMES[myAvatar] || myAvatar) + " Q 版形象"; }
@@ -2523,19 +2503,14 @@
     if(none) none.classList.toggle("hidden", !!myAvatar);
     if(name) name.textContent = myAvatar ? (AVATAR_NAMES[myAvatar] || myAvatar) : "还没选形象";
     if(btn) btn.textContent = myAvatar ? "换形象" : "选形象";
-    // 折叠态小排：固定显示 4 个小人，当前用的高亮；当前不在前 4 个时，把它放到最前面、再按原顺序补 3 个
-    var row = $("avatarMiniRow");
-    if(row){
-      var list;
-      if(myAvatar && AVATAR_FILES.indexOf(myAvatar) >= 4){
-        list = [myAvatar].concat(AVATAR_FILES.filter(function(f){ return f !== myAvatar; }).slice(0, 3));
-      } else {
-        list = AVATAR_FILES.slice(0, 4);
-      }
-      row.innerHTML = list.map(function(f){
-        return '<div class="avatar-mini' + (f === myAvatar ? " sel" : "") + '"><img src="' + avatarUrl(f) + '" alt="' + (AVATAR_NAMES[f] || f) + '" loading="lazy" onerror="this.style.visibility=\'hidden\'" /><span>' + (AVATAR_NAMES[f] || f) + '</span></div>';
-      }).join("");
-    }
+  }
+  // 把滑动条滑到某个小人那里（选形象按钮、首次渲染定位用）
+  function scrollAvatarStripTo(file, smooth){
+    var box = $("avatarPicker"); if(!box || !file) return;
+    var el = box.querySelector('[data-avatar="' + file + '"]'); if(!el) return;
+    var left = el.getBoundingClientRect().left - box.getBoundingClientRect().left + box.scrollLeft - 2;
+    if(smooth && box.scrollTo){ box.scrollTo({ left: Math.max(0, left), behavior: "smooth" }); }
+    else { box.scrollLeft = Math.max(0, left); }
   }
   function renderAvatarPicker(){
     renderAvatarFold();
@@ -2549,6 +2524,11 @@
       var opts = box.querySelectorAll("[data-avatar]");
       for(var i=0;i<opts.length;i++){
         opts[i].classList.toggle("sel", opts[i].getAttribute("data-avatar")===selectedAvatar);
+      }
+      // 滑动条第一次真正可见时，定位到当前形象那里，省得从头滑
+      if(!avatarStripPlaced && box.clientWidth > 0){
+        avatarStripPlaced = true;
+        scrollAvatarStripTo(selectedAvatar || myAvatar, false);
       }
     }
     var cur = $("avatarCurrent");
@@ -2577,11 +2557,11 @@
       myAvatar = validAvatar(r.data && r.data.avatar) || selectedAvatar;
       selectedAvatar = myAvatar;
       avatarTouched = false;
-      avatarPickerOpen = false; // 保存成功后自动收起选择器
       avatarReadFailed = false;
       if(msg) msg.textContent = "形象已保存";
       toast("形象已保存");
       renderAvatarPicker();
+      scrollAvatarStripTo(myAvatar, true);
       renderAvatarDisplays();
       renderChibis();
       renderHistory();
@@ -3494,13 +3474,8 @@
   $("saveAvatarBtn").addEventListener("click", saveAvatar);
   $("avatarChangeBtn").addEventListener("click", function(e){
     if(e) e.stopPropagation();
-    avatarPickerOpen = true;
-    renderAvatarFold();
-  });
-  $("avatarCollapseBtn").addEventListener("click", function(e){
-    if(e) e.stopPropagation();
-    avatarPickerOpen = false;
-    renderAvatarFold();
+    // 选择器不再折叠：点这个按钮就把滑动条滑到当前（或已点选）的形象那里
+    scrollAvatarStripTo(selectedAvatar || myAvatar, true);
   });
   $("myChibiBtn").addEventListener("click", function(e){ pokeChibi("me", e); });
   $("partnerChibiBtn").addEventListener("click", function(e){ pokeChibi("partner", e); });
@@ -3609,7 +3584,7 @@
     { w: "demand", ok: "要求；需求", no: "供应；提供" },
     { w: "depend", ok: "依靠；取决于", no: "独立；自主" }
   ];
-  var QUIZ_BANK_URL = "https://phphamvanbhdxvwbmfag.supabase.co/storage/v1/object/public/checkin-photos/words/wordbank-4500-v5.json";
+  var QUIZ_BANK_URL = "https://phphamvanbhdxvwbmfag.supabase.co/storage/v1/object/public/checkin-photos/words/wordbank-4500-v6.json";
   var QUIZ_LS_KEY = "duo_study_quiz_v1";
   var quizBank = null, quizBankLoading = false, quizBankTotal = 0;
   var quizMastered = {}, quizWrongListData = [];
@@ -4388,7 +4363,7 @@
     clearAllLocal();
     me={id:null,name:""}; pair=null; partner={id:null,name:"学习搭子"};
     myCheckins=[]; partnerCheckins=[]; myChibi=null; partnerChibi=null; selectedChibi=null; chibiTouched=false;
-    myAvatar=null; partnerAvatar=null; selectedAvatar=null; avatarTouched=false; avatarPickerOpen=false;
+    myAvatar=null; partnerAvatar=null; selectedAvatar=null; avatarTouched=false; avatarStripPlaced=false;
     $("nameInput").value="";
     toast("本机身份已清除");
     render();
