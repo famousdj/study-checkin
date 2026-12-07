@@ -1085,7 +1085,7 @@
     <div class="music-panel-title">CORTIS 歌单</div>
     <button type="button" class="music-close" id="musicCloseBtn" aria-label="收起歌单">✕</button>
   </div>
-  <p class="hint" style="margin:0 0 8px">点一首就放整首，播完自动下一首，十八首循环。收起目录，音乐不会停。</p>
+  <p class="hint" id="musicHint" style="margin:0 0 8px">点一首就放整首，播完自动下一首，十八首循环。收起目录，音乐不会停。</p>
   <div class="music-now" id="musicNow">还没在放歌，点下面任意一首开始听</div>
   <audio class="music-audio" id="musicAudio" controls preload="none"></audio>
   <div class="btn-row music-ctrl">
@@ -3952,6 +3952,20 @@
     { title: "Savage · aespa", file: "aespa-Savage.m4a" },
     { title: "Supernova · aespa", file: "aespa-Supernova.m4a" }
   ];
+  /* 歌单首数文案：按 MUSIC_TRACKS 的实际长度算，数字转中文（加歌减歌自动跟着变） */
+  function cnNum(n){
+    var digits = ["零","一","二","三","四","五","六","七","八","九"];
+    if(n < 10) return digits[n];
+    if(n === 10) return "十";
+    if(n < 20) return "十" + digits[n - 10];
+    if(n < 100){
+      var tens = Math.floor(n / 10), ones = n % 10;
+      return digits[tens] + "十" + (ones ? digits[ones] : "");
+    }
+    return String(n);
+  }
+  var musicHint = $("musicHint");
+  if(musicHint) musicHint.textContent = "点一首就放整首，播完自动下一首，" + cnNum(MUSIC_TRACKS.length) + "首循环。收起目录，音乐不会停。";
   var musicAudio = $("musicAudio");
   var musicIdx = -1;
   function renderMusicList(){
