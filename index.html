@@ -584,6 +584,18 @@
   .quiz-wrong-item .qwi-m{color:var(--muted);font-weight:700;text-align:right}
   .quiz-wrong-empty{font-size:13px;color:var(--muted);font-weight:700;padding:2px}
   #quizWrongBtn:disabled{opacity:.45;cursor:default}
+  /* 答完后亮出的整张单词卡：单词 + 英/美音标 + 全部意思 + 发音按钮 */
+  .quiz-card{margin-top:14px;background:var(--card);border:2px solid var(--cortis-green);border-radius:18px;padding:16px 14px 14px;text-align:left;box-shadow:var(--shadow)}
+  .quiz-card .qc-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .quiz-card .qc-word{font-size:24px;font-weight:900;letter-spacing:.4px;line-height:1.2;word-break:break-word}
+  .qc-say{flex:none;background:var(--accent-soft);color:var(--accent);border:1.5px solid var(--cortis-green);border-radius:999px;padding:7px 14px;font-size:14px;font-weight:800;font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s}
+  .qc-say:active{transform:scale(.95)}
+  .qc-phon{font-size:14.5px;color:var(--muted);font-weight:700;margin-top:6px}
+  .qc-phon b{color:var(--ink);font-weight:800;margin-right:7px}
+  .qc-meanings{margin-top:11px;display:flex;flex-direction:column;gap:5px}
+  .qc-meaning{font-size:15.5px;font-weight:700;line-height:1.45}
+  .qc-meaning.main{font-weight:900}
+  .qc-audio-tip{margin-top:10px;font-size:13.5px;font-weight:800;color:var(--accent)}
   /* ---------- 充电页：CORTIS 歌单 ---------- */
   .music-now{font-size:14.5px;font-weight:800;margin:2px 0 10px}
   .music-audio{width:100%;display:block}
@@ -927,6 +939,16 @@
         <button type="button" class="quiz-opt" id="quizOptD"></button>
       </div>
       <div class="quiz-fb" id="quizFb" aria-live="polite"></div>
+      <div class="quiz-card hidden" id="quizCard">
+        <div class="qc-top">
+          <span class="qc-word" id="quizCardWord"></span>
+          <button type="button" class="qc-say" id="quizCardSay">🔊 发音</button>
+        </div>
+        <div class="qc-phon hidden" id="quizCardUk"></div>
+        <div class="qc-phon hidden" id="quizCardUs"></div>
+        <div class="qc-meanings" id="quizCardMeanings"></div>
+        <div class="qc-audio-tip hidden" id="quizCardAudioTip">读音生成中，稍后再试试～</div>
+      </div>
       <button class="btn btn-primary hidden" id="quizNextBtn" type="button">下一题 →</button>
       <div class="energy-sub">📕 错题本<span id="quizWrongCount"></span></div>
       <div class="quiz-wrong-list" id="quizWrongList"></div>
@@ -3485,7 +3507,8 @@
     { w: "demand", ok: "要求；需求", no: "供应；提供" },
     { w: "depend", ok: "依靠；取决于", no: "独立；自主" }
   ];
-  var QUIZ_BANK_URL = "https://phphamvanbhdxvwbmfag.supabase.co/storage/v1/object/public/checkin-photos/words/wordbank-4500-v3.json";
+  var QUIZ_BANK_URL = "https://phphamvanbhdxvwbmfag.supabase.co/storage/v1/object/public/checkin-photos/words/wordbank-4500-v4.json";
+  var QUIZ_AUDIO_BASE = "https://phphamvanbhdxvwbmfag.supabase.co/storage/v1/object/public/checkin-photos/words/audio/abby/";
   var QUIZ_LS_KEY = "duo_study_quiz_v1";
   var quizBank = null, quizBankLoading = false, quizBankTotal = 0;
   var quizMastered = {}, quizWrongListData = [];
@@ -3498,6 +3521,23 @@
   /* 云端同步状态：quizStateUid 是这份进度归属的云端用户 id（换人用同一台手机时不串账）；
      quizCloudLoadedFor 记录已经为哪个 id 拉过云端，避免重复拉取。 */
   var quizStateUid = null, quizCloudLoadedFor = null, quizCloudBusy = false, quizCloudTimer = null;
+  /* ---------- 新版（v4 词库）一次性清零 ----------
+     第一次打开新版时，把旧的单词进度（本机 + 云端）清零一次、重新开始，之后不再清，也没有手动重开按钮。
+     本机用 localStorage 标记记住“清过了”；进度快照里带 bankVer 标记，云端文件没有这个标记的
+     一律是旧进度：绝不合并进来，直接被清零后的新进度覆盖。 */
+  var QUIZ_BANK_VER = "v4";
+  var QUIZ_RESET_KEY = "duo_study_quiz_reset_v4";
+  var quizResetPending = false;
+  try{ quizResetPending = localStorage.getItem(QUIZ_RESET_KEY) !== "1"; }catch(e){ quizResetPending = false; }
+  function quizApplyV4Reset(){
+    if(!quizResetPending) return;
+    quizResetPending = false;
+    quizTotal = 0; quizRight = 0; quizStreak = 0;
+    quizMastered = {}; quizWrongListData = [];
+    try{ localStorage.setItem(QUIZ_RESET_KEY, "1"); }catch(e){}
+    try{ localStorage.removeItem(QUIZ_LS_KEY); }catch(e){}
+    quizSaveState();
+  }
 
   function quizLoadState(){
     try{
@@ -3521,6 +3561,7 @@
   }
   function quizStateSnapshot(){
     return {
+      bankVer: QUIZ_BANK_VER,
       uid: (quizStateUid != null ? quizStateUid : (typeof me !== "undefined" && me && me.id != null ? me.id : null)),
       total: quizTotal,
       right: quizRight,
@@ -3601,8 +3642,14 @@
     }).then(function(data){
       quizCloudBusy = false;
       quizCloudLoadedFor = uid;
-      quizMergeCloud(data);
-      quizAfterCloudMerge();
+      if(data && data.bankVer === QUIZ_BANK_VER){
+        /* 云端已是新版进度：正常合并 */
+        quizMergeCloud(data);
+        quizAfterCloudMerge();
+      } else {
+        /* 云端还是旧版进度（没有新版标记）：不清回来，直接用本机（已清零/新）进度覆盖它 */
+        quizCloudSaveNow();
+      }
     }).catch(function(){
       /* 云端还没有这份进度（第一次同步）：把本机进度推上去 */
       quizCloudBusy = false;
@@ -3679,6 +3726,7 @@
     var wordEl = $("quizWord"), fb = $("quizFb"), next = $("quizNextBtn");
     quizCurItem = null;
     quizLocked = true;
+    quizHideCard();
     var loadTip = document.querySelector(".quiz-word .qw-tip");
     if(loadTip) loadTip.textContent = "这个单词是什么意思？";
     if(wordEl) wordEl.textContent = "词库加载中…";
@@ -3704,7 +3752,10 @@
               if(typeof a === "string" && a && !seen[a]){ seen[a] = true; alts.push(a); }
             }
           }
-          out.push({ word: it.word, meaning: it.meaning, alternates: alts });
+          /* v4 词库带英式/美式音标（不带斜杠，可能为空）：原样留着，单词卡里显示时再补斜杠 */
+          var puk = (typeof it.phonetic_uk === "string") ? it.phonetic_uk.replace(/^\s+|\s+$/g, "") : "";
+          var pus = (typeof it.phonetic_us === "string") ? it.phonetic_us.replace(/^\s+|\s+$/g, "") : "";
+          out.push({ word: it.word, meaning: it.meaning, alternates: alts, phonetic_uk: puk, phonetic_us: pus });
         }
       }
     }
@@ -3712,7 +3763,7 @@
   }
   function quizFallbackBank(){
     var out = [];
-    for(var i=0;i<QUIZ_WORDS.length;i++) out.push({ word: QUIZ_WORDS[i].w, meaning: QUIZ_WORDS[i].ok });
+    for(var i=0;i<QUIZ_WORDS.length;i++) out.push({ word: QUIZ_WORDS[i].w, meaning: QUIZ_WORDS[i].ok, alternates: [], phonetic_uk: "", phonetic_us: "" });
     return out;
   }
   function quizSetBank(list){
@@ -3779,6 +3830,7 @@
     var wordEl = $("quizWord"), fb = $("quizFb"), next = $("quizNextBtn");
     var opts = quizOptEls();
     if(!wordEl || !opts[0] || !opts[1] || !opts[2] || !opts[3]) return;
+    quizHideCard();
     if(!quizBank){ quizShowLoading(); return; }
     if(quizWrongMode && !quizWrongListData.length){
       quizWrongMode = false;
@@ -3848,6 +3900,68 @@
     if(next) next.classList.add("hidden");
     quizRenderScore();
   }
+  /* ---------- 单词卡（答完亮出：音标 + 全部意思 + 发音） ---------- */
+  function quizHideCard(){
+    var card = $("quizCard");
+    if(card) card.classList.add("hidden");
+  }
+  function quizSetPhon(el, label, phon){
+    if(!el) return;
+    el.innerHTML = "";
+    if(!phon){ el.classList.add("hidden"); return; }
+    el.classList.remove("hidden");
+    var b = document.createElement("b");
+    b.textContent = label;
+    el.appendChild(b);
+    el.appendChild(document.createTextNode("/" + phon + "/"));
+  }
+  function quizShowCard(item){
+    var card = $("quizCard");
+    if(!card || !item) return;
+    var wEl = $("quizCardWord");
+    if(wEl) wEl.textContent = item.word;
+    /* 音标为空的那一行不显示 */
+    quizSetPhon($("quizCardUk"), "英式", (typeof item.phonetic_uk === "string") ? item.phonetic_uk : "");
+    quizSetPhon($("quizCardUs"), "美式", (typeof item.phonetic_us === "string") ? item.phonetic_us : "");
+    var mBox = $("quizCardMeanings");
+    if(mBox){
+      mBox.innerHTML = "";
+      var all = [item.meaning].concat(item.alternates || []);
+      for(var i=0;i<all.length;i++){
+        var row = document.createElement("div");
+        row.className = "qc-meaning" + (i === 0 ? " main" : "");
+        row.textContent = (i + 1) + ". " + all[i];
+        mBox.appendChild(row);
+      }
+    }
+    var tip = $("quizCardAudioTip");
+    if(tip) tip.classList.add("hidden");
+    card.classList.remove("hidden");
+  }
+  /* 发音：音频按 单词小写 拼地址；音频还在后台一批批生成，没生成好的词点了就提示“读音生成中”，不报错。 */
+  var quizCardAudio = null;
+  function quizAudioPending(){
+    var tip = $("quizCardAudioTip");
+    if(tip) tip.classList.remove("hidden");
+  }
+  function quizPlayWord(){
+    if(!quizCurItem) return;
+    var tip = $("quizCardAudioTip");
+    if(tip) tip.classList.add("hidden");
+    if(!quizCardAudio){
+      quizCardAudio = new Audio();
+      quizCardAudio.addEventListener("error", function(){ quizAudioPending(); });
+      quizCardAudio.addEventListener("playing", function(){ var t = $("quizCardAudioTip"); if(t) t.classList.add("hidden"); });
+    }
+    try{ quizCardAudio.pause(); }catch(e){}
+    quizCardAudio.src = QUIZ_AUDIO_BASE + encodeURIComponent(String(quizCurItem.word).toLowerCase()) + ".mp3";
+    var p = null;
+    try{ p = quizCardAudio.play(); }catch(e){ quizAudioPending(); return; }
+    if(p && p.catch) p.catch(function(err){
+      if(err && err.name === "AbortError") return;
+      quizAudioPending();
+    });
+  }
   function quizAnswer(side){
     if(quizLocked || !quizCurItem) return;
     var fb = $("quizFb"), next = $("quizNextBtn");
@@ -3907,6 +4021,8 @@
     renderBadges();
     quizRenderWrongBook();
     for(var x=0;x<opts.length;x++) opts[x].disabled = true;
+    /* 答对答错都亮出整张单词卡，看完点「下一题」才继续（不自动跳） */
+    quizShowCard(item);
     if(next) next.classList.remove("hidden");
     quizRenderScore();
   }
@@ -3919,12 +4035,15 @@
     }
   })();
   if(quizNextEl) quizNextEl.addEventListener("click", function(){ quizNew(); });
+  var quizSayEl = $("quizCardSay");
+  if(quizSayEl) quizSayEl.addEventListener("click", quizPlayWord);
   if(quizWrongBtnEl) quizWrongBtnEl.addEventListener("click", function(){
     if(!quizBank){ quizEnsureBank(); return; }
     if(quizWrongMode){ quizWrongMode = false; quizRenderWrongBook(); quizNew(); }
     else if(quizWrongListData.length){ quizWrongMode = true; quizRenderWrongBook(); quizNew(); }
   });
   quizLoadState();
+  quizApplyV4Reset();
   quizRenderWrongBook();
   quizShowLoading();
   quizCloudLoad();
