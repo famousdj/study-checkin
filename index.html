@@ -1065,6 +1065,19 @@
     <div class="field-err" id="nameErr"></div>
     <div style="height:14px"></div>
     <button class="btn btn-primary" id="saveNameBtn" type="button">保存昵称，开始配对</button>
+    <div class="divider">或者</div>
+    <button class="btn btn-ghost" id="restoreToggleBtn" type="button">我在另一台手机上用过，恢复我的身份</button>
+    <div class="hidden" id="restoreBox" style="margin-top:14px">
+      <p class="hint">填你在另一台手机上用的昵称和你们的配对邀请码，这台手机就会变回原来的身份，打卡、计划、出题和单词进度都会同步过来，配对也不用重新做。</p>
+      <label class="flabel" for="restoreNameInput">我原来的昵称</label>
+      <input type="text" id="restoreNameInput" placeholder="比如：迪迦" maxlength="12" autocomplete="off" />
+      <div style="height:12px"></div>
+      <label class="flabel" for="restoreCodeInput">配对邀请码</label>
+      <input type="text" class="code-input" id="restoreCodeInput" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="000000" />
+      <div class="field-err" id="restoreErr"></div>
+      <div style="height:12px"></div>
+      <button class="btn btn-primary" id="restoreBtn" type="button">恢复我的身份</button>
+    </div>
   </section>
 
   <!-- 已有昵称时的小条 -->
@@ -1785,6 +1798,44 @@
       await refreshAll(false);
     }catch(e){ showErr("joinErr","加入失败："+errText(e)); }
     finally{ btn.disabled=false; btn.textContent="输入邀请码加入"; }
+  }
+
+  /* 多手机同步身份：在另一台手机上用过的人，填原来的昵称 + 配对邀请码，
+     按邀请码查到那对配对，再在配对的两个人里按昵称找到本人，
+     只认领已有的用户 ID 存进本机，不新建 study_user、不新建配对。
+     之后云端按这个 ID 存的打卡、计划、出题、单词进度就都同步过来了。 */
+  async function restoreIdentity(){
+    var name = $("restoreNameInput").value.trim();
+    var code = $("restoreCodeInput").value.trim();
+    var notFound = "没找到，检查一下邀请码和昵称是不是打错了";
+    if(!name || !/^\d{6}$/.test(code)){ showErr("restoreErr", notFound); return; }
+    showErr("restoreErr","");
+    if(clientDown("restoreErr")) return;
+    var btn=$("restoreBtn"); btn.disabled=true; btn.textContent="正在恢复…";
+    try{
+      var q = await sb.from("study_pair").select("*").eq("invite_code", code).maybeSingle();
+      if(q.error) throw q.error;
+      if(!q.data){ showErr("restoreErr", notFound); return; }
+      var p = q.data;
+      var ids = [p.user_a, p.user_b].filter(function(id){ return id!=null; });
+      var matches = [];
+      for(var i=0;i<ids.length;i++){
+        var uname = await fetchUserName(ids[i]);
+        if(uname!=null && String(uname).trim()===name) matches.push({ id:ids[i], name:uname });
+      }
+      if(matches.length!==1){ showErr("restoreErr", notFound); return; }
+      me.id = matches[0].id; me.name = matches[0].name;
+      pair = p;
+      saveLocal();
+      toast("身份恢复好了，欢迎回来，"+me.name);
+      await refreshAll(false);
+      if(pairedReady()){
+        setTab("checkin", false);
+        try{ window.scrollTo(0, 0); }catch(e){}
+      }
+    }catch(e){
+      showErr("restoreErr","恢复失败："+errText(e)+"，请检查网络后重试。");
+    }finally{ btn.disabled=false; btn.textContent="恢复我的身份"; }
   }
 
   async function submitCheckin(){
@@ -3489,6 +3540,17 @@
   $("refreshBtn").addEventListener("click", function(){ refreshAll(true); });
   $("saveNameBtn").addEventListener("click", saveName);
   $("nameInput").addEventListener("keydown", function(e){ if(e.key==="Enter") saveName(); });
+  $("restoreToggleBtn").addEventListener("click", function(){
+    var box=$("restoreBox"); box.classList.toggle("hidden");
+    if(!box.classList.contains("hidden")){
+      if(!$("restoreNameInput").value.trim() && $("nameInput").value.trim()) $("restoreNameInput").value = $("nameInput").value.trim();
+      $("restoreNameInput").focus();
+    }
+  });
+  $("restoreBtn").addEventListener("click", restoreIdentity);
+  $("restoreNameInput").addEventListener("keydown", function(e){ if(e.key==="Enter") restoreIdentity(); });
+  $("restoreCodeInput").addEventListener("keydown", function(e){ if(e.key==="Enter") restoreIdentity(); });
+  $("restoreCodeInput").addEventListener("input", function(){ this.value=this.value.replace(/[^\d]/g,"").slice(0,6); });
   $("changeNameBtn").addEventListener("click", function(){
     var box=$("editNameBox"); box.classList.toggle("hidden");
     if(!box.classList.contains("hidden")) $("editNameInput").value = me.name||"";
