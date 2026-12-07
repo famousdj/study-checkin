@@ -2782,16 +2782,35 @@
     var back = $("energyBackBtn");
     if(back) back.classList.toggle("hidden", !energyChar);
   }
-  /* 舞台底图：10 张 CORTIS 真人照片（云端 energy-bg/bg1~bg10.jpg），每次进入充电页随机换一张（不与上一张重复）；照片层自带模糊+压暗，角色和气泡浮在上面保持清晰 */
-  var ENERGY_BG_BASE = "https://phphamvanbhdxvwbmfag.supabase.co/storage/v1/object/public/checkin-photos/energy-bg/bg";
+  /* 舞台底图：和单词卡同一套 200 张 CORTIS 照片（云端 words/wordcard-bg-s/，复用下面单词卡的
+     QUIZ_CARD_BG_BASE / QUIZ_CARD_BG_FILES 列表），每次进入充电页随机换一张（不与上一张重复）；
+     照片层自带模糊+压暗（.energy-bg 的 blur(5px) brightness(.88)），角色和气泡浮在上面保持清晰。
+     照片加载好才换上；加载失败就撤掉底图，露出舞台原来的柔和底色，不白屏。 */
   var lastEnergyBg = -1;
   function pickEnergyBg(){
     var el = $("energyBg");
     if(!el) return;
-    var i = Math.floor(Math.random()*10);
-    if(i === lastEnergyBg) i = (i + 1 + Math.floor(Math.random()*9)) % 10;
+    if(typeof QUIZ_CARD_BG_FILES === "undefined" || typeof QUIZ_CARD_BG_BASE === "undefined" || !QUIZ_CARD_BG_FILES.length){
+      el.style.backgroundImage = "";
+      return;
+    }
+    var n = QUIZ_CARD_BG_FILES.length;
+    var i = Math.floor(Math.random()*n);
+    if(i === lastEnergyBg) i = (i + 1 + Math.floor(Math.random()*(n - 1))) % n;
     lastEnergyBg = i;
-    el.style.backgroundImage = "url(\"" + ENERGY_BG_BASE + (i + 1) + ".jpg\")";
+    var url = QUIZ_CARD_BG_BASE + QUIZ_CARD_BG_FILES[i];
+    var token = (el._energyBgToken || 0) + 1;
+    el._energyBgToken = token;
+    var img = new Image();
+    img.onload = function(){
+      if(el._energyBgToken !== token) return; /* 已换了下一张，旧照片不许盖回来 */
+      el.style.backgroundImage = "url(\"" + url + "\")";
+    };
+    img.onerror = function(){
+      if(el._energyBgToken !== token) return;
+      el.style.backgroundImage = ""; /* 加载失败：回退舞台原来的柔和底色 */
+    };
+    img.src = url;
   }
   function setEnergyExpr(expr){
     var img = $("energyHeroImg");
