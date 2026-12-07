@@ -628,8 +628,18 @@
   /* 点错题本里的单词：弹出和答题背面一模一样的整张单词卡，关掉回到错题本 */
   .quiz-wrong-card-backdrop{position:fixed;inset:0;z-index:70;background:rgba(20,16,12,.45);display:flex;align-items:center;justify-content:center;padding:20px 16px calc(20px + env(safe-area-inset-bottom))}
   .quiz-wrong-card-pop{width:min(520px,100%);max-height:calc(100dvh - 40px);overflow-y:auto;-webkit-overflow-scrolling:touch}
-  .quiz-wrong-card-pop .quiz-card{margin-top:0}
-  .quiz-wrong-card-close{margin-top:12px}
+  /* 错题本弹出的这张单词卡单独美化（只作用于弹窗内，不影响答题翻面的背面卡）：
+     柔和粉色渐变底、大单词、音标胶囊、实心粉发音按钮、柔和阴影与大圆角 */
+  .quiz-wrong-card-pop .quiz-card{margin-top:0;background:linear-gradient(155deg,#FFF9FB 0%,#FDEEF4 52%,#FBDCE9 100%);border:1.5px solid #F3B8CD;border-radius:24px;padding:22px 20px 20px;color:#40222F;box-shadow:0 18px 44px rgba(192,68,124,.22),0 4px 14px rgba(192,68,124,.12),inset 0 1px 0 rgba(255,255,255,.85)}
+  .quiz-wrong-card-pop .qc-word{font-size:34px;letter-spacing:.2px;line-height:1.15;color:#351B28;min-width:0}
+  .quiz-wrong-card-pop .qc-say{background:#E5638F;border-color:#E5638F;color:#fff;padding:9px 18px;min-height:44px;box-shadow:0 6px 16px rgba(229,99,143,.35)}
+  .quiz-wrong-card-pop .qc-phon{display:inline-flex;align-items:center;margin:14px 8px 0 0;background:rgba(255,255,255,.55);border:1px solid rgba(243,184,205,.65);border-radius:999px;padding:5px 13px 5px 6px;font-size:15.5px;letter-spacing:.3px;color:#7A5566}
+  .quiz-wrong-card-pop .qc-phon b{background:#F9CFDE;color:#B23A6B;border-radius:999px;padding:2px 9px;font-size:12.5px;margin-right:9px}
+  .quiz-wrong-card-pop .qc-meanings{margin-top:16px;padding-top:16px;border-top:1px dashed #F0B9CE;gap:9px}
+  .quiz-wrong-card-pop .qc-meaning{font-size:16.5px;line-height:1.55;color:#4A2B39}
+  .quiz-wrong-card-pop .qc-meaning.main{color:#351B28}
+  .quiz-wrong-card-close{margin-top:12px;background:rgba(255,249,251,.96);color:#B23A6B;border:1.5px solid #F3B8CD;border-radius:16px;box-shadow:0 10px 26px rgba(192,68,124,.18)}
+  .quiz-wrong-card-pop .qc-say:focus-visible,.quiz-wrong-card-close:focus-visible{outline:2px solid #E5638F;outline-offset:2px}
   /* ---------- 充电页：CORTIS 歌单 ---------- */
   .music-now{font-size:14.5px;font-weight:800;margin:2px 0 10px}
   .music-audio{width:100%;display:block}
