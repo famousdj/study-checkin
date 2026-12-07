@@ -570,6 +570,9 @@
   .quiz-opt:disabled:active{transform:none}
   .quiz-opt.right{background:var(--accent);border-color:var(--accent);color:#fff}
   .quiz-opt.wrong{background:#E4572E;border-color:#E4572E;color:#fff}
+  .quiz-opt.shake{animation:quizShake .4s ease}
+  @keyframes quizShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+  @media (prefers-reduced-motion: reduce){ .quiz-opt.shake{animation:none} }
   .quiz-opt.dim{opacity:.55}
   .quiz-fb{min-height:24px;text-align:center;font-size:14.5px;font-weight:800;margin-top:12px}
   .quiz-fb.good{color:var(--accent)}
@@ -920,6 +923,8 @@
       <div class="quiz-opts">
         <button type="button" class="quiz-opt" id="quizOptA"></button>
         <button type="button" class="quiz-opt" id="quizOptB"></button>
+        <button type="button" class="quiz-opt" id="quizOptC"></button>
+        <button type="button" class="quiz-opt" id="quizOptD"></button>
       </div>
       <div class="quiz-fb" id="quizFb" aria-live="polite"></div>
       <button class="btn btn-primary hidden" id="quizNextBtn" type="button">下一题 →</button>
@@ -3480,12 +3485,15 @@
     { w: "demand", ok: "要求；需求", no: "供应；提供" },
     { w: "depend", ok: "依靠；取决于", no: "独立；自主" }
   ];
-  var QUIZ_BANK_URL = "https://phphamvanbhdxvwbmfag.supabase.co/storage/v1/object/public/checkin-photos/words/wordbank-4500.json";
+  var QUIZ_BANK_URL = "https://phphamvanbhdxvwbmfag.supabase.co/storage/v1/object/public/checkin-photos/words/wordbank-4500-v3.json";
   var QUIZ_LS_KEY = "duo_study_quiz_v1";
   var quizBank = null, quizBankLoading = false, quizBankTotal = 0;
   var quizMastered = {}, quizWrongListData = [];
   var quizRight = 0, quizTotal = 0, quizStreak = 0;
   var quizCurItem = null, quizCurWord = "", quizLocked = false, quizCorrectSide = 0;
+  /* 多选状态：quizCorrectMap[i]=第 i 个选项是不是正确答案；quizNeed=本题正确答案个数（1 或 2），
+     quizFound=已经点对的个数，全部点对才算答对。 */
+  var quizCorrectMap = [false, false, false, false], quizNeed = 1, quizFound = 0;
   var quizWrongMode = false;
   /* 云端同步状态：quizStateUid 是这份进度归属的云端用户 id（换人用同一台手机时不串账）；
      quizCloudLoadedFor 记录已经为哪个 id 拉过云端，避免重复拉取。 */
@@ -3664,13 +3672,18 @@
       btn.disabled = !quizWrongMode && !quizWrongListData.length;
     }
   }
+  function quizOptEls(){
+    return [$("quizOptA"), $("quizOptB"), $("quizOptC"), $("quizOptD")];
+  }
   function quizShowLoading(){
-    var wordEl = $("quizWord"), a = $("quizOptA"), b = $("quizOptB"), fb = $("quizFb"), next = $("quizNextBtn");
+    var wordEl = $("quizWord"), fb = $("quizFb"), next = $("quizNextBtn");
     quizCurItem = null;
     quizLocked = true;
+    var loadTip = document.querySelector(".quiz-word .qw-tip");
+    if(loadTip) loadTip.textContent = "这个单词是什么意思？";
     if(wordEl) wordEl.textContent = "词库加载中…";
-    if(a){ a.textContent = ""; a.className = "quiz-opt"; a.disabled = true; }
-    if(b){ b.textContent = ""; b.className = "quiz-opt"; b.disabled = true; }
+    var opts = quizOptEls();
+    for(var i=0;i<opts.length;i++){ if(opts[i]){ opts[i].textContent = ""; opts[i].className = "quiz-opt"; opts[i].disabled = true; } }
     if(fb){ fb.textContent = ""; fb.className = "quiz-fb"; }
     if(next) next.classList.add("hidden");
     quizRenderScore();
@@ -3680,7 +3693,19 @@
     if(Object.prototype.toString.call(data) === "[object Array]"){
       for(var i=0;i<data.length;i++){
         var it = data[i];
-        if(it && typeof it.word === "string" && it.word && typeof it.meaning === "string" && it.meaning) out.push({ word: it.word, meaning: it.meaning });
+        if(it && typeof it.word === "string" && it.word && typeof it.meaning === "string" && it.meaning){
+          /* alternates 是这个词的另外几个意思（最多 3 个）：清洗成字符串数组，
+             去掉空值、和主要意思重复的、以及彼此重复的。 */
+          var alts = [], seen = {};
+          seen[it.meaning] = true;
+          if(Object.prototype.toString.call(it.alternates) === "[object Array]"){
+            for(var j=0;j<it.alternates.length && alts.length < 3;j++){
+              var a = it.alternates[j];
+              if(typeof a === "string" && a && !seen[a]){ seen[a] = true; alts.push(a); }
+            }
+          }
+          out.push({ word: it.word, meaning: it.meaning, alternates: alts });
+        }
       }
     }
     return out;
@@ -3724,20 +3749,36 @@
     for(i=0;i<quizBank.length;i++){ if(!quizMastered[quizBank[i].word]) pool.push(quizBank[i]); }
     return pool;
   }
-  function quizPickDistractor(item){
-    var m = "", t, c;
-    for(t=0;t<60;t++){
+  /* 本题的正确答案：一词多义的词（alternates 非空）有 2 个——主要意思和第一个另外意思；
+     只有一个意思的词只有主要意思 1 个。 */
+  function quizCorrectTexts(item){
+    var alts = (item && item.alternates) || [];
+    if(alts.length) return [item.meaning, alts[0]];
+    return [item.meaning];
+  }
+  /* 挑干扰项：从词库里随机取其他单词的意思。四个选项的中文意思必须互不相同，
+     而且这个词自己的任何一个意思（主要意思 + 全部另外意思）都不能混进干扰项——
+     它们本来也是这个词的意思，混进来会让人分不清对错。 */
+  function quizPickDistractors(item, need){
+    var used = {}, out = [], t, c;
+    used[item.meaning] = true;
+    var alts = item.alternates || [];
+    for(var a=0;a<alts.length;a++) used[alts[a]] = true;
+    for(t=0;t<400 && out.length < need;t++){
       c = quizBank[Math.floor(Math.random()*quizBank.length)];
-      if(c && c.meaning !== item.meaning){ m = c.meaning; break; }
+      if(c && c.meaning && !used[c.meaning]){ used[c.meaning] = true; out.push(c.meaning); }
     }
-    if(!m){
-      for(var i=0;i<quizBank.length;i++){ if(quizBank[i].meaning !== item.meaning){ m = quizBank[i].meaning; break; } }
+    if(out.length < need){
+      for(var i=0;i<quizBank.length && out.length < need;i++){
+        if(quizBank[i].meaning && !used[quizBank[i].meaning]){ used[quizBank[i].meaning] = true; out.push(quizBank[i].meaning); }
+      }
     }
-    return m || item.meaning;
+    return out;
   }
   function quizNew(note){
-    var wordEl = $("quizWord"), a = $("quizOptA"), b = $("quizOptB"), fb = $("quizFb"), next = $("quizNextBtn");
-    if(!wordEl || !a || !b) return;
+    var wordEl = $("quizWord"), fb = $("quizFb"), next = $("quizNextBtn");
+    var opts = quizOptEls();
+    if(!wordEl || !opts[0] || !opts[1] || !opts[2] || !opts[3]) return;
     if(!quizBank){ quizShowLoading(); return; }
     if(quizWrongMode && !quizWrongListData.length){
       quizWrongMode = false;
@@ -3749,9 +3790,7 @@
       quizCurItem = null;
       quizLocked = true;
       wordEl.textContent = "🎓 全部掌握啦";
-      a.textContent = ""; b.textContent = "";
-      a.className = "quiz-opt"; b.className = "quiz-opt";
-      a.disabled = true; b.disabled = true;
+      for(var e=0;e<opts.length;e++){ opts[e].textContent = ""; opts[e].className = "quiz-opt"; opts[e].disabled = true; }
       if(fb){ fb.textContent = "词库里的词都答对过啦，太厉害了！"; fb.className = "quiz-fb good"; }
       if(next) next.classList.add("hidden");
       quizRenderScore();
@@ -3766,31 +3805,78 @@
     quizCurWord = item.word;
     quizLocked = false;
     wordEl.textContent = item.word;
-    quizCorrectSide = Math.random() < 0.5 ? 0 : 1;
-    var opts = [a, b];
-    opts[quizCorrectSide].textContent = item.meaning;
-    opts[1 - quizCorrectSide].textContent = quizPickDistractor(item);
-    for(var k=0;k<2;k++){ opts[k].className = "quiz-opt"; opts[k].disabled = false; }
+    /* 四个选项排成两行两列（.quiz-opts 本来就是两列网格）：
+       一词多义的词有 2 个正确答案（不常见的意思 = 第一个 alternates，主要意思 = meaning），
+       只有一个意思的词只有 1 个正确答案，其余位置是互不相同的干扰意思。
+       两个正确答案时，不常见的意思必须排在主要意思前面（位置序号更小），其余位置随机。 */
+    var corrects = quizCorrectTexts(item);
+    quizNeed = corrects.length;
+    quizFound = 0;
+    quizCorrectMap = [false, false, false, false];
+    var distractors = quizPickDistractors(item, 4 - quizNeed);
+    var slots = [null, null, null, null];
+    var freePos = [0, 1, 2, 3], p, q;
+    if(quizNeed === 2){
+      /* 随机挑两个位置：靠前的给不常见的意思，靠后的给主要意思 */
+      p = Math.floor(Math.random() * 4);
+      do{ q = Math.floor(Math.random() * 4); }while(q === p);
+      var lo = Math.min(p, q), hi = Math.max(p, q);
+      slots[lo] = corrects[1];
+      slots[hi] = corrects[0];
+      quizCorrectMap[lo] = true;
+      quizCorrectMap[hi] = true;
+      quizCorrectSide = hi;
+      freePos = freePos.filter(function(v){ return v !== lo && v !== hi; });
+    } else {
+      p = Math.floor(Math.random() * 4);
+      slots[p] = corrects[0];
+      quizCorrectMap[p] = true;
+      quizCorrectSide = p;
+      freePos = freePos.filter(function(v){ return v !== p; });
+    }
+    /* 干扰意思随机填进剩下的位置 */
+    for(var s=freePos.length-1;s>0;s--){ var r = Math.floor(Math.random()*(s+1)); var tmp = freePos[s]; freePos[s] = freePos[r]; freePos[r] = tmp; }
+    for(var f=0;f<freePos.length;f++) slots[freePos[f]] = distractors[f];
+    for(var k=0;k<4;k++){
+      opts[k].textContent = slots[k];
+      opts[k].className = "quiz-opt";
+      opts[k].disabled = false;
+    }
+    var tipEl = document.querySelector(".quiz-word .qw-tip");
+    if(tipEl) tipEl.textContent = quizNeed === 2 ? "这个单词有 2 个正确意思，两个都要选对哦" : "这个单词是什么意思？";
     if(fb){ fb.textContent = note || ""; fb.className = note ? "quiz-fb good" : "quiz-fb"; }
     if(next) next.classList.add("hidden");
     quizRenderScore();
   }
   function quizAnswer(side){
     if(quizLocked || !quizCurItem) return;
-    quizLocked = true;
-    var a = $("quizOptA"), b = $("quizOptB"), fb = $("quizFb"), next = $("quizNextBtn");
-    var opts = [a, b];
+    var fb = $("quizFb"), next = $("quizNextBtn");
+    var opts = quizOptEls();
     var item = quizCurItem;
-    quizTotal++;
-    var right = side === quizCorrectSide;
-    opts[quizCorrectSide].classList.add("right");
-    if(right){
+    var btn = opts[side];
+    if(!btn || btn.disabled) return;
+    if(quizCorrectMap[side]){
+      /* 点到正确答案：立刻变绿并锁定这一个；全部正确答案都点对了，这道题才算答对。 */
+      btn.classList.add("right");
+      btn.disabled = true;
+      quizFound++;
+      if(quizFound < quizNeed){
+        if(fb){ fb.textContent = "✔ 选对一个啦，还差 " + (quizNeed - quizFound) + " 个正确意思，继续找～"; fb.className = "quiz-fb good"; }
+        return;
+      }
+      quizLocked = true;
+      quizTotal++;
       quizRight++;
       quizStreak++;
       quizMastered[item.word] = true;
       quizRemoveWrong(item.word);
-      opts[1 - quizCorrectSide].classList.add("dim");
-      if(fb){ fb.textContent = "🎉 答对啦！就是「" + item.meaning + "」"; fb.className = "quiz-fb good"; }
+      for(var d=0;d<opts.length;d++){ if(!quizCorrectMap[d]) opts[d].classList.add("dim"); }
+      if(fb){
+        fb.textContent = quizNeed === 2
+          ? "🎉 两个都选对啦！「" + item.word + "」既是「" + quizCorrectTexts(item)[1] + "」，也是「" + item.meaning + "」"
+          : "🎉 答对啦！就是「" + item.meaning + "」";
+        fb.className = "quiz-fb good";
+      }
       if(energyChar && !energyBusy){
         var hero = $("energyHero");
         if(hero){ hero.classList.remove("poke"); void hero.offsetWidth; hero.classList.add("poke"); }
@@ -3801,22 +3887,37 @@
         energyPokeTimer = setTimeout(function(){ if(hero) hero.classList.remove("poke"); if(!energyBusy) setEnergyExpr(null); }, 1200);
       }
     } else {
+      /* 点到错误答案：变红、抖一下并震动，这道题立刻判错，亮出全部正确答案，进错题本。 */
+      quizLocked = true;
+      quizTotal++;
       quizStreak = 0;
       quizAddWrong(item);
-      opts[side].classList.add("wrong");
-      if(fb){ fb.textContent = "答错啦～「" + item.word + "」是「" + item.meaning + "」的意思，已放进错题本"; fb.className = "quiz-fb bad"; }
+      btn.classList.add("wrong");
+      btn.classList.add("shake");
+      try{ if(navigator.vibrate) navigator.vibrate(200); }catch(e){}
+      for(var c=0;c<opts.length;c++){ if(quizCorrectMap[c]) opts[c].classList.add("right"); }
+      if(fb){
+        var cts = quizCorrectTexts(item);
+        fb.textContent = "答错啦～「" + item.word + "」的正确意思是" + (cts.length === 2 ? "「" + cts[1] + "」和「" + cts[0] + "」" : "「" + cts[0] + "」") + "，已放进错题本";
+        fb.className = "quiz-fb bad";
+      }
       if(energyChar && !energyBusy) showEnergyBubble("没关系，记住它，下次就对啦！", 1800);
     }
     quizSaveState();
     renderBadges();
     quizRenderWrongBook();
-    a.disabled = true; b.disabled = true;
+    for(var x=0;x<opts.length;x++) opts[x].disabled = true;
     if(next) next.classList.remove("hidden");
     quizRenderScore();
   }
-  var quizOptAEl = $("quizOptA"), quizOptBEl = $("quizOptB"), quizNextEl = $("quizNextBtn"), quizWrongBtnEl = $("quizWrongBtn");
-  if(quizOptAEl) quizOptAEl.addEventListener("click", function(){ quizAnswer(0); });
-  if(quizOptBEl) quizOptBEl.addEventListener("click", function(){ quizAnswer(1); });
+  var quizOptElsForClick = quizOptEls(), quizNextEl = $("quizNextBtn"), quizWrongBtnEl = $("quizWrongBtn");
+  (function(){
+    for(var oi=0;oi<quizOptElsForClick.length;oi++){
+      (function(idx){
+        if(quizOptElsForClick[idx]) quizOptElsForClick[idx].addEventListener("click", function(){ quizAnswer(idx); });
+      })(oi);
+    }
+  })();
   if(quizNextEl) quizNextEl.addEventListener("click", function(){ quizNew(); });
   if(quizWrongBtnEl) quizWrongBtnEl.addEventListener("click", function(){
     if(!quizBank){ quizEnsureBank(); return; }
@@ -3843,7 +3944,13 @@
     { title: "What You Want (feat. Teezo Touchdown)", file: "CORTIS-WhatYouWantTeezo.m4a" },
     { title: "REDRED", file: "CORTIS-REDRED.m4a" },
     { title: "Spicy · aespa", file: "aespa-Spicy.m4a" },
-    { title: "Armageddon · aespa", file: "aespa-Armageddon.m4a" }
+    { title: "Armageddon · aespa", file: "aespa-Armageddon.m4a" },
+    { title: "Black Mamba · aespa", file: "aespa-Black%20Mamba.m4a" },
+    { title: "Drama · aespa", file: "aespa-Drama.m4a" },
+    { title: "Girls · aespa", file: "aespa-Girls.m4a" },
+    { title: "Next Level · aespa", file: "aespa-Next%20Level.m4a" },
+    { title: "Savage · aespa", file: "aespa-Savage.m4a" },
+    { title: "Supernova · aespa", file: "aespa-Supernova.m4a" }
   ];
   var musicAudio = $("musicAudio");
   var musicIdx = -1;
