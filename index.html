@@ -4082,14 +4082,18 @@
     try{ window.speechSynthesis.addEventListener("voiceschanged", quizPickVoice); }catch(e){}
   }
   /* iOS 的 speechSynthesis 要先在一次真实手势里 speak 过一次才算「解锁」，
-     之后异步的 speak 才不会被吞。页面第一次触摸/按下时悄悄用 0 音量读一个空格解锁。 */
+     之后异步的 speak 才不会被吞。页面第一次触摸/按下时悄悄用 0 音量读一个短词解锁。
+     注意：不要读空格——空 utterance 在 iOS 上可能卡在待读队列里不完成，
+     之后每次点发音都会因为 pending 为真而去 cancel()，而 cancel 后紧接着 speak()
+     在同一轮里会被系统一起吞掉，导致点了没声。 */
   var quizTtsUnlocked = false;
   function quizUnlockTTS(){
     if(quizTtsUnlocked || !window.speechSynthesis) return;
     quizTtsUnlocked = true;
     try{
-      var u = new SpeechSynthesisUtterance(" ");
+      var u = new SpeechSynthesisUtterance("a");
       u.volume = 0;
+      u.lang = "en-US";
       window.speechSynthesis.speak(u);
       if(window.speechSynthesis.resume) window.speechSynthesis.resume();
     }catch(e){}
@@ -4100,8 +4104,9 @@
     if(!window.speechSynthesis) return;
     try{
       var ss = window.speechSynthesis;
-      /* iOS 上没在读时也无条件 cancel()、紧接着 speak()，新 utterance 有时会被一起吞掉；只在真有在读/待读时才 cancel */
-      if(ss.speaking || ss.pending){ try{ ss.cancel(); }catch(e){} }
+      /* 关键：不要在 speak() 之前调 cancel()。iOS 上 cancel() 后紧接着 speak()，
+         新 utterance 经常在同一轮里被一起吞掉（点了没声）。这里直接 speak，让它排队；
+         点发音有 350ms 去重，不会叠音。 */
       var u = new SpeechSynthesisUtterance(String(word));
       u.lang = "en-US";
       if(!quizVoiceUS) quizPickVoice();
@@ -4109,6 +4114,21 @@
       ss.speak(u);
       /* iOS 上 speechSynthesis 偶尔停在 paused 状态，补一脚 resume 确保立刻出声 */
       if(ss.paused && ss.resume) ss.resume();
+      /* 兜底重试：iOS 上 voices 还没加载完时第一次 speak() 经常悄悄失败（什么都不读，
+         speaking 也不变真）。300ms 后检查如果根本没在读，就再 speak 一次；
+         这时 voices 通常已加载好，第二次能出声。 */
+      setTimeout(function(){
+        try{
+          if(!ss.speaking && !ss.pending){
+            var u2 = new SpeechSynthesisUtterance(String(word));
+            u2.lang = "en-US";
+            if(!quizVoiceUS) quizPickVoice();
+            if(quizVoiceUS) u2.voice = quizVoiceUS;
+            ss.speak(u2);
+            if(ss.paused && ss.resume) ss.resume();
+          }
+        }catch(e){}
+      }, 300);
     }catch(e){}
   }
   /* Abby 克隆音频地址：每个词一个 mp3，文件名是单词小写。 */
@@ -4161,9 +4181,9 @@
     if(!word) return;
     var key = word.toLowerCase();
     quizUnlockTTS();
-    /* 先停掉上一声（克隆音频或自带语音），避免叠音 */
+    /* 先停掉上一声克隆音频，避免叠音。自带语音不 cancel——iOS 上 cancel 后紧接着
+       speak() 会把新 utterance 一起吞掉；直接 speak 让它排队，350ms 去重已防连点叠音 */
     try{ if(quizAbbyAudio){ quizAbbyAudio.pause(); try{ quizAbbyAudio.currentTime = 0; }catch(e){} quizAbbyAudio = null; } }catch(e){}
-    if(window.speechSynthesis && (window.speechSynthesis.speaking || window.speechSynthesis.pending)){ try{ window.speechSynthesis.cancel(); }catch(e){} }
     if(quizAbbyCache[key] === true){
       /* 有 Abby 音频：在点击手势里同步 play()，立刻出声；真播不了再回退自带语音 */
       try{
