@@ -595,17 +595,31 @@
   .quiz-wrong-item .qwi-m{color:var(--muted);font-weight:700;text-align:right}
   .quiz-wrong-empty{font-size:13px;color:var(--muted);font-weight:700;padding:2px}
   #quizWrongBtn:disabled{opacity:.45;cursor:default}
-  /* 答完后亮出的整张单词卡：单词 + 英/美音标 + 全部意思 + 发音按钮 */
-  .quiz-card{margin-top:14px;background:var(--card);border:2px solid var(--cortis-green);border-radius:18px;padding:16px 14px 14px;text-align:left;box-shadow:var(--shadow)}
-  .quiz-card .qc-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
-  .quiz-card .qc-word{font-size:24px;font-weight:900;letter-spacing:.4px;line-height:1.2;word-break:break-word}
-  .qc-say{flex:none;background:var(--accent-soft);color:var(--accent);border:1.5px solid var(--cortis-green);border-radius:999px;padding:7px 14px;min-height:40px;font-size:14px;font-weight:800;font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s;touch-action:manipulation;position:relative;z-index:2}
-  .qc-say:active{transform:scale(.95)}
-  .qc-phon{font-size:14.5px;color:var(--muted);font-weight:700;margin-top:6px}
-  .qc-phon b{color:var(--ink);font-weight:800;margin-right:7px}
-  .qc-meanings{margin-top:11px;display:flex;flex-direction:column;gap:5px}
-  .qc-meaning{font-size:15.5px;font-weight:700;line-height:1.45}
-  .qc-meaning.main{font-weight:900}
+  /* 单词卡（答题翻面的背面卡 + 错题本弹窗卡，两张统一）：词典 App 式排版——
+     大单词在最上面，英/美发音是灰色小药丸 + 音标，意思按词性分组、每个意思带虚线下划线。
+     底图是随机一张 CORTIS 照片轻微模糊（.qc-bg，blur 5px，和充电页舞台底图一样），
+     上面盖一层淡淡的白/粉遮罩（.qc-veil）保证文字清晰；照片没加载好或加载失败时，
+     露出的就是卡片本身的柔和粉色渐变底，不白屏、不破图。 */
+  .quiz-card{position:relative;overflow:hidden;margin-top:14px;background:linear-gradient(155deg,#FFF9FB 0%,#FDEEF4 52%,#FBDCE9 100%);border:1.5px solid #F3B8CD;border-radius:24px;padding:22px 20px 20px;text-align:left;color:#40222F;box-shadow:0 18px 44px rgba(192,68,124,.22),0 4px 14px rgba(192,68,124,.12),inset 0 1px 0 rgba(255,255,255,.85)}
+  .qc-bg{position:absolute;inset:-24px;background-size:cover;background-position:center;background-repeat:no-repeat;filter:blur(5px) brightness(1.04) saturate(1.05);opacity:0;transition:opacity .35s ease;pointer-events:none}
+  .qc-bg.on{opacity:1}
+  .qc-veil{position:absolute;inset:0;background:linear-gradient(155deg,rgba(255,251,253,.66) 0%,rgba(253,238,244,.60) 52%,rgba(251,220,233,.68) 100%);pointer-events:none}
+  .quiz-card>.qc-word,.quiz-card>.qc-phons,.quiz-card>.qc-meanings{position:relative;z-index:1}
+  @media (prefers-reduced-motion: reduce){ .qc-bg{transition:none} }
+  .quiz-card .qc-word{display:block;font-size:42px;font-weight:900;letter-spacing:-.5px;line-height:1.12;color:#171114;word-break:break-word}
+  .qc-phons{display:flex;flex-wrap:wrap;align-items:center;gap:6px 20px;margin-top:14px}
+  .qc-phon{display:inline-flex;align-items:center;gap:8px;font-family:inherit}
+  button.qc-phon{background:none;border:none;padding:7px 4px;margin:-7px -4px;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;position:relative;z-index:2}
+  .qc-phon-pill{display:inline-flex;align-items:center;gap:5px;background:#E1DBDE;color:#4A3A42;border-radius:999px;padding:4px 11px;font-size:13.5px;font-weight:700;line-height:1.4;transition:transform .12s}
+  .qc-phon-pill svg{width:15px;height:15px;flex:none}
+  button.qc-phon:active .qc-phon-pill{transform:scale(.93)}
+  button.qc-phon:focus-visible{outline:2px solid #E5638F;outline-offset:2px;border-radius:999px}
+  .qc-phon-text{font-size:17px;font-weight:500;letter-spacing:.2px;color:#2B1B23}
+  .qc-meanings{margin-top:18px;display:flex;flex-direction:column;gap:10px}
+  .qc-pos-row{font-size:17.5px;line-height:1.65;color:#2B1B23}
+  .qc-pos{font-weight:500;margin-right:14px}
+  .qc-gloss{font-weight:700;margin-right:18px;text-decoration:underline dashed rgba(64,34,47,.45);text-underline-offset:5px;text-decoration-thickness:1px}
+  .qc-gloss:last-child{margin-right:0}
   /* 翻卡：题目区（单词气泡＋4 个选项）是正面，单词卡是背面，两面占同一区域、同等大小，
      答完自动 rotateY 翻面，翻卡不撑长页面；背面内容比正面高时在背面内部滚动。 */
   .quiz-flip{perspective:1200px}
@@ -621,6 +635,8 @@
   .quiz-flip-inner.flipped .quiz-face.quiz-back{pointer-events:auto}
   .quiz-flip-inner.flipped .quiz-face.quiz-front{pointer-events:none}
   .quiz-back-scroll{height:100%;overflow-y:auto;display:flex;flex-direction:column;-webkit-overflow-scrolling:touch}
+  /* 背面内容（反馈 + 单词卡 + 下一题）比正面高时靠内部滚动，不许 flex 把反馈文字压扁重叠到卡上 */
+  .quiz-back-scroll>*{flex:none}
   .quiz-fb-back{margin-top:0}
   .quiz-back .quiz-card{margin-top:10px}
   .quiz-back #quizNextBtn{margin-top:12px;flex:none}
@@ -628,18 +644,10 @@
   /* 点错题本里的单词：弹出和答题背面一模一样的整张单词卡，关掉回到错题本 */
   .quiz-wrong-card-backdrop{position:fixed;inset:0;z-index:70;background:rgba(20,16,12,.45);display:flex;align-items:center;justify-content:center;padding:20px 16px calc(20px + env(safe-area-inset-bottom))}
   .quiz-wrong-card-pop{width:min(520px,100%);max-height:calc(100dvh - 40px);overflow-y:auto;-webkit-overflow-scrolling:touch}
-  /* 错题本弹出的这张单词卡单独美化（只作用于弹窗内，不影响答题翻面的背面卡）：
-     柔和粉色渐变底、大单词、音标胶囊、实心粉发音按钮、柔和阴影与大圆角 */
-  .quiz-wrong-card-pop .quiz-card{margin-top:0;background:linear-gradient(155deg,#FFF9FB 0%,#FDEEF4 52%,#FBDCE9 100%);border:1.5px solid #F3B8CD;border-radius:24px;padding:22px 20px 20px;color:#40222F;box-shadow:0 18px 44px rgba(192,68,124,.22),0 4px 14px rgba(192,68,124,.12),inset 0 1px 0 rgba(255,255,255,.85)}
-  .quiz-wrong-card-pop .qc-word{font-size:34px;letter-spacing:.2px;line-height:1.15;color:#351B28;min-width:0}
-  .quiz-wrong-card-pop .qc-say{background:#E5638F;border-color:#E5638F;color:#fff;padding:9px 18px;min-height:44px;box-shadow:0 6px 16px rgba(229,99,143,.35)}
-  .quiz-wrong-card-pop .qc-phon{display:inline-flex;align-items:center;margin:14px 8px 0 0;background:rgba(255,255,255,.55);border:1px solid rgba(243,184,205,.65);border-radius:999px;padding:5px 13px 5px 6px;font-size:15.5px;letter-spacing:.3px;color:#7A5566}
-  .quiz-wrong-card-pop .qc-phon b{background:#F9CFDE;color:#B23A6B;border-radius:999px;padding:2px 9px;font-size:12.5px;margin-right:9px}
-  .quiz-wrong-card-pop .qc-meanings{margin-top:16px;padding-top:16px;border-top:1px dashed #F0B9CE;gap:9px}
-  .quiz-wrong-card-pop .qc-meaning{font-size:16.5px;line-height:1.55;color:#4A2B39}
-  .quiz-wrong-card-pop .qc-meaning.main{color:#351B28}
+  /* 错题本弹窗里的单词卡和答题背面卡完全同一套排版（见上面 .quiz-card），弹窗里只是不用上边距 */
+  .quiz-wrong-card-pop .quiz-card{margin-top:0}
   .quiz-wrong-card-close{margin-top:12px;background:rgba(255,249,251,.96);color:#B23A6B;border:1.5px solid #F3B8CD;border-radius:16px;box-shadow:0 10px 26px rgba(192,68,124,.18)}
-  .quiz-wrong-card-pop .qc-say:focus-visible,.quiz-wrong-card-close:focus-visible{outline:2px solid #E5638F;outline-offset:2px}
+  .quiz-wrong-card-close:focus-visible{outline:2px solid #E5638F;outline-offset:2px}
   /* ---------- 充电页：CORTIS 歌单 ---------- */
   .music-now{font-size:14.5px;font-weight:800;margin:2px 0 10px}
   .music-audio{width:100%;display:block}
@@ -991,12 +999,13 @@
             <div class="quiz-back-scroll">
               <div class="quiz-fb quiz-fb-back" id="quizFbBack" aria-live="polite"></div>
               <div class="quiz-card" id="quizCard">
-                <div class="qc-top">
-                  <span class="qc-word" id="quizCardWord"></span>
-                  <button type="button" class="qc-say" id="quizCardSay">🔊 发音</button>
+                <div class="qc-bg" aria-hidden="true"></div>
+                <div class="qc-veil" aria-hidden="true"></div>
+                <span class="qc-word" id="quizCardWord"></span>
+                <div class="qc-phons">
+                  <span class="qc-phon" id="quizCardUk"></span>
+                  <button type="button" class="qc-phon" id="quizCardSay" aria-label="播放美式发音"></button>
                 </div>
-                <div class="qc-phon hidden" id="quizCardUk"></div>
-                <div class="qc-phon hidden" id="quizCardUs"></div>
                 <div class="qc-meanings" id="quizCardMeanings"></div>
               </div>
               <button class="btn btn-primary hidden" id="quizNextBtn" type="button">下一题 →</button>
@@ -1010,12 +1019,13 @@
       <div class="quiz-wrong-card-backdrop hidden" id="quizWrongCardBackdrop" aria-hidden="true">
         <div class="quiz-wrong-card-pop" role="dialog" aria-modal="true" aria-labelledby="quizWrongCardWord">
           <div class="quiz-card" id="quizWrongCard">
-            <div class="qc-top">
-              <span class="qc-word" id="quizWrongCardWord"></span>
-              <button type="button" class="qc-say" id="quizWrongCardSay">🔊 发音</button>
+            <div class="qc-bg" aria-hidden="true"></div>
+            <div class="qc-veil" aria-hidden="true"></div>
+            <span class="qc-word" id="quizWrongCardWord"></span>
+            <div class="qc-phons">
+              <span class="qc-phon" id="quizWrongCardUk"></span>
+              <button type="button" class="qc-phon" id="quizWrongCardSay" aria-label="播放美式发音"></button>
             </div>
-            <div class="qc-phon hidden" id="quizWrongCardUk"></div>
-            <div class="qc-phon hidden" id="quizWrongCardUs"></div>
             <div class="qc-meanings" id="quizWrongCardMeanings"></div>
           </div>
           <button class="btn btn-ghost quiz-wrong-card-close" id="quizWrongCardClose" type="button">关闭，回到错题本</button>
@@ -3799,6 +3809,60 @@
     if(s) s.textContent = "词库共 " + (quizBank ? quizBankTotal : "…") + " · 已答 " + quizTotal + " · 答对 " + quizRight;
     if(st) st.textContent = "🔥 连对 " + quizStreak;
   }
+  /* 单词卡底图：200 张 CORTIS 照片（martin/james/juhoon/seonghyeon/keonho 每人 40 张，
+     云端 words/wordcard-bg/）。每次打开一张卡（错题本弹出 / 答题翻面）随机挑一张、
+     不和上一张重复，轻微模糊垫在卡底（.qc-bg）+ 白/粉遮罩（.qc-veil）保证文字清晰。
+     照片加载好才淡入；加载失败就不设底图，留卡片原来的柔和粉色渐变底。 */
+  var QUIZ_CARD_BG_BASE = "https://phphamvanbhdxvwbmfag.supabase.co/storage/v1/object/public/checkin-photos/words/wordcard-bg/";
+  var QUIZ_CARD_BG_FILES = [
+    "martin-01.webp","martin-02.jpg","martin-03.webp","martin-04.jpg","martin-05.webp","martin-06.jpg","martin-07.jpg","martin-08.webp",
+    "martin-09.webp","martin-10.jpg","martin-11.webp","martin-12.jpg","martin-13.jpg","martin-14.webp","martin-15.jpg","martin-16.jpg",
+    "martin-17.webp","martin-18.webp","martin-19.jpg","martin-20.webp","martin-21.jpg","martin-22.webp","martin-23.jpg","martin-24.jpg",
+    "martin-25.webp","martin-26.webp","martin-27.webp","martin-28.jpg","martin-29.webp","martin-30.png","martin-31.webp","martin-32.jpg",
+    "martin-33.webp","martin-34.jpg","martin-35.jpg","martin-36.jpg","martin-37.jpg","martin-38.jpg","martin-39.webp","martin-40.jpg",
+    "james-01.jpg","james-02.jpg","james-03.jpg","james-04.jpg","james-05.webp","james-06.webp","james-07.webp","james-08.webp",
+    "james-09.jpg","james-10.webp","james-11.webp","james-12.jpg","james-13.webp","james-14.jpg","james-15.webp","james-16.webp",
+    "james-17.webp","james-18.webp","james-19.jpg","james-20.webp","james-21.webp","james-22.jpg","james-23.webp","james-24.jpg",
+    "james-25.jpg","james-26.webp","james-27.webp","james-28.webp","james-29.webp","james-30.webp","james-31.webp","james-32.jpg",
+    "james-33.jpg","james-34.jpg","james-35.webp","james-36.webp","james-37.jpg","james-38.webp","james-39.webp","james-40.webp",
+    "juhoon-01.jpg","juhoon-02.jpg","juhoon-03.webp","juhoon-04.jpg","juhoon-05.jpg","juhoon-06.jpg","juhoon-07.webp","juhoon-08.webp",
+    "juhoon-09.webp","juhoon-10.jpg","juhoon-11.webp","juhoon-12.jpg","juhoon-13.jpg","juhoon-14.webp","juhoon-15.webp","juhoon-16.jpg",
+    "juhoon-17.jpg","juhoon-18.webp","juhoon-19.webp","juhoon-20.jpg","juhoon-21.jpg","juhoon-22.jpg","juhoon-23.jpg","juhoon-24.jpg",
+    "juhoon-25.jpg","juhoon-26.webp","juhoon-27.jpg","juhoon-28.jpg","juhoon-29.jpg","juhoon-30.jpg","juhoon-31.jpg","juhoon-32.jpg",
+    "juhoon-33.jpg","juhoon-34.jpg","juhoon-35.jpg","juhoon-36.jpg","juhoon-37.jpg","juhoon-38.jpg","juhoon-39.webp","juhoon-40.jpg",
+    "seonghyeon-01.png","seonghyeon-02.jpg","seonghyeon-03.jpg","seonghyeon-04.webp","seonghyeon-05.webp","seonghyeon-06.jpg","seonghyeon-07.webp","seonghyeon-08.jpg",
+    "seonghyeon-09.jpg","seonghyeon-10.webp","seonghyeon-11.webp","seonghyeon-12.jpg","seonghyeon-13.jpg","seonghyeon-14.jpg","seonghyeon-15.webp","seonghyeon-16.webp",
+    "seonghyeon-17.webp","seonghyeon-18.webp","seonghyeon-19.jpg","seonghyeon-20.jpg","seonghyeon-21.webp","seonghyeon-22.jpg","seonghyeon-23.jpg","seonghyeon-24.webp",
+    "seonghyeon-25.jpg","seonghyeon-26.webp","seonghyeon-27.jpg","seonghyeon-28.webp","seonghyeon-29.jpg","seonghyeon-30.jpg","seonghyeon-31.jpg","seonghyeon-32.jpg",
+    "seonghyeon-33.webp","seonghyeon-34.jpg","seonghyeon-35.webp","seonghyeon-36.jpg","seonghyeon-37.jpg","seonghyeon-38.jpg","seonghyeon-39.webp","seonghyeon-40.webp",
+    "keonho-01.jpg","keonho-02.jpg","keonho-03.jpg","keonho-04.jpg","keonho-05.jpg","keonho-06.webp","keonho-07.webp","keonho-08.jpg",
+    "keonho-09.webp","keonho-10.webp","keonho-11.jpg","keonho-12.webp","keonho-13.jpg","keonho-14.webp","keonho-15.webp","keonho-16.webp",
+    "keonho-17.jpg","keonho-18.jpg","keonho-19.jpg","keonho-20.jpg","keonho-21.webp","keonho-22.webp","keonho-23.webp","keonho-24.webp",
+    "keonho-25.webp","keonho-26.webp","keonho-27.png","keonho-28.jpg","keonho-29.jpg","keonho-30.webp","keonho-31.jpg","keonho-32.png",
+    "keonho-33.jpg","keonho-34.jpg","keonho-35.webp","keonho-36.webp","keonho-37.jpg","keonho-38.webp","keonho-39.webp","keonho-40.webp"
+  ];
+  var quizCardBgLast = -1;
+  function quizCardBgShuffle(card){
+    if(!card) return;
+    var bg = card.querySelector(".qc-bg");
+    if(!bg) return;
+    var idx = Math.floor(Math.random() * QUIZ_CARD_BG_FILES.length);
+    if(idx === quizCardBgLast) idx = (idx + 1) % QUIZ_CARD_BG_FILES.length;
+    quizCardBgLast = idx;
+    var url = QUIZ_CARD_BG_BASE + QUIZ_CARD_BG_FILES[idx];
+    /* 先撤掉上一张，露出粉色渐变底；新照片加载好再淡入，加载失败就一直留渐变底 */
+    bg.classList.remove("on");
+    var token = (bg._qcBgToken || 0) + 1;
+    bg._qcBgToken = token;
+    var img = new Image();
+    img.onload = function(){
+      if(bg._qcBgToken !== token) return; /* 已换了下一张，旧照片不许盖回来 */
+      bg.style.backgroundImage = 'url("' + url + '")';
+      bg.classList.add("on");
+    };
+    img.onerror = function(){ /* 加载失败：不设底图，留柔和粉色渐变底 */ };
+    img.src = url;
+  }
   /* 点错题本里的单词：弹出整张单词卡（和答题翻面后的背面卡一模一样：
      单词、英式/美式音标、全部意思、发音按钮），关掉回到错题本，不跳回答题。 */
   var quizWrongCardWordText = "";
@@ -3807,6 +3871,7 @@
   function quizOpenWrongCard(entry, trigger){
     var backdrop = $("quizWrongCardBackdrop");
     if(!backdrop || !entry) return;
+    var wasHidden = backdrop.classList.contains("hidden");
     quizWrongCardEntry = entry;
     /* 词库还没加载完就先把卡弹出来，同时去加载；加载好后 quizSetBank 会把音标和全部意思补进这张卡 */
     if(!quizBank) quizEnsureBank();
@@ -3817,19 +3882,11 @@
     if(wEl) wEl.textContent = item.word;
     /* 卡一弹出来就在后台把这个词的 Abby 音频预加载好，点发音时立刻出声（和答题背面卡一致） */
     quizProbeAbby(item.word);
-    quizSetPhon($("quizWrongCardUk"), "英式", (typeof item.phonetic_uk === "string") ? item.phonetic_uk : "");
-    quizSetPhon($("quizWrongCardUs"), "美式", (typeof item.phonetic_us === "string") ? item.phonetic_us : "");
-    var mBox = $("quizWrongCardMeanings");
-    if(mBox){
-      mBox.innerHTML = "";
-      var all = [item.meaning].concat(item.alternates || []);
-      for(var i=0;i<all.length;i++){
-        var row = document.createElement("div");
-        row.className = "qc-meaning" + (i === 0 ? " main" : "");
-        row.textContent = (i + 1) + ". " + all[i];
-        mBox.appendChild(row);
-      }
-    }
+    quizSetPhon($("quizWrongCardUk"), "英", (typeof item.phonetic_uk === "string") ? item.phonetic_uk : "");
+    quizSetPhon($("quizWrongCardSay"), "美", (typeof item.phonetic_us === "string") ? item.phonetic_us : "");
+    quizRenderMeanings($("quizWrongCardMeanings"), item);
+    /* 每次弹出换一张随机 CORTIS 照片底图；词库加载完补全内容时卡还开着，不重换 */
+    if(wasHidden) quizCardBgShuffle($("quizWrongCard"));
     backdrop.classList.remove("hidden");
     backdrop.setAttribute("aria-hidden", "false");
     var closeBtn = $("quizWrongCardClose");
@@ -4108,15 +4165,63 @@
       }
     }, 500);
   }
+  /* 发音小药丸：灰色药丸里是「英/美 + 小喇叭」，药丸右边跟音标（词典 App 式）。
+     美式那颗是按钮（点它播 Abby 克隆音，绑定见下面 quizCardSay / quizWrongCardSay），
+     英式暂时只显示音标、不出声。音标为空时只显示药丸、不带音标文字——
+     美式药丸仍可点发音，不因为缺音标就没法听。 */
+  var QC_SPEAKER_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.4 5.6a9 9 0 0 1 0 12.8"/></svg>';
   function quizSetPhon(el, label, phon){
     if(!el) return;
     el.innerHTML = "";
-    if(!phon){ el.classList.add("hidden"); return; }
-    el.classList.remove("hidden");
-    var b = document.createElement("b");
-    b.textContent = label;
-    el.appendChild(b);
-    el.appendChild(document.createTextNode("/" + phon + "/"));
+    var pill = document.createElement("span");
+    pill.className = "qc-phon-pill";
+    var tag = document.createElement("span");
+    tag.textContent = label;
+    pill.appendChild(tag);
+    pill.insertAdjacentHTML("beforeend", QC_SPEAKER_SVG);
+    el.appendChild(pill);
+    if(phon){
+      var t = document.createElement("span");
+      t.className = "qc-phon-text";
+      t.textContent = "/" + phon + "/";
+      el.appendChild(t);
+    }
+  }
+  /* 意思按词性分组（词典 App 式）：同一词性的意思排同一行，词性缩写在前（如 n. / v. / adj.），
+     后面跟该词性的几个意思、空格隔开、每个意思带虚线下划线。
+     数据：meaning + meaning_pos 是主要意思，alternates + alternates_pos 是另外几个意思；
+     分组按词性第一次出现的顺序排，词性为空的意思单独成行、不带词性缩写。 */
+  function quizRenderMeanings(mBox, item){
+    if(!mBox || !item) return;
+    mBox.innerHTML = "";
+    var entries = [{ text: item.meaning, pos: (typeof item.meaning_pos === "string") ? item.meaning_pos : "" }];
+    var alts = item.alternates || [], altPos = item.alternates_pos || [];
+    for(var i=0;i<alts.length;i++) entries.push({ text: alts[i], pos: (typeof altPos[i] === "string") ? altPos[i] : "" });
+    var groups = [];
+    for(var e=0;e<entries.length;e++){
+      if(!entries[e].text) continue;
+      var pos = entries[e].pos.replace(/^\s+|\s+$/g, ""), grp = null;
+      for(var k=0;k<groups.length;k++){ if(groups[k].pos === pos){ grp = groups[k]; break; } }
+      if(!grp){ grp = { pos: pos, texts: [] }; groups.push(grp); }
+      grp.texts.push(entries[e].text);
+    }
+    for(var g=0;g<groups.length;g++){
+      var row = document.createElement("div");
+      row.className = "qc-pos-row";
+      if(groups[g].pos){
+        var p = document.createElement("span");
+        p.className = "qc-pos";
+        p.textContent = groups[g].pos + (groups[g].pos.charAt(groups[g].pos.length - 1) === "." ? "" : ".");
+        row.appendChild(p);
+      }
+      for(var t=0;t<groups[g].texts.length;t++){
+        var s = document.createElement("span");
+        s.className = "qc-gloss";
+        s.textContent = groups[g].texts[t];
+        row.appendChild(s);
+      }
+      mBox.appendChild(row);
+    }
   }
   function quizShowCard(item){
     var card = $("quizCard");
@@ -4125,20 +4230,12 @@
     if(wEl) wEl.textContent = item.word;
     /* 卡一亮出来就在后台把这个词的 Abby 音频预加载好，点发音时不用等任何探测、立刻出声 */
     quizProbeAbby(item.word);
-    /* 音标为空的那一行不显示 */
-    quizSetPhon($("quizCardUk"), "英式", (typeof item.phonetic_uk === "string") ? item.phonetic_uk : "");
-    quizSetPhon($("quizCardUs"), "美式", (typeof item.phonetic_us === "string") ? item.phonetic_us : "");
-    var mBox = $("quizCardMeanings");
-    if(mBox){
-      mBox.innerHTML = "";
-      var all = [item.meaning].concat(item.alternates || []);
-      for(var i=0;i<all.length;i++){
-        var row = document.createElement("div");
-        row.className = "qc-meaning" + (i === 0 ? " main" : "");
-        row.textContent = (i + 1) + ". " + all[i];
-        mBox.appendChild(row);
-      }
-    }
+    /* 英/美发音药丸 + 音标；意思按词性分组 */
+    quizSetPhon($("quizCardUk"), "英", (typeof item.phonetic_uk === "string") ? item.phonetic_uk : "");
+    quizSetPhon($("quizCardSay"), "美", (typeof item.phonetic_us === "string") ? item.phonetic_us : "");
+    quizRenderMeanings($("quizCardMeanings"), item);
+    /* 每次翻面换一张随机 CORTIS 照片底图（翻面前的半秒正好让照片先加载） */
+    quizCardBgShuffle(card);
     quizFlipToBack(item);
   }
   /* 发音（混合模式）：有 Abby 克隆音频就播 Abby 的，没有就用手机/浏览器自带的语音
