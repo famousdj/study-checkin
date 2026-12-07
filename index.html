@@ -136,6 +136,8 @@
   body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;line-height:1.55;overflow-x:hidden;overscroll-behavior-x:none;touch-action:pan-y}
   button,input,textarea,select{font:inherit;color:inherit}
   button,[role="button"]{min-height:44px}
+  /* 安卓 Chrome 点按钮会加黄色焦点描边：所有按钮都不显示浏览器默认描边（选中态的 box-shadow/边框/底色不受影响） */
+  button,button:focus,button:focus-visible{outline:none}
   input:not([type="checkbox"],[type="radio"]),textarea,select{min-height:44px}
   .wrap{max-width:560px;margin:0 auto;padding:0 16px 200px}
   #resetBtn{scroll-margin-bottom:130px}
@@ -615,7 +617,7 @@
   .qc-phon-pill{display:inline-flex;align-items:center;gap:5px;background:#E1DBDE;color:#4A3A42;border-radius:999px;padding:4px 11px;font-size:13.5px;font-weight:700;line-height:1.4;transition:transform .12s}
   .qc-phon-pill svg{width:15px;height:15px;flex:none}
   button.qc-phon:active .qc-phon-pill{transform:scale(.93)}
-  button.qc-phon:focus-visible{outline:2px solid #E5638F;outline-offset:2px;border-radius:999px}
+  button.qc-phon:focus-visible{outline:none;border-radius:999px}
   .qc-phon-text{font-size:17px;font-weight:500;letter-spacing:.2px;color:#2B1B23}
   .qc-meanings{margin-top:18px;display:flex;flex-direction:column;gap:10px}
   .qc-pos-row{font-size:17.5px;line-height:1.65;color:#2B1B23}
@@ -649,7 +651,7 @@
   /* 错题本弹窗里的单词卡和答题背面卡完全同一套排版（见上面 .quiz-card），弹窗里只是不用上边距 */
   .quiz-wrong-card-pop .quiz-card{margin-top:0}
   .quiz-wrong-card-close{margin-top:12px;background:rgba(255,249,251,.96);color:#B23A6B;border:1.5px solid #F3B8CD;border-radius:16px;box-shadow:0 10px 26px rgba(192,68,124,.18)}
-  .quiz-wrong-card-close:focus-visible{outline:2px solid #E5638F;outline-offset:2px}
+  .quiz-wrong-card-close:focus-visible{outline:none}
   /* ---------- 充电页：CORTIS 歌单 ---------- */
   .music-now{font-size:14.5px;font-weight:800;margin:2px 0 10px}
   .music-audio{width:100%;display:block}
