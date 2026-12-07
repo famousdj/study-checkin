@@ -407,6 +407,26 @@
   .avatar-opt.sel{border-color:var(--cortis-green);background:var(--accent-soft);box-shadow:0 0 0 2px var(--ring)}
   .avatar-opt.sel span{color:var(--accent)}
   .avatar-opt:active{transform:scale(.96)}
+  /* ---------- 我的形象：折叠态（当前形象大图 + 名字 + 换形象按钮） ---------- */
+  .avatar-summary{background:var(--accent-soft);border:2px solid var(--line);border-radius:16px;padding:12px 14px;margin-top:4px}
+  .avatar-summary-main{display:flex;align-items:center;gap:14px}
+  .avatar-mini-row{display:flex;gap:8px;margin-top:12px}
+  .avatar-mini{flex:1;min-width:0;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:5px 2px 6px;display:flex;flex-direction:column;align-items:center;gap:3px}
+  .avatar-mini img{width:100%;aspect-ratio:3/4.1;object-fit:contain;background:transparent;display:block}
+  .avatar-mini span{font-size:10.5px;font-weight:700;color:var(--muted);line-height:1.15;text-align:center}
+  .avatar-mini.sel{border-color:var(--cortis-green);box-shadow:0 0 0 2px var(--ring)}
+  .avatar-mini.sel span{color:var(--accent)}
+  .avatar-summary-img{height:96px;width:auto;max-width:84px;object-fit:contain;display:block;flex:none;filter:drop-shadow(0 4px 5px rgba(28,25,23,.18))}
+  .avatar-summary-none{width:64px;height:96px;flex:none;display:flex;align-items:center;justify-content:center;border:2px dashed var(--line);border-radius:12px;color:var(--muted);font-size:12px;font-weight:700;text-align:center;line-height:1.4}
+  .avatar-summary-info{flex:1;min-width:0}
+  .avatar-summary-label{font-size:11.5px;font-weight:700;color:var(--muted)}
+  .avatar-summary-name{font-size:19px;font-weight:900;color:var(--ink);margin-top:2px;line-height:1.25}
+  .avatar-change-btn{flex:none;border:none;background:var(--accent);color:#fff;font-family:inherit;font-size:14px;font-weight:800;border-radius:999px;padding:10px 18px;cursor:pointer;min-height:44px;-webkit-tap-highlight-color:transparent}
+  .avatar-change-btn:active{transform:scale(.96)}
+  .avatar-expand-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 8px}
+  .avatar-expand-title{font-size:13px;font-weight:700;color:var(--muted)}
+  .avatar-collapse-btn{flex:none;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-family:inherit;font-size:13px;font-weight:800;border-radius:999px;padding:7px 16px;cursor:pointer;min-height:36px;-webkit-tap-highlight-color:transparent}
+  .avatar-collapse-btn:active{transform:scale(.96)}
   .person-avatar-img{height:50px;width:auto;max-width:56px;object-fit:contain;display:block;flex:none;filter:drop-shadow(0 3px 4px rgba(28,25,23,.18))}
   .pair-status .person-avatar-img{height:46px}
   .entry-avatar-img{height:32px;width:auto;max-width:36px;object-fit:contain;vertical-align:-9px}
@@ -595,7 +615,19 @@
   .qc-meanings{margin-top:11px;display:flex;flex-direction:column;gap:5px}
   .qc-meaning{font-size:15.5px;font-weight:700;line-height:1.45}
   .qc-meaning.main{font-weight:900}
-  .qc-audio-tip{margin-top:10px;font-size:13.5px;font-weight:800;color:var(--accent)}
+  /* 翻卡：题目区（单词气泡＋4 个选项）是正面，单词卡是背面，两面占同一区域、同等大小，
+     答完自动 rotateY 翻面，翻卡不撑长页面；背面内容比正面高时在背面内部滚动。 */
+  .quiz-flip{perspective:1200px}
+  .quiz-flip-inner{position:relative;transform-style:preserve-3d;transition:transform .5s ease}
+  .quiz-flip-inner.flipped{transform:rotateY(180deg)}
+  .quiz-face{backface-visibility:hidden;-webkit-backface-visibility:hidden}
+  .quiz-face.quiz-front{position:relative}
+  .quiz-face.quiz-back{position:absolute;inset:0;transform:rotateY(180deg)}
+  .quiz-back-scroll{height:100%;overflow-y:auto;display:flex;flex-direction:column;-webkit-overflow-scrolling:touch}
+  .quiz-fb-back{margin-top:0}
+  .quiz-back .quiz-card{margin-top:10px}
+  .quiz-back #quizNextBtn{margin-top:12px;flex:none}
+  @media (prefers-reduced-motion: reduce){ .quiz-flip-inner{transition:none} }
   /* ---------- 充电页：CORTIS 歌单 ---------- */
   .music-now{font-size:14.5px;font-weight:800;margin:2px 0 10px}
   .music-audio{width:100%;display:block}
@@ -928,28 +960,38 @@
         <span class="quiz-chip" id="quizScore">词库共 … · 已答 0 · 答对 0</span>
         <span class="quiz-chip streak" id="quizStreak">🔥 连对 0</span>
       </div>
-      <div class="quiz-word">
-        <span class="qw-en" id="quizWord">…</span>
-        <span class="qw-tip">这个单词是什么意思？</span>
-      </div>
-      <div class="quiz-opts">
-        <button type="button" class="quiz-opt" id="quizOptA"></button>
-        <button type="button" class="quiz-opt" id="quizOptB"></button>
-        <button type="button" class="quiz-opt" id="quizOptC"></button>
-        <button type="button" class="quiz-opt" id="quizOptD"></button>
-      </div>
-      <div class="quiz-fb" id="quizFb" aria-live="polite"></div>
-      <div class="quiz-card hidden" id="quizCard">
-        <div class="qc-top">
-          <span class="qc-word" id="quizCardWord"></span>
-          <button type="button" class="qc-say" id="quizCardSay">🔊 发音</button>
+      <div class="quiz-flip" id="quizFlip">
+        <div class="quiz-flip-inner" id="quizFlipInner">
+          <div class="quiz-face quiz-front">
+            <div class="quiz-word">
+              <span class="qw-en" id="quizWord">…</span>
+              <span class="qw-tip">这个单词是什么意思？</span>
+            </div>
+            <div class="quiz-opts">
+              <button type="button" class="quiz-opt" id="quizOptA"></button>
+              <button type="button" class="quiz-opt" id="quizOptB"></button>
+              <button type="button" class="quiz-opt" id="quizOptC"></button>
+              <button type="button" class="quiz-opt" id="quizOptD"></button>
+            </div>
+            <div class="quiz-fb" id="quizFb" aria-live="polite"></div>
+          </div>
+          <div class="quiz-face quiz-back" aria-hidden="true">
+            <div class="quiz-back-scroll">
+              <div class="quiz-fb quiz-fb-back" id="quizFbBack" aria-live="polite"></div>
+              <div class="quiz-card" id="quizCard">
+                <div class="qc-top">
+                  <span class="qc-word" id="quizCardWord"></span>
+                  <button type="button" class="qc-say" id="quizCardSay">🔊 发音</button>
+                </div>
+                <div class="qc-phon hidden" id="quizCardUk"></div>
+                <div class="qc-phon hidden" id="quizCardUs"></div>
+                <div class="qc-meanings" id="quizCardMeanings"></div>
+              </div>
+              <button class="btn btn-primary hidden" id="quizNextBtn" type="button">下一题 →</button>
+            </div>
+          </div>
         </div>
-        <div class="qc-phon hidden" id="quizCardUk"></div>
-        <div class="qc-phon hidden" id="quizCardUs"></div>
-        <div class="qc-meanings" id="quizCardMeanings"></div>
-        <div class="qc-audio-tip hidden" id="quizCardAudioTip">读音生成中，稍后再试试～</div>
       </div>
-      <button class="btn btn-primary hidden" id="quizNextBtn" type="button">下一题 →</button>
       <div class="energy-sub">📕 错题本<span id="quizWrongCount"></span></div>
       <div class="quiz-wrong-list" id="quizWrongList"></div>
       <button class="btn btn-ghost" id="quizWrongBtn" type="button">再练错题</button>
@@ -1013,12 +1055,32 @@
     <span class="step-tag">我的形象</span>
     <h2>选你的形象</h2>
     <p class="hint">这 14 个小人里挑一个当你的形象，点一个选中，再点下面的保存。选好后它会出现在你的昵称旁边、配对状态和你的打卡记录旁边，对方也能看到；你和对方选一样的也没关系。</p>
-    <div class="avatar-picker" id="avatarPicker"></div>
-    <div class="chibi-current" id="avatarCurrent"></div>
-    <div class="field-err" id="avatarErr"></div>
-    <div class="chibi-msg" id="avatarMsg"></div>
-    <div style="height:10px"></div>
-    <button class="btn btn-primary" id="saveAvatarBtn" type="button">保存我的形象</button>
+    <!-- 折叠态：当前形象（大图＋名字）＋一排 4 个小人（当前高亮）＋换形象按钮 -->
+    <div class="avatar-summary" id="avatarSummary">
+      <div class="avatar-summary-main">
+        <img class="avatar-summary-img hidden" id="avatarSummaryImg" alt="当前形象" />
+        <div class="avatar-summary-none hidden" id="avatarSummaryNone">还没选<br />形象</div>
+        <div class="avatar-summary-info">
+          <div class="avatar-summary-label">当前形象</div>
+          <div class="avatar-summary-name" id="avatarSummaryName">还没选形象</div>
+        </div>
+        <button class="avatar-change-btn" id="avatarChangeBtn" type="button">换形象</button>
+      </div>
+      <div class="avatar-mini-row" id="avatarMiniRow"></div>
+    </div>
+    <!-- 展开态：14 个小人网格，顶部可收起 -->
+    <div class="avatar-expand hidden" id="avatarExpand">
+      <div class="avatar-expand-top">
+        <span class="avatar-expand-title">点一个小人选中，再点保存</span>
+        <button class="avatar-collapse-btn" id="avatarCollapseBtn" type="button">收起</button>
+      </div>
+      <div class="avatar-picker" id="avatarPicker"></div>
+      <div class="chibi-current" id="avatarCurrent"></div>
+      <div class="field-err" id="avatarErr"></div>
+      <div class="chibi-msg" id="avatarMsg"></div>
+      <div style="height:10px"></div>
+      <button class="btn btn-primary" id="saveAvatarBtn" type="button">保存我的形象</button>
+    </div>
   </section>
 
   <!-- 第二步：配对 -->
@@ -1163,6 +1225,7 @@
   var myAvatar = null;        // 我在云端存的形象（study_user.avatar）
   var partnerAvatar = null;   // 对方在云端存的形象
   var selectedAvatar = null;  // 形象选择器里当前点选的（还没保存）
+  var avatarPickerOpen = false; // 形象选择器是否展开（默认收起，只显示当前形象）
   var avatarTouched = false;  // 用户手动点过形象选择器后，刷新不覆盖他的选择
   var avatarReadFailed = false;
   var myChibi = null;        // 我在云端存的形象（study_user.chibi）
@@ -2447,7 +2510,35 @@
     setAvatarImg("partnerPairAvatarImg", "partnerAvatar", pa, "对方的形象");
     setAvatarImg("partnerAvatarImg2", "partnerAvatar2", pa, "对方的形象");
   }
+  // 折叠/展开形象选择器：收起时只显示当前形象大图＋名字＋换形象按钮，展开时显示 14 个小人网格
+  function renderAvatarFold(){
+    var sum = $("avatarSummary"), exp = $("avatarExpand");
+    if(sum) sum.classList.toggle("hidden", avatarPickerOpen);
+    if(exp) exp.classList.toggle("hidden", !avatarPickerOpen);
+    var img = $("avatarSummaryImg"), none = $("avatarSummaryNone"), name = $("avatarSummaryName"), btn = $("avatarChangeBtn");
+    if(img){
+      if(myAvatar){ img.src = avatarUrl(myAvatar); img.alt = (AVATAR_NAMES[myAvatar] || myAvatar) + " Q 版形象"; }
+      img.classList.toggle("hidden", !myAvatar);
+    }
+    if(none) none.classList.toggle("hidden", !!myAvatar);
+    if(name) name.textContent = myAvatar ? (AVATAR_NAMES[myAvatar] || myAvatar) : "还没选形象";
+    if(btn) btn.textContent = myAvatar ? "换形象" : "选形象";
+    // 折叠态小排：固定显示 4 个小人，当前用的高亮；当前不在前 4 个时，把它放到最前面、再按原顺序补 3 个
+    var row = $("avatarMiniRow");
+    if(row){
+      var list;
+      if(myAvatar && AVATAR_FILES.indexOf(myAvatar) >= 4){
+        list = [myAvatar].concat(AVATAR_FILES.filter(function(f){ return f !== myAvatar; }).slice(0, 3));
+      } else {
+        list = AVATAR_FILES.slice(0, 4);
+      }
+      row.innerHTML = list.map(function(f){
+        return '<div class="avatar-mini' + (f === myAvatar ? " sel" : "") + '"><img src="' + avatarUrl(f) + '" alt="' + (AVATAR_NAMES[f] || f) + '" loading="lazy" onerror="this.style.visibility=\'hidden\'" /><span>' + (AVATAR_NAMES[f] || f) + '</span></div>';
+      }).join("");
+    }
+  }
   function renderAvatarPicker(){
+    renderAvatarFold();
     var box = $("avatarPicker");
     if(box){
       if(!box.children.length){
@@ -2486,6 +2577,7 @@
       myAvatar = validAvatar(r.data && r.data.avatar) || selectedAvatar;
       selectedAvatar = myAvatar;
       avatarTouched = false;
+      avatarPickerOpen = false; // 保存成功后自动收起选择器
       avatarReadFailed = false;
       if(msg) msg.textContent = "形象已保存";
       toast("形象已保存");
@@ -3400,6 +3492,16 @@
     renderAvatarPicker();
   });
   $("saveAvatarBtn").addEventListener("click", saveAvatar);
+  $("avatarChangeBtn").addEventListener("click", function(e){
+    if(e) e.stopPropagation();
+    avatarPickerOpen = true;
+    renderAvatarFold();
+  });
+  $("avatarCollapseBtn").addEventListener("click", function(e){
+    if(e) e.stopPropagation();
+    avatarPickerOpen = false;
+    renderAvatarFold();
+  });
   $("myChibiBtn").addEventListener("click", function(e){ pokeChibi("me", e); });
   $("partnerChibiBtn").addEventListener("click", function(e){ pokeChibi("partner", e); });
   var myPh = $("myChibiPlaceholder");
@@ -3507,8 +3609,7 @@
     { w: "demand", ok: "要求；需求", no: "供应；提供" },
     { w: "depend", ok: "依靠；取决于", no: "独立；自主" }
   ];
-  var QUIZ_BANK_URL = "https://phphamvanbhdxvwbmfag.supabase.co/storage/v1/object/public/checkin-photos/words/wordbank-4500-v4.json";
-  var QUIZ_AUDIO_BASE = "https://phphamvanbhdxvwbmfag.supabase.co/storage/v1/object/public/checkin-photos/words/audio/abby/";
+  var QUIZ_BANK_URL = "https://phphamvanbhdxvwbmfag.supabase.co/storage/v1/object/public/checkin-photos/words/wordbank-4500-v5.json";
   var QUIZ_LS_KEY = "duo_study_quiz_v1";
   var quizBank = null, quizBankLoading = false, quizBankTotal = 0;
   var quizMastered = {}, quizWrongListData = [];
@@ -3733,6 +3834,8 @@
     var opts = quizOptEls();
     for(var i=0;i<opts.length;i++){ if(opts[i]){ opts[i].textContent = ""; opts[i].className = "quiz-opt"; opts[i].disabled = true; } }
     if(fb){ fb.textContent = ""; fb.className = "quiz-fb"; }
+    var fbBack = $("quizFbBack");
+    if(fbBack){ fbBack.textContent = ""; fbBack.className = "quiz-fb quiz-fb-back"; }
     if(next) next.classList.add("hidden");
     quizRenderScore();
   }
@@ -3743,19 +3846,29 @@
         var it = data[i];
         if(it && typeof it.word === "string" && it.word && typeof it.meaning === "string" && it.meaning){
           /* alternates 是这个词的另外几个意思（最多 3 个）：清洗成字符串数组，
-             去掉空值、和主要意思重复的、以及彼此重复的。 */
-          var alts = [], seen = {};
+             去掉空值、和主要意思重复的、以及彼此重复的。
+             v5 词库还带词性：meaning_pos 是主要意思的词性，alternates_pos 是每个另外意思
+             的词性（n/v/adj/adv/prep 等，空字符串 = 词性未知）。altsPos 与 alts 一一对应、
+             同步增删，挑第二个正确答案时按词性用（见 quizCorrectTexts）。 */
+          var alts = [], altsPos = [], seen = {};
           seen[it.meaning] = true;
+          var rawAltPos = (Object.prototype.toString.call(it.alternates_pos) === "[object Array]") ? it.alternates_pos : [];
           if(Object.prototype.toString.call(it.alternates) === "[object Array]"){
             for(var j=0;j<it.alternates.length && alts.length < 3;j++){
               var a = it.alternates[j];
-              if(typeof a === "string" && a && !seen[a]){ seen[a] = true; alts.push(a); }
+              if(typeof a === "string" && a && !seen[a]){
+                seen[a] = true;
+                alts.push(a);
+                var ap = rawAltPos[j];
+                altsPos.push((typeof ap === "string") ? ap.replace(/^\s+|\s+$/g, "") : "");
+              }
             }
           }
-          /* v4 词库带英式/美式音标（不带斜杠，可能为空）：原样留着，单词卡里显示时再补斜杠 */
+          var mPos = (typeof it.meaning_pos === "string") ? it.meaning_pos.replace(/^\s+|\s+$/g, "") : "";
+          /* 词库带英式/美式音标（不带斜杠，可能为空）：原样留着，单词卡里显示时再补斜杠 */
           var puk = (typeof it.phonetic_uk === "string") ? it.phonetic_uk.replace(/^\s+|\s+$/g, "") : "";
           var pus = (typeof it.phonetic_us === "string") ? it.phonetic_us.replace(/^\s+|\s+$/g, "") : "";
-          out.push({ word: it.word, meaning: it.meaning, alternates: alts, phonetic_uk: puk, phonetic_us: pus });
+          out.push({ word: it.word, meaning: it.meaning, meaning_pos: mPos, alternates: alts, alternates_pos: altsPos, phonetic_uk: puk, phonetic_us: pus });
         }
       }
     }
@@ -3763,7 +3876,7 @@
   }
   function quizFallbackBank(){
     var out = [];
-    for(var i=0;i<QUIZ_WORDS.length;i++) out.push({ word: QUIZ_WORDS[i].w, meaning: QUIZ_WORDS[i].ok, alternates: [], phonetic_uk: "", phonetic_us: "" });
+    for(var i=0;i<QUIZ_WORDS.length;i++) out.push({ word: QUIZ_WORDS[i].w, meaning: QUIZ_WORDS[i].ok, meaning_pos: "", alternates: [], alternates_pos: [], phonetic_uk: "", phonetic_us: "" });
     return out;
   }
   function quizSetBank(list){
@@ -3800,12 +3913,27 @@
     for(i=0;i<quizBank.length;i++){ if(!quizMastered[quizBank[i].word]) pool.push(quizBank[i]); }
     return pool;
   }
-  /* 本题的正确答案：一词多义的词（alternates 非空）有 2 个——主要意思和第一个另外意思；
-     只有一个意思的词只有主要意思 1 个。 */
+  /* 本题的正确答案：一词多义的词（alternates 非空）有 2 个——主要意思 + 一个另外意思；
+     只有一个意思的词只有主要意思 1 个。
+     第二个正确答案按词性挑，让两个正确答案尽量词性不一样、不认识单词也蒙不出来：
+     先看第一个另外意思——它的词性未知（空字符串）或与主要意思的词性不同，就用它；
+     如果它的词性已知且与主要意思相同，就往后找第一个词性与主要意思不同的另外意思；
+     一个都找不到，就回落用第一个另外意思。 */
   function quizCorrectTexts(item){
     var alts = (item && item.alternates) || [];
-    if(alts.length) return [item.meaning, alts[0]];
-    return [item.meaning];
+    if(!alts.length) return [item.meaning];
+    var mainPos = (typeof item.meaning_pos === "string") ? item.meaning_pos : "";
+    var altPos = (item.alternates_pos && Object.prototype.toString.call(item.alternates_pos) === "[object Array]") ? item.alternates_pos : [];
+    function posAt(idx){ var p = altPos[idx]; return (typeof p === "string") ? p : ""; }
+    var pick = 0, p0 = posAt(0);
+    if(p0 !== "" && p0 === mainPos){
+      pick = -1;
+      for(var i=1;i<alts.length;i++){
+        if(posAt(i) !== mainPos){ pick = i; break; }
+      }
+      if(pick < 0) pick = 0;
+    }
+    return [item.meaning, alts[pick]];
   }
   /* 挑干扰项：从词库里随机取其他单词的意思。四个选项的中文意思必须互不相同，
      而且这个词自己的任何一个意思（主要意思 + 全部另外意思）都不能混进干扰项——
@@ -3858,7 +3986,7 @@
     quizLocked = false;
     wordEl.textContent = item.word;
     /* 四个选项排成两行两列（.quiz-opts 本来就是两列网格）：
-       一词多义的词有 2 个正确答案（不常见的意思 = 第一个 alternates，主要意思 = meaning），
+       一词多义的词有 2 个正确答案（不常见的意思 = 按词性挑出的那个 alternates，主要意思 = meaning），
        只有一个意思的词只有 1 个正确答案，其余位置是互不相同的干扰意思。
        两个正确答案时，不常见的意思必须排在主要意思前面（位置序号更小），其余位置随机。 */
     var corrects = quizCorrectTexts(item);
@@ -3900,10 +4028,23 @@
     if(next) next.classList.add("hidden");
     quizRenderScore();
   }
-  /* ---------- 单词卡（答完亮出：音标 + 全部意思 + 发音） ---------- */
+  /* ---------- 单词卡（答完翻面亮出：音标 + 全部意思 + 发音） ---------- */
+  /* 出新题/加载时把卡翻回正面；单词卡内容留在背面，下次答完由 quizShowCard 换成新词的。 */
   function quizHideCard(){
-    var card = $("quizCard");
-    if(card) card.classList.add("hidden");
+    var inner = $("quizFlipInner"), back = document.querySelector(".quiz-face.quiz-back");
+    if(inner) inner.classList.remove("flipped");
+    if(back) back.setAttribute("aria-hidden", "true");
+  }
+  /* 答完自动翻面：先在正面停约半秒看清对错（答错的红色抖动播完），再翻到背面单词卡。 */
+  function quizFlipToBack(item){
+    var inner = $("quizFlipInner"), back = document.querySelector(".quiz-face.quiz-back");
+    if(!inner) return;
+    setTimeout(function(){
+      if(quizLocked && quizCurItem === item){
+        inner.classList.add("flipped");
+        if(back) back.setAttribute("aria-hidden", "false");
+      }
+    }, 500);
   }
   function quizSetPhon(el, label, phon){
     if(!el) return;
@@ -3934,33 +4075,77 @@
         mBox.appendChild(row);
       }
     }
-    var tip = $("quizCardAudioTip");
-    if(tip) tip.classList.add("hidden");
-    card.classList.remove("hidden");
+    quizFlipToBack(item);
   }
-  /* 发音：音频按 单词小写 拼地址；音频还在后台一批批生成，没生成好的词点了就提示“读音生成中”，不报错。 */
-  var quizCardAudio = null;
-  function quizAudioPending(){
-    var tip = $("quizCardAudioTip");
-    if(tip) tip.classList.remove("hidden");
+  /* 发音（混合模式）：点发音时先悄悄试一下这个词有没有 Abby 克隆音频——
+     有就直接播它；没有（还没生成出来）就立刻用手机/浏览器自带的语音（speechSynthesis）读单词本身，
+     优先挑美式英文（en-US）语音。两种声音都不显示任何提示。
+     语音列表常是异步加载的，voiceschanged 时刷新一次缓存。设备没有英文语音时退回系统默认语音读。 */
+  var quizVoiceUS = null;
+  function quizPickVoice(){
+    try{
+      var vs = window.speechSynthesis ? window.speechSynthesis.getVoices() : [];
+      var i, v;
+      for(i=0;i<vs.length;i++){ v = vs[i]; if(v && v.lang && v.lang.replace("_", "-").toLowerCase() === "en-us"){ quizVoiceUS = v; return; } }
+      for(i=0;i<vs.length;i++){ v = vs[i]; if(v && v.lang && v.lang.replace("_", "-").toLowerCase().indexOf("en") === 0){ quizVoiceUS = v; return; } }
+    }catch(e){}
   }
+  if(window.speechSynthesis){
+    quizPickVoice();
+    try{ window.speechSynthesis.addEventListener("voiceschanged", quizPickVoice); }catch(e){}
+  }
+  function quizSpeakTTS(word){
+    if(!window.speechSynthesis) return;
+    try{
+      window.speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(String(word));
+      u.lang = "en-US";
+      if(!quizVoiceUS) quizPickVoice();
+      if(quizVoiceUS) u.voice = quizVoiceUS;
+      window.speechSynthesis.speak(u);
+    }catch(e){}
+  }
+  /* Abby 克隆音频地址：每个词一个 mp3，文件名是单词小写。 */
+  var QUIZ_ABBY_BASE = "https://phphamvanbhdxvwbmfag.supabase.co/storage/v1/object/public/checkin-photos/words/audio/abby/";
+  /* 探测结果按词缓存（本会话内）：true=有克隆音频，false=没有，避免重复点发音时反复探测。 */
+  var quizAbbyCache = {};
+  var quizAbbyAudio = null;
   function quizPlayWord(){
     if(!quizCurItem) return;
-    var tip = $("quizCardAudioTip");
-    if(tip) tip.classList.add("hidden");
-    if(!quizCardAudio){
-      quizCardAudio = new Audio();
-      quizCardAudio.addEventListener("error", function(){ quizAudioPending(); });
-      quizCardAudio.addEventListener("playing", function(){ var t = $("quizCardAudioTip"); if(t) t.classList.add("hidden"); });
+    var word = String(quizCurItem.word || "").trim();
+    if(!word) return;
+    var key = word.toLowerCase();
+    /* 先停掉上一声（克隆音频或自带语音），避免叠音 */
+    try{ if(quizAbbyAudio){ quizAbbyAudio.pause(); quizAbbyAudio = null; } }catch(e){}
+    if(window.speechSynthesis){ try{ window.speechSynthesis.cancel(); }catch(e){} }
+    if(quizAbbyCache[key] === false){ quizSpeakTTS(word); return; }
+    var url = QUIZ_ABBY_BASE + encodeURIComponent(key) + ".mp3";
+    function playAbby(){
+      try{
+        var a = new Audio(url);
+        quizAbbyAudio = a;
+        a.addEventListener("error", function(){
+          /* 探测时还在、播放时加载失败：当作没有，改用自带语音，并更新缓存 */
+          quizAbbyCache[key] = false;
+          if(quizAbbyAudio === a) quizAbbyAudio = null;
+          quizSpeakTTS(word);
+        });
+        var p = a.play();
+        if(p && p.catch){ p.catch(function(){ /* 自动播放被拦等情况不打扰用户 */ }); }
+      }catch(e){ quizSpeakTTS(word); }
     }
-    try{ quizCardAudio.pause(); }catch(e){}
-    quizCardAudio.src = QUIZ_AUDIO_BASE + encodeURIComponent(String(quizCurItem.word).toLowerCase()) + ".mp3";
-    var p = null;
-    try{ p = quizCardAudio.play(); }catch(e){ quizAudioPending(); return; }
-    if(p && p.catch) p.catch(function(err){
-      if(err && err.name === "AbortError") return;
-      quizAudioPending();
-    });
+    if(quizAbbyCache[key] === true){ playAbby(); return; }
+    /* 还没探过：悄悄发一个 HEAD，有（2xx）就播克隆音频，没有/网络出错就用自带语音 */
+    if(window.fetch){
+      fetch(url, { method: "HEAD" }).then(function(res){
+        if(res && res.ok){ quizAbbyCache[key] = true; playAbby(); }
+        else{ quizAbbyCache[key] = false; quizSpeakTTS(word); }
+      }).catch(function(){ quizSpeakTTS(word); });
+    }else{
+      /* 老浏览器没有 fetch：直接尝试加载播放，加载失败再回退自带语音 */
+      quizAbbyCache[key] = true;
+      playAbby();
+    }
   }
   function quizAnswer(side){
     if(quizLocked || !quizCurItem) return;
@@ -3990,6 +4175,9 @@
           ? "🎉 两个都选对啦！「" + item.word + "」既是「" + quizCorrectTexts(item)[1] + "」，也是「" + item.meaning + "」"
           : "🎉 答对啦！就是「" + item.meaning + "」";
         fb.className = "quiz-fb good";
+        /* 同一份反馈也放到背面单词卡顶部，翻过去第一眼就能看到 */
+        var fbB1 = $("quizFbBack");
+        if(fbB1){ fbB1.textContent = fb.textContent; fbB1.className = "quiz-fb quiz-fb-back good"; }
       }
       if(energyChar && !energyBusy){
         var hero = $("energyHero");
@@ -4014,6 +4202,9 @@
         var cts = quizCorrectTexts(item);
         fb.textContent = "答错啦～「" + item.word + "」的正确意思是" + (cts.length === 2 ? "「" + cts[1] + "」和「" + cts[0] + "」" : "「" + cts[0] + "」") + "，已放进错题本";
         fb.className = "quiz-fb bad";
+        /* 同一份反馈也放到背面单词卡顶部，翻过去第一眼就能看到 */
+        var fbB2 = $("quizFbBack");
+        if(fbB2){ fbB2.textContent = fb.textContent; fbB2.className = "quiz-fb quiz-fb-back bad"; }
       }
       if(energyChar && !energyBusy) showEnergyBubble("没关系，记住它，下次就对啦！", 1800);
     }
@@ -4021,7 +4212,7 @@
     renderBadges();
     quizRenderWrongBook();
     for(var x=0;x<opts.length;x++) opts[x].disabled = true;
-    /* 答对答错都亮出整张单词卡，看完点「下一题」才继续（不自动跳） */
+    /* 答对答错都翻面亮出背面单词卡，看完点「下一题」翻回正面出新题（不自动跳） */
     quizShowCard(item);
     if(next) next.classList.remove("hidden");
     quizRenderScore();
@@ -4197,7 +4388,7 @@
     clearAllLocal();
     me={id:null,name:""}; pair=null; partner={id:null,name:"学习搭子"};
     myCheckins=[]; partnerCheckins=[]; myChibi=null; partnerChibi=null; selectedChibi=null; chibiTouched=false;
-    myAvatar=null; partnerAvatar=null; selectedAvatar=null; avatarTouched=false;
+    myAvatar=null; partnerAvatar=null; selectedAvatar=null; avatarTouched=false; avatarPickerOpen=false;
     $("nameInput").value="";
     toast("本机身份已清除");
     render();
