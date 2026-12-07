@@ -343,6 +343,10 @@
   .q-verdict-tag.right{color:var(--green)}
   .q-verdict-tag.wrong{color:var(--red)}
   .q-note{font-size:13.5px;color:var(--muted);margin-left:8px;word-break:break-word}
+  .q-field-note{font-size:12.5px;color:var(--muted);margin-top:6px;line-height:1.5}
+  .q-reveal{margin-top:12px;background:var(--accent-soft);border-radius:10px;padding:10px 12px}
+  .q-reveal .entry-img{margin-top:8px}
+  .q-fix-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;font-size:13px;color:var(--muted)}
 
   /* ---------- 分页标签 ---------- */
   .tab-page{display:none}
@@ -827,15 +831,21 @@
   <section class="card hidden" id="questionSection">
     <span class="step-tag">互相出题</span>
     <h2>互相出题</h2>
-    <p class="hint">拍一道题发给对方，对方答完你来判对错，判完答题的人还能补上正确答案。</p>
+    <p class="hint">出题时同时拍下题目照片和答案照片，再填一个最终答案（证明题可以不填）。对方只能看到题目照片和补充说明，答完后有最终答案的自动判对错、没填的等你手动判，判完立刻公布答案。</p>
     <div class="q-missing hidden" id="qMissing">出题功能等表建好就能用</div>
     <div id="qMain">
       <div class="q-sub">出一道题</div>
-      <label class="photo-pick" for="qImageInput">＋ 选择题目图片（必填）</label>
+      <label class="photo-pick" for="qImageInput">＋ 选择题目照片（必填）</label>
       <input type="file" id="qImageInput" accept="image/*" class="hidden" />
       <div class="photo-preview hidden" id="qImagePreview"></div>
-      <label class="flabel" for="qTextInput">补充说明（可选）</label>
-      <input type="text" id="qTextInput" placeholder="补充说明一下这道题（可选）" maxlength="200" autocomplete="off" />
+      <label class="photo-pick" for="qSolImageInput" style="margin-top:10px">＋ 选择答案照片（必填）</label>
+      <input type="file" id="qSolImageInput" accept="image/*" class="hidden" />
+      <div class="photo-preview hidden" id="qSolImagePreview"></div>
+      <div class="q-field-note">答案照片对方答题时看不到，判完才会公布。</div>
+      <label class="flabel" for="qFinalInput">最终答案（选填，证明题可以不填）</label>
+      <input type="text" id="qFinalInput" placeholder="比如 1/2、x=3……证明题可以不填" maxlength="200" autocomplete="off" />
+      <label class="flabel" for="qTextInput">补充说明（选填）</label>
+      <input type="text" id="qTextInput" placeholder="补充说明一下这道题（选填）" maxlength="200" autocomplete="off" />
       <div class="field-err" id="qErr"></div>
       <div style="height:12px"></div>
       <button class="btn btn-primary" id="askBtn" type="button">出题</button>
@@ -1945,11 +1955,14 @@
   var questions = [];
   var questionsReady = null; // null=还没查过，true=表可用，false=表没建好
   var qImageFile = null;
-  var qAnswerFiles = {};   // 题 id -> File
-  var qSolutionFiles = {}; // 题 id -> File
+  var qSolImageFile = null;
   var qVerdictSel = {};    // 题 id -> "对" / "错"
 
   function qHasAnswer(q){ return !!((q.answer_text && String(q.answer_text).trim()) || q.answer_image_url); }
+  /* 自动判题比对：去掉所有空格、不区分大小写 */
+  function qNorm(s){ return String(s==null?"":s).replace(/\s+/g,"").toLowerCase(); }
+  /* 自动判的题：judged_at 与 answered_at 是同一次提交写下的同一时刻；出题人改判后 judged_at 会变新，改判入口随之消失（只能改一次） */
+  function qIsAuto(q){ return !!(q.verdict && q.answered_at && q.judged_at && String(q.judged_at)===String(q.answered_at)); }
   async function fetchQuestions(){
     questions = [];
     if(!sb || me.id==null || partner.id==null){ questionsReady = null; return; }
@@ -1967,7 +1980,7 @@
       + (q.question_text? '<div class="q-text">'+esc(q.question_text)+'</div>' : "");
   }
   function qAnswerHtml(q){
-    var h = '<div class="q-label" style="margin-top:10px">答案</div>';
+    var h = '<div class="q-label" style="margin-top:10px">提交的答案</div>';
     if(q.answer_text) h += '<div class="q-text">'+esc(q.answer_text)+'</div>';
     h += qImgHtml(q.answer_image_url, "答案图片");
     return h;
@@ -1996,13 +2009,10 @@
       if(it.mine){
         ph += '<div class="q-status">等对方答题</div>';
       } else if(it.answered){
-        ph += qAnswerHtml(q)+'<div class="q-status">答案已提交，等对方判题</div>';
+        ph += qAnswerHtml(q)+'<div class="q-status">已作答，等出题人判题</div>';
       } else {
         ph += '<label class="flabel" for="qAnsText-'+q.id+'">我的答案</label>'
-          + '<input type="text" id="qAnsText-'+q.id+'" placeholder="写下你的答案" maxlength="500" autocomplete="off" />'
-          + '<label class="photo-pick" for="qAnsImg-'+q.id+'" style="margin-top:10px">＋ 选择答案图片（可选）</label>'
-          + '<input type="file" id="qAnsImg-'+q.id+'" class="hidden q-ans-file" data-qid="'+q.id+'" accept="image/*" />'
-          + '<div class="photo-count" id="qAnsFileName-'+q.id+'"></div>'
+          + '<input type="text" id="qAnsText-'+q.id+'" placeholder="输入你的答案" maxlength="500" autocomplete="off" />'
           + '<div style="height:10px"></div>'
           + '<button type="button" class="btn btn-primary btn-sm" data-qact="answer" data-qid="'+q.id+'">提交答案</button>';
       }
@@ -2036,17 +2046,15 @@
         + (q.verdict_note? '<span class="q-note">评语：'+esc(q.verdict_note)+'</span>' : "")
         + '</div>';
       if(q.solution_text || q.solution_image_url){
-        dh += '<div class="q-label" style="margin-top:10px">正确答案 / 解法</div>'
-          + (q.solution_text? '<div class="q-text">'+esc(q.solution_text)+'</div>' : "")
-          + qImgHtml(q.solution_image_url, "正确答案图片");
-      } else if(!mine){
-        dh += '<label class="flabel" for="qSolText-'+q.id+'">补上正确答案 / 解法</label>'
-          + '<input type="text" id="qSolText-'+q.id+'" placeholder="写下正确答案或解法" maxlength="500" autocomplete="off" />'
-          + '<label class="photo-pick" for="qSolImg-'+q.id+'" style="margin-top:10px">＋ 选择解法图片（可选）</label>'
-          + '<input type="file" id="qSolImg-'+q.id+'" class="hidden q-sol-file" data-qid="'+q.id+'" accept="image/*" />'
-          + '<div class="photo-count" id="qSolFileName-'+q.id+'"></div>'
-          + '<div style="height:10px"></div>'
-          + '<button type="button" class="btn btn-ghost btn-sm" data-qact="solution" data-qid="'+q.id+'">上传正确答案</button>';
+        dh += '<div class="q-reveal"><div class="q-label">公布的答案</div>'
+          + (q.solution_text? '<div class="q-text">最终答案：'+esc(q.solution_text)+'</div>' : "")
+          + qImgHtml(q.solution_image_url, "答案照片")
+          + '</div>';
+      }
+      if(mine && qIsAuto(q)){
+        var flip = right? "错" : "对";
+        dh += '<div class="q-fix-row"><span>这是自动判的，写法不一样被误判了？</span>'
+          + '<button type="button" class="btn btn-ghost btn-sm" data-qact="override" data-val="'+flip+'" data-qid="'+q.id+'">改判为「'+flip+'」（只能改一次）</button></div>';
       }
       dh += '</div>';
     });
@@ -2065,19 +2073,30 @@
   async function askQuestion(){
     if(clientDown("qErr")) return;
     if(partner.id==null){ showErr("qErr","对方还没加入，等配对完成再出题吧。"); return; }
-    if(!qImageFile){ showErr("qErr","先选一张题目图片"); toast("先选一张题目图片"); return; }
+    if(!qImageFile){ showErr("qErr","先选一张题目照片"); toast("先选一张题目照片"); return; }
+    if(!qSolImageFile){ showErr("qErr","再选一张答案照片"); toast("再选一张答案照片"); return; }
     showErr("qErr","");
     var btn=$("askBtn"); btn.disabled=true; btn.textContent="正在出题…";
     try{
-      var url = await uploadPhoto(qImageFile);
+      var qUrl = await uploadPhoto(qImageFile);
+      var sUrl = await uploadPhoto(qSolImageFile);
       var r = await sb.from("study_question").insert({
-        asker_id: me.id, question_image_url: url, question_text: $("qTextInput").value.trim()
+        asker_id: me.id,
+        question_image_url: qUrl,
+        solution_image_url: sUrl,
+        solution_text: $("qFinalInput").value.trim(),
+        question_text: $("qTextInput").value.trim()
       });
       if(r.error) throw r.error;
       qImageFile = null;
+      qSolImageFile = null;
       try{ $("qImageInput").value=""; }catch(e){}
+      try{ $("qSolImageInput").value=""; }catch(e){}
       $("qImagePreview").classList.add("hidden");
       $("qImagePreview").innerHTML="";
+      $("qSolImagePreview").classList.add("hidden");
+      $("qSolImagePreview").innerHTML="";
+      $("qFinalInput").value="";
       $("qTextInput").value="";
       toast("题目已发出，等对方来答");
       await refreshQuestionsQuiet();
@@ -2089,17 +2108,23 @@
     var q = findQuestion(id); if(!q) return;
     var textEl = $("qAnsText-"+id);
     var text = textEl? textEl.value.trim() : "";
-    var file = qAnswerFiles[id]||null;
-    if(!text && !file){ toast("先写个答案，或者选一张答案图片"); return; }
+    if(!text){ toast("先输入你的答案"); return; }
     if(clientDown()) return;
     btn.disabled=true; btn.textContent="正在提交…";
     try{
-      var upd = { answer_text: text, answered_at: new Date().toISOString() };
-      if(file) upd.answer_image_url = await uploadPhoto(file);
+      var nowIso = new Date().toISOString();
+      var upd = { answer_text: text, answered_at: nowIso };
+      var autoVerdict = "";
+      if(q.solution_text && qNorm(q.solution_text)){
+        autoVerdict = (qNorm(text)===qNorm(q.solution_text))? "对" : "错";
+        upd.verdict = autoVerdict;
+        upd.judged_at = nowIso;
+      }
       var r = await sb.from("study_question").update(upd).eq("id", q.id);
       if(r.error) throw r.error;
-      delete qAnswerFiles[id];
-      toast("答案已提交，等对方判题");
+      if(autoVerdict==="对") toast("判好了：答对了 ✓ 答案已公布");
+      else if(autoVerdict==="错") toast("判好了：这道答错了，答案已公布，去已完成里看");
+      else toast("已作答，等出题人判题");
       await refreshQuestionsQuiet();
     }catch(e){
       toast("提交失败："+errText(e));
@@ -2124,25 +2149,22 @@
       toast("判定失败："+errText(e));
     }finally{ btn.disabled=false; btn.textContent="确认判定"; }
   }
-  async function submitSolution(id, btn){
+  /* 出题人改判：只对自动判的题开放，改一次后 judged_at 变新，入口消失 */
+  async function submitOverride(id, val, btn){
     var q = findQuestion(id); if(!q) return;
-    var textEl = $("qSolText-"+id);
-    var text = textEl? textEl.value.trim() : "";
-    var file = qSolutionFiles[id]||null;
-    if(!text && !file){ toast("先写下正确答案，或者选一张解法图片"); return; }
+    if(!qIsAuto(q)){ toast("这道题已经改判过了"); return; }
     if(clientDown()) return;
-    btn.disabled=true; btn.textContent="正在上传…";
+    btn.disabled=true; btn.textContent="正在改判…";
     try{
-      var upd = { solution_text: text };
-      if(file) upd.solution_image_url = await uploadPhoto(file);
-      var r = await sb.from("study_question").update(upd).eq("id", q.id);
+      var r = await sb.from("study_question").update({
+        verdict: val, judged_at: new Date().toISOString()
+      }).eq("id", q.id);
       if(r.error) throw r.error;
-      delete qSolutionFiles[id];
-      toast("正确答案已上传");
+      toast(val==="对"? "已改判：答对了 ✓" : "已改判：这道答错了");
       await refreshQuestionsQuiet();
     }catch(e){
-      toast("上传失败："+errText(e));
-    }finally{ btn.disabled=false; btn.textContent="上传正确答案"; }
+      toast("改判失败："+errText(e));
+    }finally{ btn.disabled=false; btn.textContent="改判"; }
   }
 
   /* ---------- 成就徽章 ---------- */
@@ -3819,7 +3841,9 @@
     { title: "MOTION (feat. Juicy J)", file: "CORTIS-MOTION.m4a" },
     { title: "ACAI", file: "CORTIS-ACAI.m4a" },
     { title: "What You Want (feat. Teezo Touchdown)", file: "CORTIS-WhatYouWantTeezo.m4a" },
-    { title: "REDRED", file: "CORTIS-REDRED.m4a" }
+    { title: "REDRED", file: "CORTIS-REDRED.m4a" },
+    { title: "Spicy · aespa", file: "aespa-Spicy.m4a" },
+    { title: "Armageddon · aespa", file: "aespa-Armageddon.m4a" }
   ];
   var musicAudio = $("musicAudio");
   var musicIdx = -1;
@@ -3993,7 +4017,17 @@
     showErr("qErr","");
     var prev = $("qImagePreview");
     prev.classList.remove("hidden");
-    prev.innerHTML = '<div class="photo-thumbs"><div class="photo-thumb"><img src="'+URL.createObjectURL(f)+'" alt="题目图片预览" /></div></div><div class="photo-count">题目图片已选好，点「出题」发给对方。</div>';
+    prev.innerHTML = '<div class="photo-thumbs"><div class="photo-thumb"><img src="'+URL.createObjectURL(f)+'" alt="题目图片预览" /></div></div><div class="photo-count">题目图片已选好。</div>';
+  });
+  $("qSolImageInput").addEventListener("change", function(){
+    var f = this.files && this.files[0];
+    if(!f) return;
+    if(f.type && f.type.indexOf("image/")!==0){ showErr("qErr","选的不是图片，换一张图片吧。"); this.value=""; return; }
+    qSolImageFile = f;
+    showErr("qErr","");
+    var prev = $("qSolImagePreview");
+    prev.classList.remove("hidden");
+    prev.innerHTML = '<div class="photo-thumbs"><div class="photo-thumb"><img src="'+URL.createObjectURL(f)+'" alt="答案图片预览" /></div></div><div class="photo-count">答案图片已选好，对方答题时看不到。</div>';
   });
   $("questionSection").addEventListener("click", function(e){
     var btn = e.target && e.target.closest ? e.target.closest("[data-qact]") : null;
@@ -4003,21 +4037,7 @@
     if(act==="verdict"){ qVerdictSel[id] = btn.getAttribute("data-val"); renderQuestions(); }
     else if(act==="answer") submitAnswer(id, btn);
     else if(act==="judge") submitJudge(id, btn);
-    else if(act==="solution") submitSolution(id, btn);
-  });
-  $("questionSection").addEventListener("change", function(e){
-    var t = e.target;
-    if(!t || !t.classList || !t.files || !t.files[0]) return;
-    var qid = t.getAttribute("data-qid");
-    if(t.classList.contains("q-ans-file")){
-      qAnswerFiles[qid] = t.files[0];
-      var n = $("qAnsFileName-"+qid);
-      if(n) n.textContent = "已选答案图片："+t.files[0].name;
-    } else if(t.classList.contains("q-sol-file")){
-      qSolutionFiles[qid] = t.files[0];
-      var n2 = $("qSolFileName-"+qid);
-      if(n2) n2.textContent = "已选解法图片："+t.files[0].name;
-    }
+    else if(act==="override") submitOverride(id, btn.getAttribute("data-val"), btn);
   });
   $("saveCardBtn").addEventListener("click", saveCardImage);
   $("regenCardBtn").addEventListener("click", function(){
