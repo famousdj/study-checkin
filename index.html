@@ -519,7 +519,8 @@
   .energy-spot.on{opacity:1}
   .energy-spark{position:absolute;font-weight:900;text-shadow:0 2px 8px rgba(0,0,0,.3);animation:sparkFloat 1.8s ease-out forwards}
   @keyframes sparkFloat{0%{opacity:0;transform:translateY(10px) scale(.6) rotate(-10deg)}18%{opacity:1}100%{opacity:0;transform:translateY(-110px) scale(1.15) rotate(14deg)}}
-  .energy-hero-btn{background:none;border:none;padding:0;cursor:pointer;min-height:0;-webkit-tap-highlight-color:transparent;line-height:0;display:block}
+  .energy-hero-btn{background:none;border:none;padding:0;cursor:pointer;min-height:0;-webkit-tap-highlight-color:transparent;line-height:0;display:block;outline:none}
+  .energy-hero-btn:focus,.energy-hero-btn:focus-visible{outline:none}
   .energy-hero-btn:active{transform:scale(.97)}
   .energy-hero-btn img{height:238px;width:auto;max-width:74vw;object-fit:contain;display:block;filter:drop-shadow(0 10px 14px rgba(0,0,0,.25))}
   .energy-bubble{position:absolute;top:12px;left:50%;transform:translateX(-50%) scale(.8);width:max-content;max-width:82%;background:var(--card);border:1.5px solid var(--cortis-green);color:var(--ink);font-size:13px;font-weight:700;line-height:1.45;border-radius:12px;padding:6px 12px;opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;z-index:6;box-shadow:var(--shadow);text-align:center}
