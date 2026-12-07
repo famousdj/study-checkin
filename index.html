@@ -1184,13 +1184,13 @@
     <div id="historyList"></div>
   </section>
 
-  <div style="text-align:center;margin-top:14px">
-    <button class="text-btn" id="resetBtn" type="button">清除本机身份（换人使用这台手机时点这里）</button>
-  </div>
   <p class="foot-note">
     <b>数据存在哪里：</b>打卡记录、每日计划清单和打卡照片都存在云端（Supabase），所以你和对方在各自手机上打开这个页面，都能看到两个人的打卡进度、同一份今日计划清单和彼此的打卡照片，点右上角「刷新」就能拉到最新内容。<br />
     <b>只存在本机的：</b>你的昵称身份和配对信息只记在这台手机上，不会上传到别处；换手机或清掉浏览器数据后，需要重新设昵称、重新配对（云端已有的打卡记录不会因此消失，但新身份看不到旧的那一对，需要重新配对才能再看到）。
   </p>
+  <div style="text-align:center;margin-top:14px">
+    <button class="text-btn" id="resetBtn" type="button">清除本机身份（换人使用这台手机时点这里）</button>
+  </div>
 
 </div>
 </div>
@@ -3874,36 +3874,36 @@
     if(st) st.textContent = "🔥 连对 " + quizStreak;
   }
   /* 单词卡底图：200 张 CORTIS 照片（martin/james/juhoon/seonghyeon/keonho 每人 40 张，
-     云端 words/wordcard-bg/）。每次打开一张卡（错题本弹出 / 答题翻面）随机挑一张、
+     云端 words/wordcard-bg-s/（压好的小图））。每次打开一张卡（错题本弹出 / 答题翻面）随机挑一张、
      不和上一张重复，轻微模糊垫在卡底（.qc-bg）+ 白/粉遮罩（.qc-veil）保证文字清晰。
      照片加载好才淡入；加载失败就不设底图，留卡片原来的柔和粉色渐变底。 */
-  var QUIZ_CARD_BG_BASE = "https://phphamvanbhdxvwbmfag.supabase.co/storage/v1/object/public/checkin-photos/words/wordcard-bg/";
+  var QUIZ_CARD_BG_BASE = "https://phphamvanbhdxvwbmfag.supabase.co/storage/v1/object/public/checkin-photos/words/wordcard-bg-s/";
   var QUIZ_CARD_BG_FILES = [
-    "martin-01.webp","martin-02.jpg","martin-03.webp","martin-04.jpg","martin-05.webp","martin-06.jpg","martin-07.jpg","martin-08.webp",
-    "martin-09.webp","martin-10.jpg","martin-11.webp","martin-12.jpg","martin-13.jpg","martin-14.webp","martin-15.jpg","martin-16.jpg",
-    "martin-17.webp","martin-18.webp","martin-19.jpg","martin-20.webp","martin-21.jpg","martin-22.webp","martin-23.jpg","martin-24.jpg",
-    "martin-25.webp","martin-26.webp","martin-27.webp","martin-28.jpg","martin-29.webp","martin-30.png","martin-31.webp","martin-32.jpg",
-    "martin-33.webp","martin-34.jpg","martin-35.jpg","martin-36.jpg","martin-37.jpg","martin-38.jpg","martin-39.webp","martin-40.jpg",
-    "james-01.jpg","james-02.jpg","james-03.jpg","james-04.jpg","james-05.webp","james-06.webp","james-07.webp","james-08.webp",
-    "james-09.jpg","james-10.webp","james-11.webp","james-12.jpg","james-13.webp","james-14.jpg","james-15.webp","james-16.webp",
-    "james-17.webp","james-18.webp","james-19.jpg","james-20.webp","james-21.webp","james-22.jpg","james-23.webp","james-24.jpg",
-    "james-25.jpg","james-26.webp","james-27.webp","james-28.webp","james-29.webp","james-30.webp","james-31.webp","james-32.jpg",
-    "james-33.jpg","james-34.jpg","james-35.webp","james-36.webp","james-37.jpg","james-38.webp","james-39.webp","james-40.webp",
-    "juhoon-01.jpg","juhoon-02.jpg","juhoon-03.webp","juhoon-04.jpg","juhoon-05.jpg","juhoon-06.jpg","juhoon-07.webp","juhoon-08.webp",
-    "juhoon-09.webp","juhoon-10.jpg","juhoon-11.webp","juhoon-12.jpg","juhoon-13.jpg","juhoon-14.webp","juhoon-15.webp","juhoon-16.jpg",
-    "juhoon-17.jpg","juhoon-18.webp","juhoon-19.webp","juhoon-20.jpg","juhoon-21.jpg","juhoon-22.jpg","juhoon-23.jpg","juhoon-24.jpg",
-    "juhoon-25.jpg","juhoon-26.webp","juhoon-27.jpg","juhoon-28.jpg","juhoon-29.jpg","juhoon-30.jpg","juhoon-31.jpg","juhoon-32.jpg",
-    "juhoon-33.jpg","juhoon-34.jpg","juhoon-35.jpg","juhoon-36.jpg","juhoon-37.jpg","juhoon-38.jpg","juhoon-39.webp","juhoon-40.jpg",
-    "seonghyeon-01.png","seonghyeon-02.jpg","seonghyeon-03.jpg","seonghyeon-04.webp","seonghyeon-05.webp","seonghyeon-06.jpg","seonghyeon-07.webp","seonghyeon-08.jpg",
-    "seonghyeon-09.jpg","seonghyeon-10.webp","seonghyeon-11.webp","seonghyeon-12.jpg","seonghyeon-13.jpg","seonghyeon-14.jpg","seonghyeon-15.webp","seonghyeon-16.webp",
-    "seonghyeon-17.webp","seonghyeon-18.webp","seonghyeon-19.jpg","seonghyeon-20.jpg","seonghyeon-21.webp","seonghyeon-22.jpg","seonghyeon-23.jpg","seonghyeon-24.webp",
-    "seonghyeon-25.jpg","seonghyeon-26.webp","seonghyeon-27.jpg","seonghyeon-28.webp","seonghyeon-29.jpg","seonghyeon-30.jpg","seonghyeon-31.jpg","seonghyeon-32.jpg",
-    "seonghyeon-33.webp","seonghyeon-34.jpg","seonghyeon-35.webp","seonghyeon-36.jpg","seonghyeon-37.jpg","seonghyeon-38.jpg","seonghyeon-39.webp","seonghyeon-40.webp",
-    "keonho-01.jpg","keonho-02.jpg","keonho-03.jpg","keonho-04.jpg","keonho-05.jpg","keonho-06.webp","keonho-07.webp","keonho-08.jpg",
-    "keonho-09.webp","keonho-10.webp","keonho-11.jpg","keonho-12.webp","keonho-13.jpg","keonho-14.webp","keonho-15.webp","keonho-16.webp",
-    "keonho-17.jpg","keonho-18.jpg","keonho-19.jpg","keonho-20.jpg","keonho-21.webp","keonho-22.webp","keonho-23.webp","keonho-24.webp",
-    "keonho-25.webp","keonho-26.webp","keonho-27.png","keonho-28.jpg","keonho-29.jpg","keonho-30.webp","keonho-31.jpg","keonho-32.png",
-    "keonho-33.jpg","keonho-34.jpg","keonho-35.webp","keonho-36.webp","keonho-37.jpg","keonho-38.webp","keonho-39.webp","keonho-40.webp"
+    "martin-01.jpg","martin-02.jpg","martin-03.jpg","martin-04.jpg","martin-05.jpg","martin-06.jpg","martin-07.jpg","martin-08.jpg",
+    "martin-09.jpg","martin-10.jpg","martin-11.jpg","martin-12.jpg","martin-13.jpg","martin-14.jpg","martin-15.jpg","martin-16.jpg",
+    "martin-17.jpg","martin-18.jpg","martin-19.jpg","martin-20.jpg","martin-21.jpg","martin-22.jpg","martin-23.jpg","martin-24.jpg",
+    "martin-25.jpg","martin-26.jpg","martin-27.jpg","martin-28.jpg","martin-29.jpg","martin-30.jpg","martin-31.jpg","martin-32.jpg",
+    "martin-33.jpg","martin-34.jpg","martin-35.jpg","martin-36.jpg","martin-37.jpg","martin-38.jpg","martin-39.jpg","martin-40.jpg",
+    "james-01.jpg","james-02.jpg","james-03.jpg","james-04.jpg","james-05.jpg","james-06.jpg","james-07.jpg","james-08.jpg",
+    "james-09.jpg","james-10.jpg","james-11.jpg","james-12.jpg","james-13.jpg","james-14.jpg","james-15.jpg","james-16.jpg",
+    "james-17.jpg","james-18.jpg","james-19.jpg","james-20.jpg","james-21.jpg","james-22.jpg","james-23.jpg","james-24.jpg",
+    "james-25.jpg","james-26.jpg","james-27.jpg","james-28.jpg","james-29.jpg","james-30.jpg","james-31.jpg","james-32.jpg",
+    "james-33.jpg","james-34.jpg","james-35.jpg","james-36.jpg","james-37.jpg","james-38.jpg","james-39.jpg","james-40.jpg",
+    "juhoon-01.jpg","juhoon-02.jpg","juhoon-03.jpg","juhoon-04.jpg","juhoon-05.jpg","juhoon-06.jpg","juhoon-07.jpg","juhoon-08.jpg",
+    "juhoon-09.jpg","juhoon-10.jpg","juhoon-11.jpg","juhoon-12.jpg","juhoon-13.jpg","juhoon-14.jpg","juhoon-15.jpg","juhoon-16.jpg",
+    "juhoon-17.jpg","juhoon-18.jpg","juhoon-19.jpg","juhoon-20.jpg","juhoon-21.jpg","juhoon-22.jpg","juhoon-23.jpg","juhoon-24.jpg",
+    "juhoon-25.jpg","juhoon-26.jpg","juhoon-27.jpg","juhoon-28.jpg","juhoon-29.jpg","juhoon-30.jpg","juhoon-31.jpg","juhoon-32.jpg",
+    "juhoon-33.jpg","juhoon-34.jpg","juhoon-35.jpg","juhoon-36.jpg","juhoon-37.jpg","juhoon-38.jpg","juhoon-39.jpg","juhoon-40.jpg",
+    "seonghyeon-01.jpg","seonghyeon-02.jpg","seonghyeon-03.jpg","seonghyeon-04.jpg","seonghyeon-05.jpg","seonghyeon-06.jpg","seonghyeon-07.jpg","seonghyeon-08.jpg",
+    "seonghyeon-09.jpg","seonghyeon-10.jpg","seonghyeon-11.jpg","seonghyeon-12.jpg","seonghyeon-13.jpg","seonghyeon-14.jpg","seonghyeon-15.jpg","seonghyeon-16.jpg",
+    "seonghyeon-17.jpg","seonghyeon-18.jpg","seonghyeon-19.jpg","seonghyeon-20.jpg","seonghyeon-21.jpg","seonghyeon-22.jpg","seonghyeon-23.jpg","seonghyeon-24.jpg",
+    "seonghyeon-25.jpg","seonghyeon-26.jpg","seonghyeon-27.jpg","seonghyeon-28.jpg","seonghyeon-29.jpg","seonghyeon-30.jpg","seonghyeon-31.jpg","seonghyeon-32.jpg",
+    "seonghyeon-33.jpg","seonghyeon-34.jpg","seonghyeon-35.jpg","seonghyeon-36.jpg","seonghyeon-37.jpg","seonghyeon-38.jpg","seonghyeon-39.jpg","seonghyeon-40.jpg",
+    "keonho-01.jpg","keonho-02.jpg","keonho-03.jpg","keonho-04.jpg","keonho-05.jpg","keonho-06.jpg","keonho-07.jpg","keonho-08.jpg",
+    "keonho-09.jpg","keonho-10.jpg","keonho-11.jpg","keonho-12.jpg","keonho-13.jpg","keonho-14.jpg","keonho-15.jpg","keonho-16.jpg",
+    "keonho-17.jpg","keonho-18.jpg","keonho-19.jpg","keonho-20.jpg","keonho-21.jpg","keonho-22.jpg","keonho-23.jpg","keonho-24.jpg",
+    "keonho-25.jpg","keonho-26.jpg","keonho-27.jpg","keonho-28.jpg","keonho-29.jpg","keonho-30.jpg","keonho-31.jpg","keonho-32.jpg",
+    "keonho-33.jpg","keonho-34.jpg","keonho-35.jpg","keonho-36.jpg","keonho-37.jpg","keonho-38.jpg","keonho-39.jpg","keonho-40.jpg"
   ];
   var quizCardBgLast = -1;
   function quizCardBgShuffle(card){
