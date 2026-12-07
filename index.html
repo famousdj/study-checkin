@@ -4082,21 +4082,16 @@
     try{ window.speechSynthesis.addEventListener("voiceschanged", quizPickVoice); }catch(e){}
   }
   /* iOS 的 speechSynthesis 要先在一次真实手势里 speak 过一次才算「解锁」，
-     之后异步的 speak 才不会被吞。页面第一次触摸/按下时悄悄用 0 音量读一个短词解锁。
-     注意：不要读空格——空 utterance 在 iOS 上可能卡在待读队列里不完成，
-     之后每次点发音都会因为 pending 为真而去 cancel()，而 cancel 后紧接着 speak()
-     在同一轮里会被系统一起吞掉，导致点了没声。 */
+     之后异步的 speak 才不会被吞。但注意：页面刚打开时 voices 列表常常还是空的，
+     这时 speak 一个 utterance（哪怕是 0 音量的）会在 iOS 上卡在待读队列里永远不完成，
+     之后每次点发音的新 utterance 都排在它后面、永远轮不到，点了也没声。
+     所以这里不再 speak 解锁，只预热 voices 列表（getVoices 会触发加载）；
+     真正的 speak 只在点发音的手势里同步调，那时 voices 通常已加载好。 */
   var quizTtsUnlocked = false;
   function quizUnlockTTS(){
     if(quizTtsUnlocked || !window.speechSynthesis) return;
     quizTtsUnlocked = true;
-    try{
-      var u = new SpeechSynthesisUtterance("a");
-      u.volume = 0;
-      u.lang = "en-US";
-      window.speechSynthesis.speak(u);
-      if(window.speechSynthesis.resume) window.speechSynthesis.resume();
-    }catch(e){}
+    try{ quizPickVoice(); }catch(e){}
   }
   document.addEventListener("pointerdown", quizUnlockTTS, true);
   document.addEventListener("touchend", quizUnlockTTS, true);
@@ -4115,8 +4110,10 @@
       /* iOS 上 speechSynthesis 偶尔停在 paused 状态，补一脚 resume 确保立刻出声 */
       if(ss.paused && ss.resume) ss.resume();
       /* 兜底重试：iOS 上 voices 还没加载完时第一次 speak() 经常悄悄失败（什么都不读，
-         speaking 也不变真）。300ms 后检查如果根本没在读，就再 speak 一次；
-         这时 voices 通常已加载好，第二次能出声。 */
+         speaking 也不变真）。300ms 后检查：如果根本没在读，就再 speak 一次；
+         这时 voices 通常已加载好，第二次能出声。如果队列卡住了（pending 为真、
+         speaking 为假，说明之前有个 utterance 永远没完成），先 cancel 清掉卡住的队列，
+         再 speak 一次。 */
       setTimeout(function(){
         try{
           if(!ss.speaking && !ss.pending){
@@ -4126,6 +4123,18 @@
             if(quizVoiceUS) u2.voice = quizVoiceUS;
             ss.speak(u2);
             if(ss.paused && ss.resume) ss.resume();
+          }else if(ss.pending && !ss.speaking){
+            try{ ss.cancel(); }catch(e){}
+            setTimeout(function(){
+              try{
+                var u3 = new SpeechSynthesisUtterance(String(word));
+                u3.lang = "en-US";
+                if(!quizVoiceUS) quizPickVoice();
+                if(quizVoiceUS) u3.voice = quizVoiceUS;
+                ss.speak(u3);
+                if(ss.paused && ss.resume) ss.resume();
+              }catch(e){}
+            }, 100);
           }
         }catch(e){}
       }, 300);
