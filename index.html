@@ -600,12 +600,12 @@
   #quizWrongBtn:disabled{opacity:.45;cursor:default}
   /* 单词卡（答题翻面的背面卡 + 错题本弹窗卡，两张统一）：词典 App 式排版——
      大单词在最上面，英/美发音是灰色小药丸 + 音标，意思按词性分组、每个意思带虚线下划线。
-     底图是随机一张 CORTIS 照片放大到 180% 让人物占满卡面、轻微模糊（.qc-bg，blur 2px，
+     底图是随机一张 CORTIS 照片以 cover 铺满整张卡、人物完整可认、轻微模糊（.qc-bg，blur 2px，
      位置居中偏上、优先露出人物头和面部，背景只做衬底），
      上面盖一层淡淡的白/粉遮罩（.qc-veil）保证文字清晰；照片没加载好或加载失败时，
      露出的就是卡片本身的柔和粉色渐变底，不白屏、不破图。 */
   .quiz-card{position:relative;overflow:hidden;margin-top:14px;background:linear-gradient(155deg,#FFF9FB 0%,#FDEEF4 52%,#FBDCE9 100%);border:1.5px solid #F3B8CD;border-radius:24px;padding:22px 20px 20px;text-align:left;color:#40222F;box-shadow:0 18px 44px rgba(192,68,124,.22),0 4px 14px rgba(192,68,124,.12),inset 0 1px 0 rgba(255,255,255,.85)}
-  .qc-bg{position:absolute;inset:0;background-size:180% auto;background-position:center 15%;background-repeat:no-repeat;filter:blur(2px) brightness(1.04) saturate(1.05);opacity:0;transition:opacity .35s ease;pointer-events:none}
+  .qc-bg{position:absolute;inset:0;background-size:cover;background-position:center 15%;background-repeat:no-repeat;filter:blur(2px) brightness(1.04) saturate(1.05);opacity:0;transition:opacity .35s ease;pointer-events:none}
   .qc-bg.on{opacity:1}
   .qc-veil{position:absolute;inset:0;background:linear-gradient(155deg,rgba(255,251,253,.66) 0%,rgba(253,238,244,.60) 52%,rgba(251,220,233,.68) 100%);pointer-events:none}
   .quiz-card>.qc-word,.quiz-card>.qc-phons,.quiz-card>.qc-meanings{position:relative;z-index:1}
