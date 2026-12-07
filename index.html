@@ -599,7 +599,7 @@
   .quiz-card{margin-top:14px;background:var(--card);border:2px solid var(--cortis-green);border-radius:18px;padding:16px 14px 14px;text-align:left;box-shadow:var(--shadow)}
   .quiz-card .qc-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
   .quiz-card .qc-word{font-size:24px;font-weight:900;letter-spacing:.4px;line-height:1.2;word-break:break-word}
-  .qc-say{flex:none;background:var(--accent-soft);color:var(--accent);border:1.5px solid var(--cortis-green);border-radius:999px;padding:7px 14px;font-size:14px;font-weight:800;font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s}
+  .qc-say{flex:none;background:var(--accent-soft);color:var(--accent);border:1.5px solid var(--cortis-green);border-radius:999px;padding:7px 14px;min-height:40px;font-size:14px;font-weight:800;font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s;touch-action:manipulation;position:relative;z-index:2}
   .qc-say:active{transform:scale(.95)}
   .qc-phon{font-size:14.5px;color:var(--muted);font-weight:700;margin-top:6px}
   .qc-phon b{color:var(--ink);font-weight:800;margin-right:7px}
@@ -614,6 +614,12 @@
   .quiz-face{backface-visibility:hidden;-webkit-backface-visibility:hidden}
   .quiz-face.quiz-front{position:relative}
   .quiz-face.quiz-back{position:absolute;inset:0;transform:rotateY(180deg)}
+  /* 点击穿透管理：没翻面时背面不接点击；翻面后正面不接点击。
+     iOS WebView 里 backface-visibility:hidden 的那一面有时仍会拦截点击，
+     不显式关掉 pointer-events，背面的发音/下一题按钮会被正面盖住点不到。 */
+  .quiz-face.quiz-back{pointer-events:none}
+  .quiz-flip-inner.flipped .quiz-face.quiz-back{pointer-events:auto}
+  .quiz-flip-inner.flipped .quiz-face.quiz-front{pointer-events:none}
   .quiz-back-scroll{height:100%;overflow-y:auto;display:flex;flex-direction:column;-webkit-overflow-scrolling:touch}
   .quiz-fb-back{margin-top:0}
   .quiz-back .quiz-card{margin-top:10px}
@@ -4036,6 +4042,8 @@
     if(!card || !item) return;
     var wEl = $("quizCardWord");
     if(wEl) wEl.textContent = item.word;
+    /* 卡一亮出来就在后台把这个词的 Abby 音频预加载好，点发音时不用等任何探测、立刻出声 */
+    quizProbeAbby(item.word);
     /* 音标为空的那一行不显示 */
     quizSetPhon($("quizCardUk"), "英式", (typeof item.phonetic_uk === "string") ? item.phonetic_uk : "");
     quizSetPhon($("quizCardUs"), "美式", (typeof item.phonetic_us === "string") ? item.phonetic_us : "");
@@ -4052,9 +4060,13 @@
     }
     quizFlipToBack(item);
   }
-  /* 发音（混合模式）：点发音时先悄悄试一下这个词有没有 Abby 克隆音频——
-     有就直接播它；没有（还没生成出来）就立刻用手机/浏览器自带的语音（speechSynthesis）读单词本身，
-     优先挑美式英文（en-US）语音。两种声音都不显示任何提示。
+  /* 发音（混合模式）：有 Abby 克隆音频就播 Abby 的，没有就用手机/浏览器自带的语音
+     （speechSynthesis）读单词本身，优先挑美式英文（en-US）语音。两种声音都不显示任何提示。
+     关键：点发音必须「点一下立刻出声」，所以不在点击时才探测——
+     单词卡一亮出来（quizShowCard）就在后台把这个词的 Abby 音频预加载好并记住结果；
+     点击时只做同步决定：有音频→在手势里直接 play()，没有→在手势里直接 speak()。
+     旧写法是点击后先发 HEAD 请求、等它回来再 speak()/play()：HEAD 慢就半天没声，
+     而且 iOS WebView 里从异步回调里调 speak()/play() 经常被系统当成非手势触发直接吞掉（点了没反应）。
      语音列表常是异步加载的，voiceschanged 时刷新一次缓存。设备没有英文语音时退回系统默认语音读。 */
   var quizVoiceUS = null;
   function quizPickVoice(){
@@ -4069,58 +4081,114 @@
     quizPickVoice();
     try{ window.speechSynthesis.addEventListener("voiceschanged", quizPickVoice); }catch(e){}
   }
+  /* iOS 的 speechSynthesis 要先在一次真实手势里 speak 过一次才算「解锁」，
+     之后异步的 speak 才不会被吞。页面第一次触摸/按下时悄悄用 0 音量读一个空格解锁。 */
+  var quizTtsUnlocked = false;
+  function quizUnlockTTS(){
+    if(quizTtsUnlocked || !window.speechSynthesis) return;
+    quizTtsUnlocked = true;
+    try{
+      var u = new SpeechSynthesisUtterance(" ");
+      u.volume = 0;
+      window.speechSynthesis.speak(u);
+      if(window.speechSynthesis.resume) window.speechSynthesis.resume();
+    }catch(e){}
+  }
+  document.addEventListener("pointerdown", quizUnlockTTS, true);
+  document.addEventListener("touchend", quizUnlockTTS, true);
   function quizSpeakTTS(word){
     if(!window.speechSynthesis) return;
     try{
-      window.speechSynthesis.cancel();
+      var ss = window.speechSynthesis;
+      /* iOS 上没在读时也无条件 cancel()、紧接着 speak()，新 utterance 有时会被一起吞掉；只在真有在读/待读时才 cancel */
+      if(ss.speaking || ss.pending){ try{ ss.cancel(); }catch(e){} }
       var u = new SpeechSynthesisUtterance(String(word));
       u.lang = "en-US";
       if(!quizVoiceUS) quizPickVoice();
       if(quizVoiceUS) u.voice = quizVoiceUS;
-      window.speechSynthesis.speak(u);
+      ss.speak(u);
+      /* iOS 上 speechSynthesis 偶尔停在 paused 状态，补一脚 resume 确保立刻出声 */
+      if(ss.paused && ss.resume) ss.resume();
     }catch(e){}
   }
   /* Abby 克隆音频地址：每个词一个 mp3，文件名是单词小写。 */
   var QUIZ_ABBY_BASE = "https://phphamvanbhdxvwbmfag.supabase.co/storage/v1/object/public/checkin-photos/words/audio/abby/";
-  /* 探测结果按词缓存（本会话内）：true=有克隆音频，false=没有，避免重复点发音时反复探测。 */
+  /* 探测结果按词缓存（本会话内）：true=有克隆音频，false=没有；
+     quizAbbyReady 里放预加载好的音频元素，点发音时直接播，不用等网络。 */
   var quizAbbyCache = {};
+  var quizAbbyReady = {};
+  var quizAbbyProbing = {};
   var quizAbbyAudio = null;
+  /* 后台预加载探测：单词卡一显示就调用。用真实 Audio 预加载而不是点击时发 HEAD——
+     预加载顺带把音频拉进缓存，点击时 play() 立刻出声；加载失败（404 等）就记成没有。 */
+  function quizProbeAbby(word){
+    var key = String(word || "").trim().toLowerCase();
+    if(!key) return;
+    if(quizAbbyCache[key] !== undefined || quizAbbyProbing[key]) return;
+    quizAbbyProbing[key] = true;
+    try{
+      var a = new Audio();
+      a.preload = "auto";
+      var done = false;
+      var finish = function(ok){
+        if(done) return; done = true;
+        delete quizAbbyProbing[key];
+        quizAbbyCache[key] = ok;
+        if(ok){ quizAbbyReady[key] = a; }
+        else{ try{ a.removeAttribute("src"); a.load(); }catch(e){} }
+      };
+      a.addEventListener("canplaythrough", function(){ finish(true); });
+      a.addEventListener("loadeddata", function(){ finish(true); });
+      a.addEventListener("error", function(){ finish(false); });
+      a.src = QUIZ_ABBY_BASE + encodeURIComponent(key) + ".mp3";
+      a.load();
+      /* 8 秒还没结果就先放弃这次探测（缓存留空，下次显示/点击时再探），不把词误判成没有 */
+      setTimeout(function(){
+        if(done) return; done = true;
+        delete quizAbbyProbing[key];
+        try{ a.removeAttribute("src"); a.load(); }catch(e){}
+      }, 8000);
+    }catch(e){ delete quizAbbyProbing[key]; }
+  }
+  var quizLastSayAt = 0;
   function quizPlayWord(){
     if(!quizCurItem) return;
+    /* touchend 和随后合成的 click 可能先后都触发，350ms 内的重复触发只算一次 */
+    var now = Date.now();
+    if(now - quizLastSayAt < 350) return;
+    quizLastSayAt = now;
     var word = String(quizCurItem.word || "").trim();
     if(!word) return;
     var key = word.toLowerCase();
+    quizUnlockTTS();
     /* 先停掉上一声（克隆音频或自带语音），避免叠音 */
-    try{ if(quizAbbyAudio){ quizAbbyAudio.pause(); quizAbbyAudio = null; } }catch(e){}
-    if(window.speechSynthesis){ try{ window.speechSynthesis.cancel(); }catch(e){} }
-    if(quizAbbyCache[key] === false){ quizSpeakTTS(word); return; }
-    var url = QUIZ_ABBY_BASE + encodeURIComponent(key) + ".mp3";
-    function playAbby(){
+    try{ if(quizAbbyAudio){ quizAbbyAudio.pause(); try{ quizAbbyAudio.currentTime = 0; }catch(e){} quizAbbyAudio = null; } }catch(e){}
+    if(window.speechSynthesis && (window.speechSynthesis.speaking || window.speechSynthesis.pending)){ try{ window.speechSynthesis.cancel(); }catch(e){} }
+    if(quizAbbyCache[key] === true){
+      /* 有 Abby 音频：在点击手势里同步 play()，立刻出声；真播不了再回退自带语音 */
       try{
-        var a = new Audio(url);
+        var a = quizAbbyReady[key] || new Audio(QUIZ_ABBY_BASE + encodeURIComponent(key) + ".mp3");
+        quizAbbyReady[key] = a;
         quizAbbyAudio = a;
-        a.addEventListener("error", function(){
-          /* 探测时还在、播放时加载失败：当作没有，改用自带语音，并更新缓存 */
+        try{ a.currentTime = 0; }catch(e){}
+        var fell = false;
+        var fallback = function(){
+          if(fell) return; fell = true;
           quizAbbyCache[key] = false;
+          delete quizAbbyReady[key];
           if(quizAbbyAudio === a) quizAbbyAudio = null;
           quizSpeakTTS(word);
-        });
+        };
+        a.addEventListener("error", fallback);
         var p = a.play();
-        if(p && p.catch){ p.catch(function(){ /* 自动播放被拦等情况不打扰用户 */ }); }
+        if(p && p.catch) p.catch(fallback);
       }catch(e){ quizSpeakTTS(word); }
+      return;
     }
-    if(quizAbbyCache[key] === true){ playAbby(); return; }
-    /* 还没探过：悄悄发一个 HEAD，有（2xx）就播克隆音频，没有/网络出错就用自带语音 */
-    if(window.fetch){
-      fetch(url, { method: "HEAD" }).then(function(res){
-        if(res && res.ok){ quizAbbyCache[key] = true; playAbby(); }
-        else{ quizAbbyCache[key] = false; quizSpeakTTS(word); }
-      }).catch(function(){ quizSpeakTTS(word); });
-    }else{
-      /* 老浏览器没有 fetch：直接尝试加载播放，加载失败再回退自带语音 */
-      quizAbbyCache[key] = true;
-      playAbby();
-    }
+    /* 没有 Abby 音频（或还在后台预加载中）：立刻用自带语音读，不让用户等探测结果；
+       还没探过就顺手在后台探一次，下次点这个词就知道有没有 Abby 音频了 */
+    if(quizAbbyCache[key] === undefined) quizProbeAbby(word);
+    quizSpeakTTS(word);
   }
   function quizAnswer(side){
     if(quizLocked || !quizCurItem) return;
@@ -4202,7 +4270,15 @@
   })();
   if(quizNextEl) quizNextEl.addEventListener("click", function(){ quizNew(); });
   var quizSayEl = $("quizCardSay");
-  if(quizSayEl) quizSayEl.addEventListener("click", quizPlayWord);
+  if(quizSayEl){
+    quizSayEl.addEventListener("click", quizPlayWord);
+    /* 真机 WebView 里翻面后的元素偶尔收不到合成 click，再补一条 touchend 通道
+       （preventDefault 压掉随后的 click，quizPlayWord 内部还有 350ms 去重，不会读两遍） */
+    quizSayEl.addEventListener("touchend", function(ev){
+      if(ev && ev.cancelable) ev.preventDefault();
+      quizPlayWord();
+    }, { passive: false });
+  }
   if(quizWrongBtnEl) quizWrongBtnEl.addEventListener("click", function(){
     if(!quizBank){ quizEnsureBank(); return; }
     if(quizWrongMode){ quizWrongMode = false; quizRenderWrongBook(); quizNew(); }
