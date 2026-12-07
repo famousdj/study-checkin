@@ -590,7 +590,7 @@
   .quiz-fb.bad{color:#E4572E}
   #quizNextBtn{margin-top:6px}
   .quiz-wrong-list{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
-  .quiz-wrong-item{display:flex;align-items:baseline;justify-content:space-between;gap:10px;background:var(--card2);border:1.5px solid var(--line);border-radius:12px;padding:8px 12px;font-size:14px}
+  .quiz-wrong-item{display:flex;align-items:baseline;justify-content:space-between;gap:10px;width:100%;background:var(--card2);border:1.5px solid var(--line);border-radius:12px;padding:8px 12px;font-size:14px;font-family:inherit;color:var(--ink);text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
   .quiz-wrong-item .qwi-w{font-weight:900;word-break:break-word}
   .quiz-wrong-item .qwi-m{color:var(--muted);font-weight:700;text-align:right}
   .quiz-wrong-empty{font-size:13px;color:var(--muted);font-weight:700;padding:2px}
@@ -625,6 +625,11 @@
   .quiz-back .quiz-card{margin-top:10px}
   .quiz-back #quizNextBtn{margin-top:12px;flex:none}
   @media (prefers-reduced-motion: reduce){ .quiz-flip-inner{transition:none} }
+  /* 点错题本里的单词：弹出和答题背面一模一样的整张单词卡，关掉回到错题本 */
+  .quiz-wrong-card-backdrop{position:fixed;inset:0;z-index:70;background:rgba(20,16,12,.45);display:flex;align-items:center;justify-content:center;padding:20px 16px calc(20px + env(safe-area-inset-bottom))}
+  .quiz-wrong-card-pop{width:min(520px,100%);max-height:calc(100dvh - 40px);overflow-y:auto;-webkit-overflow-scrolling:touch}
+  .quiz-wrong-card-pop .quiz-card{margin-top:0}
+  .quiz-wrong-card-close{margin-top:12px}
   /* ---------- 充电页：CORTIS 歌单 ---------- */
   .music-now{font-size:14.5px;font-weight:800;margin:2px 0 10px}
   .music-audio{width:100%;display:block}
@@ -992,6 +997,20 @@
       <div class="energy-sub">📕 错题本<span id="quizWrongCount"></span></div>
       <div class="quiz-wrong-list" id="quizWrongList"></div>
       <button class="btn btn-ghost" id="quizWrongBtn" type="button">再练错题</button>
+      <div class="quiz-wrong-card-backdrop hidden" id="quizWrongCardBackdrop" aria-hidden="true">
+        <div class="quiz-wrong-card-pop" role="dialog" aria-modal="true" aria-labelledby="quizWrongCardWord">
+          <div class="quiz-card" id="quizWrongCard">
+            <div class="qc-top">
+              <span class="qc-word" id="quizWrongCardWord"></span>
+              <button type="button" class="qc-say" id="quizWrongCardSay">🔊 发音</button>
+            </div>
+            <div class="qc-phon hidden" id="quizWrongCardUk"></div>
+            <div class="qc-phon hidden" id="quizWrongCardUs"></div>
+            <div class="qc-meanings" id="quizWrongCardMeanings"></div>
+          </div>
+          <button class="btn btn-ghost quiz-wrong-card-close" id="quizWrongCardClose" type="button">关闭，回到错题本</button>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -3590,7 +3609,7 @@
     { w: "demand", ok: "要求；需求", no: "供应；提供" },
     { w: "depend", ok: "依靠；取决于", no: "独立；自主" }
   ];
-  var QUIZ_BANK_URL = "https://phphamvanbhdxvwbmfag.supabase.co/storage/v1/object/public/checkin-photos/words/wordbank-4500-v6.json";
+  var QUIZ_BANK_URL = "https://phphamvanbhdxvwbmfag.supabase.co/storage/v1/object/public/checkin-photos/words/wordbank-5000-v7.json";
   var QUIZ_LS_KEY = "duo_study_quiz_v1";
   var quizBank = null, quizBankLoading = false, quizBankTotal = 0;
   var quizMastered = {}, quizWrongListData = [];
@@ -3770,6 +3789,50 @@
     if(s) s.textContent = "词库共 " + (quizBank ? quizBankTotal : "…") + " · 已答 " + quizTotal + " · 答对 " + quizRight;
     if(st) st.textContent = "🔥 连对 " + quizStreak;
   }
+  /* 点错题本里的单词：弹出整张单词卡（和答题翻面后的背面卡一模一样：
+     单词、英式/美式音标、全部意思、发音按钮），关掉回到错题本，不跳回答题。 */
+  var quizWrongCardWordText = "";
+  var quizWrongCardTrigger = null;
+  var quizWrongCardEntry = null;
+  function quizOpenWrongCard(entry, trigger){
+    var backdrop = $("quizWrongCardBackdrop");
+    if(!backdrop || !entry) return;
+    quizWrongCardEntry = entry;
+    /* 词库还没加载完就先把卡弹出来，同时去加载；加载好后 quizSetBank 会把音标和全部意思补进这张卡 */
+    if(!quizBank) quizEnsureBank();
+    var item = quizFindInBank(entry.w) || { word: entry.w, meaning: entry.m, alternates: [], phonetic_uk: "", phonetic_us: "" };
+    quizWrongCardWordText = item.word;
+    quizWrongCardTrigger = trigger || null;
+    var wEl = $("quizWrongCardWord");
+    if(wEl) wEl.textContent = item.word;
+    /* 卡一弹出来就在后台把这个词的 Abby 音频预加载好，点发音时立刻出声（和答题背面卡一致） */
+    quizProbeAbby(item.word);
+    quizSetPhon($("quizWrongCardUk"), "英式", (typeof item.phonetic_uk === "string") ? item.phonetic_uk : "");
+    quizSetPhon($("quizWrongCardUs"), "美式", (typeof item.phonetic_us === "string") ? item.phonetic_us : "");
+    var mBox = $("quizWrongCardMeanings");
+    if(mBox){
+      mBox.innerHTML = "";
+      var all = [item.meaning].concat(item.alternates || []);
+      for(var i=0;i<all.length;i++){
+        var row = document.createElement("div");
+        row.className = "qc-meaning" + (i === 0 ? " main" : "");
+        row.textContent = (i + 1) + ". " + all[i];
+        mBox.appendChild(row);
+      }
+    }
+    backdrop.classList.remove("hidden");
+    backdrop.setAttribute("aria-hidden", "false");
+    var closeBtn = $("quizWrongCardClose");
+    if(closeBtn) closeBtn.focus();
+  }
+  function quizCloseWrongCard(){
+    var backdrop = $("quizWrongCardBackdrop");
+    if(!backdrop || backdrop.classList.contains("hidden")) return;
+    backdrop.classList.add("hidden");
+    backdrop.setAttribute("aria-hidden", "true");
+    if(quizWrongCardTrigger && document.contains(quizWrongCardTrigger)) quizWrongCardTrigger.focus();
+    quizWrongCardTrigger = null;
+  }
   function quizRenderWrongBook(){
     var list = $("quizWrongList"), btn = $("quizWrongBtn"), cnt = $("quizWrongCount");
     if(cnt) cnt.textContent = quizWrongListData.length ? "（" + quizWrongListData.length + " 个）" : "";
@@ -3782,17 +3845,22 @@
         list.appendChild(empty);
       } else {
         for(var i=0;i<quizWrongListData.length;i++){
-          var row = document.createElement("div");
-          row.className = "quiz-wrong-item";
-          var wEl = document.createElement("span");
-          wEl.className = "qwi-w";
-          wEl.textContent = quizWrongListData[i].w;
-          var mEl = document.createElement("span");
-          mEl.className = "qwi-m";
-          mEl.textContent = quizWrongListData[i].m;
-          row.appendChild(wEl);
-          row.appendChild(mEl);
-          list.appendChild(row);
+          (function(entry){
+            var row = document.createElement("button");
+            row.type = "button";
+            row.className = "quiz-wrong-item";
+            row.setAttribute("aria-label", "查看单词 " + entry.w + " 的单词卡");
+            var wEl = document.createElement("span");
+            wEl.className = "qwi-w";
+            wEl.textContent = entry.w;
+            var mEl = document.createElement("span");
+            mEl.className = "qwi-m";
+            mEl.textContent = entry.m;
+            row.appendChild(wEl);
+            row.appendChild(mEl);
+            row.addEventListener("click", function(){ quizOpenWrongCard(entry, row); });
+            list.appendChild(row);
+          })(quizWrongListData[i]);
         }
       }
     }
@@ -3865,6 +3933,9 @@
     quizBankTotal = list.length;
     quizBankLoading = false;
     quizRenderWrongBook();
+    /* 错题单词卡正开着、是词库加载完之前弹的：把音标和全部意思补全进这张卡 */
+    var wrongBackdrop = $("quizWrongCardBackdrop");
+    if(wrongBackdrop && !wrongBackdrop.classList.contains("hidden") && quizWrongCardEntry) quizOpenWrongCard(quizWrongCardEntry, quizWrongCardTrigger);
     quizNew();
   }
   function quizEnsureBank(){
@@ -4082,16 +4153,17 @@
     try{ window.speechSynthesis.addEventListener("voiceschanged", quizPickVoice); }catch(e){}
   }
   /* iOS 的 speechSynthesis 要先在一次真实手势里 speak 过一次才算「解锁」，
-     之后异步的 speak 才不会被吞。但注意：页面刚打开时 voices 列表常常还是空的，
-     这时 speak 一个 utterance（哪怕是 0 音量的）会在 iOS 上卡在待读队列里永远不完成，
-     之后每次点发音的新 utterance 都排在它后面、永远轮不到，点了也没声。
-     所以这里不再 speak 解锁，只预热 voices 列表（getVoices 会触发加载）；
-     真正的 speak 只在点发音的手势里同步调，那时 voices 通常已加载好。 */
+     之后异步的 speak 才不会被吞。页面第一次触摸/按下时悄悄用 0 音量读一个空格解锁。 */
   var quizTtsUnlocked = false;
   function quizUnlockTTS(){
     if(quizTtsUnlocked || !window.speechSynthesis) return;
     quizTtsUnlocked = true;
-    try{ quizPickVoice(); }catch(e){}
+    try{
+      var u = new SpeechSynthesisUtterance(" ");
+      u.volume = 0;
+      window.speechSynthesis.speak(u);
+      if(window.speechSynthesis.resume) window.speechSynthesis.resume();
+    }catch(e){}
   }
   document.addEventListener("pointerdown", quizUnlockTTS, true);
   document.addEventListener("touchend", quizUnlockTTS, true);
@@ -4099,9 +4171,8 @@
     if(!window.speechSynthesis) return;
     try{
       var ss = window.speechSynthesis;
-      /* 关键：不要在 speak() 之前调 cancel()。iOS 上 cancel() 后紧接着 speak()，
-         新 utterance 经常在同一轮里被一起吞掉（点了没声）。这里直接 speak，让它排队；
-         点发音有 350ms 去重，不会叠音。 */
+      /* iOS 上没在读时也无条件 cancel()、紧接着 speak()，新 utterance 有时会被一起吞掉；只在真有在读/待读时才 cancel */
+      if(ss.speaking || ss.pending){ try{ ss.cancel(); }catch(e){} }
       var u = new SpeechSynthesisUtterance(String(word));
       u.lang = "en-US";
       if(!quizVoiceUS) quizPickVoice();
@@ -4109,35 +4180,6 @@
       ss.speak(u);
       /* iOS 上 speechSynthesis 偶尔停在 paused 状态，补一脚 resume 确保立刻出声 */
       if(ss.paused && ss.resume) ss.resume();
-      /* 兜底重试：iOS 上 voices 还没加载完时第一次 speak() 经常悄悄失败（什么都不读，
-         speaking 也不变真）。300ms 后检查：如果根本没在读，就再 speak 一次；
-         这时 voices 通常已加载好，第二次能出声。如果队列卡住了（pending 为真、
-         speaking 为假，说明之前有个 utterance 永远没完成），先 cancel 清掉卡住的队列，
-         再 speak 一次。 */
-      setTimeout(function(){
-        try{
-          if(!ss.speaking && !ss.pending){
-            var u2 = new SpeechSynthesisUtterance(String(word));
-            u2.lang = "en-US";
-            if(!quizVoiceUS) quizPickVoice();
-            if(quizVoiceUS) u2.voice = quizVoiceUS;
-            ss.speak(u2);
-            if(ss.paused && ss.resume) ss.resume();
-          }else if(ss.pending && !ss.speaking){
-            try{ ss.cancel(); }catch(e){}
-            setTimeout(function(){
-              try{
-                var u3 = new SpeechSynthesisUtterance(String(word));
-                u3.lang = "en-US";
-                if(!quizVoiceUS) quizPickVoice();
-                if(quizVoiceUS) u3.voice = quizVoiceUS;
-                ss.speak(u3);
-                if(ss.paused && ss.resume) ss.resume();
-              }catch(e){}
-            }, 100);
-          }
-        }catch(e){}
-      }, 300);
     }catch(e){}
   }
   /* Abby 克隆音频地址：每个词一个 mp3，文件名是单词小写。 */
@@ -4180,19 +4222,21 @@
     }catch(e){ delete quizAbbyProbing[key]; }
   }
   var quizLastSayAt = 0;
-  function quizPlayWord(){
-    if(!quizCurItem) return;
+  function quizPlayWord(wordArg){
+    /* 答题背面卡不传词（读当前题的词）；错题本弹出的单词卡把要读的词传进来 */
+    var word = (typeof wordArg === "string" && wordArg) ? wordArg : (quizCurItem ? String(quizCurItem.word || "") : "");
+    word = word.trim();
+    if(!word) return;
     /* touchend 和随后合成的 click 可能先后都触发，350ms 内的重复触发只算一次 */
     var now = Date.now();
     if(now - quizLastSayAt < 350) return;
     quizLastSayAt = now;
-    var word = String(quizCurItem.word || "").trim();
     if(!word) return;
     var key = word.toLowerCase();
     quizUnlockTTS();
-    /* 先停掉上一声克隆音频，避免叠音。自带语音不 cancel——iOS 上 cancel 后紧接着
-       speak() 会把新 utterance 一起吞掉；直接 speak 让它排队，350ms 去重已防连点叠音 */
+    /* 先停掉上一声（克隆音频或自带语音），避免叠音 */
     try{ if(quizAbbyAudio){ quizAbbyAudio.pause(); try{ quizAbbyAudio.currentTime = 0; }catch(e){} quizAbbyAudio = null; } }catch(e){}
+    if(window.speechSynthesis && (window.speechSynthesis.speaking || window.speechSynthesis.pending)){ try{ window.speechSynthesis.cancel(); }catch(e){} }
     if(quizAbbyCache[key] === true){
       /* 有 Abby 音频：在点击手势里同步 play()，立刻出声；真播不了再回退自带语音 */
       try{
@@ -4308,6 +4352,24 @@
       quizPlayWord();
     }, { passive: false });
   }
+  /* 错题本弹出的单词卡：发音读卡上这个词；关闭按钮、点卡外空白、Esc 都能关掉回到错题本 */
+  var quizWrongSayEl = $("quizWrongCardSay");
+  if(quizWrongSayEl){
+    quizWrongSayEl.addEventListener("click", function(){ quizPlayWord(quizWrongCardWordText); });
+    quizWrongSayEl.addEventListener("touchend", function(ev){
+      if(ev && ev.cancelable) ev.preventDefault();
+      quizPlayWord(quizWrongCardWordText);
+    }, { passive: false });
+  }
+  var quizWrongCardCloseEl = $("quizWrongCardClose");
+  if(quizWrongCardCloseEl) quizWrongCardCloseEl.addEventListener("click", quizCloseWrongCard);
+  var quizWrongCardBackdropEl = $("quizWrongCardBackdrop");
+  if(quizWrongCardBackdropEl) quizWrongCardBackdropEl.addEventListener("click", function(ev){
+    if(ev.target === quizWrongCardBackdropEl) quizCloseWrongCard();
+  });
+  document.addEventListener("keydown", function(ev){
+    if(ev.key === "Escape") quizCloseWrongCard();
+  });
   if(quizWrongBtnEl) quizWrongBtnEl.addEventListener("click", function(){
     if(!quizBank){ quizEnsureBank(); return; }
     if(quizWrongMode){ quizWrongMode = false; quizRenderWrongBook(); quizNew(); }
