@@ -528,9 +528,13 @@
   .energy-bubble{position:absolute;top:12px;left:50%;transform:translateX(-50%) scale(.8);width:max-content;max-width:82%;background:var(--card);border:1.5px solid var(--cortis-green);color:var(--ink);font-size:13px;font-weight:700;line-height:1.45;border-radius:12px;padding:6px 12px;opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;z-index:6;box-shadow:var(--shadow);text-align:center}
   .energy-bubble::after{content:"";position:absolute;left:50%;bottom:-6px;width:10px;height:10px;background:var(--card);border-right:1.5px solid var(--cortis-green);border-bottom:1.5px solid var(--cortis-green);transform:translateX(-50%) rotate(45deg)}
   .energy-bubble.show{opacity:1;transform:translateX(-50%) scale(1)}
-  .energy-quote{position:absolute;top:52px;right:14px;width:45%;max-width:225px;background:var(--card);border:1.5px solid var(--cortis-green);color:var(--ink);border-radius:14px;padding:10px 12px;opacity:0;pointer-events:none;transform:scale(.6) translateX(10px);transform-origin:left center;transition:opacity .18s,transform .22s cubic-bezier(.34,1.56,.64,1);z-index:6;box-shadow:var(--shadow)}
-  .energy-quote.show{opacity:1;transform:scale(1) translateX(0)}
-  .energy-quote::after{content:"";position:absolute;left:-6px;top:40px;width:10px;height:10px;background:var(--card);border-left:1.5px solid var(--cortis-green);border-bottom:1.5px solid var(--cortis-green);transform:rotate(45deg)}
+  /* 名言气泡：left/top/width 由 JS 按小人当前实时位置算（见 positionEnergyQuote），不写死舞台坐标；尖角方向随气泡在小人的哪一侧切换，--tail-x/--tail-y 是尖角对准小人的位置 */
+  .energy-quote{position:absolute;left:0;top:0;width:45%;max-width:225px;background:var(--card);border:1.5px solid var(--cortis-green);color:var(--ink);border-radius:14px;padding:10px 12px;opacity:0;pointer-events:none;transform:scale(.96);transform-origin:left center;transition:opacity .12s ease,transform .12s ease;z-index:6;box-shadow:var(--shadow)}
+  .energy-quote.show{opacity:1;transform:scale(1)}
+  .energy-quote::after{content:"";position:absolute;left:-6px;top:calc(var(--tail-y,46px) - 5px);width:10px;height:10px;background:var(--card);border-left:1.5px solid var(--cortis-green);border-bottom:1.5px solid var(--cortis-green);transform:rotate(45deg)}
+  .energy-quote.tail-right::after{left:auto;right:-6px;border-left:none;border-bottom:none;border-right:1.5px solid var(--cortis-green);border-top:1.5px solid var(--cortis-green)}
+  .energy-quote.tail-bottom::after{left:calc(var(--tail-x,50%) - 5px);top:auto;bottom:-6px;border-left:none;border-right:1.5px solid var(--cortis-green)}
+  .energy-quote.tail-top::after{left:calc(var(--tail-x,50%) - 5px);top:-6px;border-bottom:none;border-top:1.5px solid var(--cortis-green)}
   .energy-quote .q-text{display:block;font-size:13.5px;font-weight:700;line-height:1.55}
   .energy-quote .q-author{display:block;text-align:right;font-size:12px;font-weight:700;opacity:.65;margin-top:4px}
   .energy-notes{position:absolute;inset:0;pointer-events:none;z-index:5;overflow:hidden}
@@ -605,7 +609,7 @@
      上面盖一层淡淡的白/粉遮罩（.qc-veil）保证文字清晰；照片没加载好或加载失败时，
      露出的就是卡片本身的柔和粉色渐变底，不白屏、不破图。 */
   .quiz-card{position:relative;overflow:hidden;margin-top:14px;background:linear-gradient(155deg,#FFF9FB 0%,#FDEEF4 52%,#FBDCE9 100%);border:1.5px solid #F3B8CD;border-radius:24px;padding:22px 20px 20px;text-align:left;color:#40222F;box-shadow:0 18px 44px rgba(192,68,124,.22),0 4px 14px rgba(192,68,124,.12),inset 0 1px 0 rgba(255,255,255,.85)}
-  .qc-bg{position:absolute;inset:0;background-size:cover;background-position:center 15%;background-repeat:no-repeat;filter:blur(2px) brightness(1.04) saturate(1.05);opacity:0;transition:opacity .35s ease;pointer-events:none}
+  .qc-bg{position:absolute;inset:0;background-size:cover;background-position:center 15%;background-repeat:no-repeat;filter:blur(2px) brightness(1.04) saturate(1.05);opacity:0;transition:opacity .12s ease;pointer-events:none}
   .qc-bg.on{opacity:1}
   .qc-veil{position:absolute;inset:0;background:linear-gradient(155deg,rgba(255,251,253,.66) 0%,rgba(253,238,244,.60) 52%,rgba(251,220,233,.68) 100%);pointer-events:none}
   .quiz-card>.qc-word,.quiz-card>.qc-phons,.quiz-card>.qc-meanings,.quiz-card>.qc-example{position:relative;z-index:1}
@@ -633,7 +637,7 @@
   /* 翻卡：题目区（单词气泡＋4 个选项）是正面，单词卡是背面，两面占同一区域、同等大小，
      答完自动 rotateY 翻面，翻卡不撑长页面；背面内容比正面高时在背面内部滚动。 */
   .quiz-flip{perspective:1200px}
-  .quiz-flip-inner{position:relative;transform-style:preserve-3d;transition:transform .5s ease}
+  .quiz-flip-inner{position:relative;transform-style:preserve-3d;transition:transform .12s ease}
   .quiz-flip-inner.flipped{transform:rotateY(180deg)}
   .quiz-face{backface-visibility:hidden;-webkit-backface-visibility:hidden}
   .quiz-face.quiz-front{position:relative}
@@ -651,11 +655,14 @@
   .quiz-back .quiz-card{margin-top:10px}
   .quiz-back #quizNextBtn{margin-top:12px;flex:none}
   @media (prefers-reduced-motion: reduce){ .quiz-flip-inner{transition:none} }
-  /* 点错题本里的单词：弹出和答题背面一模一样的整张单词卡，关掉回到错题本 */
-  .quiz-wrong-card-backdrop{position:fixed;inset:0;z-index:70;background:rgba(20,16,12,.45);display:flex;align-items:center;justify-content:center;padding:20px 16px calc(20px + env(safe-area-inset-bottom))}
-  .quiz-wrong-card-pop{width:min(520px,100%);max-height:calc(100dvh - 40px);overflow-y:auto;-webkit-overflow-scrolling:touch}
+  /* 点错题本里的单词：弹出和答题背面一模一样的整张单词卡，关掉回到错题本。
+     弹窗立刻出现：不做放大/淡入入场动画（animation/transition 都关掉），点下去卡片马上完整在眼前；
+     弹窗里底图照片的淡入也从 .35s 压到 .12s，整个弹窗没有任何超过 200ms 的入场动画。 */
+  .quiz-wrong-card-backdrop{position:fixed;inset:0;z-index:70;background:rgba(20,16,12,.45);display:flex;align-items:center;justify-content:center;padding:20px 16px calc(20px + env(safe-area-inset-bottom));animation:none;transition:none}
+  .quiz-wrong-card-pop{width:min(520px,100%);max-height:calc(100dvh - 40px);overflow-y:auto;-webkit-overflow-scrolling:touch;animation:none;transition:none}
   /* 错题本弹窗里的单词卡和答题背面卡完全同一套排版（见上面 .quiz-card），弹窗里只是不用上边距 */
   .quiz-wrong-card-pop .quiz-card{margin-top:0}
+  .quiz-wrong-card-pop .qc-bg{transition:opacity .12s ease}
   .quiz-wrong-card-close{margin-top:12px;background:rgba(255,249,251,.96);color:#B23A6B;border:1.5px solid #F3B8CD;border-radius:16px;box-shadow:0 10px 26px rgba(192,68,124,.18)}
   .quiz-wrong-card-close:focus-visible{outline:none}
   /* ---------- 充电页：CORTIS 歌单 ---------- */
@@ -3126,6 +3133,95 @@
 {text: "希望是人生的太阳。", author: "裴多菲", country: "匈牙利"},
   ];
   var lastQuoteIdx = -1;
+  /* 名言气泡跟着小人走：位置每次都按小人当前在舞台里的实时位置算，不写死舞台坐标。
+     优先放小人右上方、尖角指向小人；右边放不下改左上方；小人贴着舞台上边缘时放小人下方；
+     两边都放不下时放头顶上方 / 脚下。气泡宽度按可用空间收窄，保证不出舞台、不盖住小人本身
+     （小人范围按可见人物算，不算图片四周的透明边）。 */
+  var energyQuoteRaf = null;
+  function positionEnergyQuote(){
+    var box = $("energyQuote"), hero = $("energyHero"), stage = $("energyStage");
+    if(!box || !hero || !stage) return;
+    var sr = stage.getBoundingClientRect(), hr = hero.getBoundingClientRect();
+    var stageW = stage.clientWidth, stageH = stage.clientHeight;
+    if(!stageW || !stageH || !hr.width) return;
+    var ins = { l: 0, t: 0, r: 0, b: 0 };
+    try{ ins = heroVisibleInsets(hero.offsetWidth, hero.offsetHeight); }catch(e){}
+    var vx = hr.left - sr.left + ins.l, vy = hr.top - sr.top + ins.t;
+    var vw = Math.max(0, hr.width - ins.l - ins.r), vh = Math.max(0, hr.height - ins.t - ins.b);
+    var margin = 8, gap = 12;
+    var defaultW = Math.min(225, Math.round(stageW * 0.45));
+    var rightAvail = stageW - margin - (vx + vw + gap);
+    var leftAvail = vx - gap - margin;
+    var side = null, width = defaultW, bh = 0, x = margin, y = margin;
+    function measure(w){
+      box.style.width = Math.max(56, Math.round(w)) + "px";
+      return box.offsetHeight;
+    }
+    if(vy <= 30){
+      // 小人贴着舞台上边缘：先试放小人正下方
+      bh = measure(defaultW);
+      if(vy + vh + gap + bh <= stageH - margin){
+        side = "below"; width = defaultW;
+        x = vx + vw / 2 - width / 2; y = vy + vh + gap;
+      }
+    }
+    if(!side && rightAvail >= 100){
+      side = "right"; width = Math.min(defaultW, rightAvail);
+      bh = measure(width);
+      x = vx + vw + gap; y = vy - 18;
+    } else if(!side && leftAvail >= 100){
+      side = "left"; width = Math.min(defaultW, leftAvail);
+      bh = measure(width);
+      x = vx - gap - width; y = vy - 18;
+    }
+    if(!side){
+      // 两边都放不下：头顶上方优先，其次脚下，再不行贴较宽的一边收窄
+      bh = measure(defaultW); width = defaultW;
+      if(vy - gap - bh >= margin){
+        side = "above"; x = vx + vw / 2 - width / 2; y = vy - gap - bh;
+      } else if(vy + vh + gap + bh <= stageH - margin){
+        side = "below"; x = vx + vw / 2 - width / 2; y = vy + vh + gap;
+      } else if(rightAvail >= leftAvail){
+        side = "right"; width = Math.max(56, rightAvail); bh = measure(width);
+        x = vx + vw + gap; y = vy - 18;
+      } else {
+        side = "left"; width = Math.max(56, leftAvail); bh = measure(width);
+        x = vx - gap - width; y = vy - 18;
+      }
+    }
+    // 最后兜底夹回舞台内（正常分支已经在内，这里只防极端尺寸）
+    x = Math.min(Math.max(x, margin), Math.max(margin, stageW - margin - width));
+    y = Math.min(Math.max(y, margin), Math.max(margin, stageH - margin - bh));
+    box.style.left = Math.round(x) + "px";
+    box.style.top = Math.round(y) + "px";
+    box.classList.remove("tail-left", "tail-right", "tail-top", "tail-bottom");
+    var tailY = Math.round(Math.min(Math.max(vy + 30 - y, 18), Math.max(18, bh - 18))) + "px";
+    var tailX = Math.round(Math.min(Math.max(vx + vw / 2 - x, 18), Math.max(18, width - 18))) + "px";
+    if(side === "right"){
+      box.classList.add("tail-left");
+      box.style.transformOrigin = "left center";
+      box.style.setProperty("--tail-y", tailY);
+    } else if(side === "left"){
+      box.classList.add("tail-right");
+      box.style.transformOrigin = "right center";
+      box.style.setProperty("--tail-y", tailY);
+    } else if(side === "above"){
+      box.classList.add("tail-bottom");
+      box.style.transformOrigin = "center bottom";
+      box.style.setProperty("--tail-x", tailX);
+    } else {
+      box.classList.add("tail-top");
+      box.style.transformOrigin = "center top";
+      box.style.setProperty("--tail-x", tailX);
+    }
+  }
+  // 气泡显示期间逐帧按小人实时位置重算：拖动、弹跳、动作时都贴在小人旁边，消失后自动停
+  function followEnergyQuote(){
+    var box = $("energyQuote");
+    if(!box || !box.classList.contains("show")){ energyQuoteRaf = null; return; }
+    positionEnergyQuote();
+    energyQuoteRaf = requestAnimationFrame(followEnergyQuote);
+  }
   function showEnergyQuote(){
     var box = $("energyQuote");
     if(!box) return;
@@ -3142,10 +3238,17 @@
     box.appendChild(t);
     box.appendChild(a);
     box.classList.remove("show");
+    positionEnergyQuote();
     void box.offsetWidth;
     box.classList.add("show");
+    positionEnergyQuote();
+    if(energyQuoteRaf) cancelAnimationFrame(energyQuoteRaf);
+    energyQuoteRaf = requestAnimationFrame(followEnergyQuote);
     if(energyQuoteTimer) clearTimeout(energyQuoteTimer);
-    energyQuoteTimer = setTimeout(function(){ box.classList.remove("show"); }, 4200);
+    energyQuoteTimer = setTimeout(function(){
+      box.classList.remove("show");
+      if(energyQuoteRaf){ cancelAnimationFrame(energyQuoteRaf); energyQuoteRaf = null; }
+    }, 4200);
   }
   // 戳一戳：弹跳 + 随机表情 + 旁边蹦出名人名言气泡，约 1 秒换回默认站姿
   function pokeEnergy(){
@@ -3504,6 +3607,9 @@
     var maxT = Math.max(minT, stage.clientHeight - hh + ins.b);
     hero.style.left = Math.min(Math.max(energyDrag.baseL + dx, minL), maxL) + "px";
     hero.style.top = Math.min(Math.max(energyDrag.baseT + dy, minT), maxT) + "px";
+    // 名言气泡正显示时，拖动小人它立刻跟着走（逐帧跟随之外再同步跟一次，不等下一帧）
+    var quoteBox = $("energyQuote");
+    if(quoteBox && quoteBox.classList.contains("show")) positionEnergyQuote();
     if(e.cancelable) e.preventDefault();
   }
   function onHeroPointerUp(e){
@@ -4232,7 +4338,7 @@
     if(inner) inner.classList.remove("flipped");
     if(back) back.setAttribute("aria-hidden", "true");
   }
-  /* 答完自动翻面：先在正面停约半秒看清对错（答错的红色抖动播完），再翻到背面单词卡。 */
+  /* 答完立刻翻面到背面单词卡，不在正面停留等待（对错反馈背面顶部也有一份，翻过去第一眼就能看到）。 */
   function quizFlipToBack(item){
     var inner = $("quizFlipInner"), back = document.querySelector(".quiz-face.quiz-back");
     if(!inner) return;
@@ -4241,7 +4347,7 @@
         inner.classList.add("flipped");
         if(back) back.setAttribute("aria-hidden", "false");
       }
-    }, 500);
+    }, 0);
   }
   /* 发音小药丸：灰色药丸里是「英/美 + 小喇叭」，药丸右边跟音标（词典 App 式）。
      美式那颗是按钮（点它播 Abby 克隆音，绑定见下面 quizCardSay / quizWrongCardSay），
@@ -4376,7 +4482,7 @@
     quizSetPhon($("quizCardSay"), "美", (typeof item.phonetic_us === "string") ? item.phonetic_us : "");
     quizRenderMeanings($("quizCardMeanings"), item);
     quizRenderExample($("quizCardExample"), item);
-    /* 每次翻面换一张随机 CORTIS 照片底图（翻面前的半秒正好让照片先加载） */
+    /* 每次翻面换一张随机 CORTIS 照片底图，加载好立刻淡入（.12s），不拖慢翻面 */
     quizCardBgShuffle(card);
     quizFlipToBack(item);
   }
